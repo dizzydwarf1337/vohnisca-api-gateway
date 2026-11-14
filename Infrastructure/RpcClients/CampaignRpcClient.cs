@@ -220,7 +220,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<CardsResponse>("ListItemCards", p, token);
     }
 
-    public Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string token)
+    public Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string? containerType, string token)
     {
         var p = new Dictionary<string, object>
         {
@@ -233,6 +233,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         if (title != null) p["title"] = title;
         if (content != null) p["content"] = content;
         if (contentFormat != null) p["contentFormat"] = contentFormat;
+        if (containerType != null) p["containerType"] = containerType;
         return Send<CardResponse>("CreateItemCard", p, token);
     }
 

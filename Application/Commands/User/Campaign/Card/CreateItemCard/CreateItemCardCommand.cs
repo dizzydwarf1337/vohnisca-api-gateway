@@ -15,4 +15,5 @@ public class CreateItemCardCommand : UserRequest<CampaignCardData>
     public string? Title { get; set; }
     public string? Content { get; set; }
     public string? ContentFormat { get; set; }
+    public string? ContainerType { get; set; }
 }

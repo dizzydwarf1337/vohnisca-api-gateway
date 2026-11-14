@@ -15,7 +15,7 @@ public class CreateItemCardCommandHandler : IRequestHandler<CreateItemCardComman
     {
         var result = await _campaignRpcClient.CreateItemCard(
             request.CampaignId, request.ChapterId, request.RefId, request.Quantity,
-            request.ContainerId, request.Title, request.Content, request.ContentFormat, request.Token);
+            request.ContainerId, request.Title, request.Content, request.ContentFormat, request.ContainerType, request.Token);
         return result.ToApiResponse(x => x.Card, "Error creating item card");
     }
 }
