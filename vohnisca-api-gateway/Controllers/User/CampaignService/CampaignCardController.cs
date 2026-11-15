@@ -1,6 +1,7 @@
 using Application.Commands.User.Campaign.Card.CreateItemCard;
 using Application.Commands.User.Campaign.Card.CreateNpcCard;
 using Application.Commands.User.Campaign.Card.DestroyItemCard;
+using Application.Commands.User.Campaign.Card.CopyNpcCard;
 using Application.Commands.User.Campaign.Card.GiveItemCardToCharacter;
 using Application.Commands.User.Campaign.Card.ResolveItemCard;
 using Application.Commands.User.Campaign.Card.ReturnItemCardToStash;
@@ -51,6 +52,18 @@ public class CampaignCardController : BaseController
             return BadRequest();
 
         command.CampaignId = id;
+
+        return await HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("/campaign-npc-cards/{id:guid}/copy")]
+    public async Task<IActionResult> CopyNpcCard(Guid id, CopyNpcCardCommand command)
+    {
+        if (id == Guid.Empty || command is null)
+            return BadRequest();
+
+        command.CardId = id;
 
         return await HandleResponse(command);
     }

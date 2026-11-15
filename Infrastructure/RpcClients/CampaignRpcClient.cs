@@ -562,6 +562,13 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<CardResponse>("SetCampaignCardChapter", p, token);
     }
 
+    public Task<RpcResult<CardResponse>> CopyNpcCard(Guid cardId, Guid? chapterId, string token)
+        => Send<CardResponse>("CopyNpcCard", new()
+        {
+            { "cardId", cardId },
+            { "chapterId", chapterId.HasValue ? chapterId.Value : null! }
+        }, token);
+
     public Task<RpcResult<DefaultRpcResponse>> GrantCampaignCardAccess(Guid cardId, Guid targetUserId, string token)
         => Send<DefaultRpcResponse>("GrantCampaignCardAccess", new() { { "cardId", cardId }, { "targetUserId", targetUserId } }, token);
 
