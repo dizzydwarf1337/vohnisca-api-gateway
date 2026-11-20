@@ -19,7 +19,7 @@ public class WorkshopBuilderRequest : UserRequest<JsonElement?>
         "ListClasses", "GetClassById", "CreateClass", "UpdateClass", "SetClassVisibility", "DeleteClass",
         "ListSubclasses", "GetSubclassById", "CreateSubclass", "UpdateSubclass", "SetSubclassVisibility", "DeleteSubclass",
         "ListLibrary", "AddToLibrary", "RemoveFromLibrary", "SetLibraryEnabled", "ListFeatureMechanics",
-        "CreateNpcBestiary", "CreateNpcCharacter", "CopyNpc",
+        "CreateNpcBestiary", "CreateNpcCharacter", "CopyNpc", "UpdateNpcAction",
     ];
 }
 

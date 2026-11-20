@@ -187,6 +187,20 @@ public class NpcController : BaseController
         return HandleResponse(command);
     }
 
+    [HttpPut("{id:guid}/actions/{actionId:guid}")]
+    public Task<IActionResult> UpdateAction(Guid id, Guid actionId, AddNpcActionCommand command)
+        => HandleResponse(new WorkshopBuilderRequest
+        {
+            Method = "UpdateNpcAction",
+            Body = JsonSerializer.SerializeToElement(new
+            {
+                npcId = id, actionId, name = command.Name, description = command.Description,
+                attackBonus = command.AttackBonus, damageDiceCount = command.DamageDiceCount,
+                damageDiceType = command.DamageDiceType, damageType = command.DamageType,
+                damageBonus = command.DamageBonus, range = command.Range,
+            }),
+        });
+
     [HttpDelete("{id:guid}/actions/{actionId:guid}")]
     public Task<IActionResult> RemoveAction(Guid id, Guid actionId)
         => HandleResponse(new RemoveNpcActionCommand { NpcId = id, ActionId = actionId });

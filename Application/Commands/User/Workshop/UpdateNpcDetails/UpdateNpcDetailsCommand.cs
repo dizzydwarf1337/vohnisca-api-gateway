@@ -15,6 +15,8 @@ public class UpdateNpcDetailsCommand : UserRequest<bool>
     public int ArmorClass { get; set; }
     public int MaxHitPoints { get; set; }
     public string HitDiceFormula { get; set; } = string.Empty;
+    public string? HpFormula { get; set; }
+    public bool? RollHpOnSpawn { get; set; }
     public int Speed { get; set; }
     public double ChallengeRating { get; set; }
 }
