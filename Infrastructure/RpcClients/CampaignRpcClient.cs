@@ -193,7 +193,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CardResponse>> GetCampaignCard(Guid cardId, string token)
         => Send<CardResponse>("GetCampaignCard", new() { { "cardId", cardId } }, token);
 
-    public Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, string token)
+    public Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, Guid? imageId, string token)
     {
         var p = new Dictionary<string, object>
         {
@@ -204,6 +204,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         if (chapterId != null) p["chapterId"] = chapterId;
         if (content != null) p["content"] = content;
         if (contentFormat != null) p["contentFormat"] = contentFormat;
+        if (imageId != null) p["imageId"] = imageId;
         return Send<CardResponse>("CreateNpcCard", p, token);
     }
 

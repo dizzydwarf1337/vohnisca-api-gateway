@@ -15,7 +15,7 @@ public class CreateNpcCardCommandHandler : IRequestHandler<CreateNpcCardCommand,
     {
         var result = await _campaignRpcClient.CreateNpcCard(
             request.CampaignId, request.ChapterId, request.RefId, request.Title,
-            request.Content, request.ContentFormat, request.Token);
+            request.Content, request.ContentFormat, request.ImageId, request.Token);
         return result.ToApiResponse(x => x.Card, "Error creating npc card");
     }
 }

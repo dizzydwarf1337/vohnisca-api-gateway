@@ -41,7 +41,7 @@ public interface ICampaignRpcClient
 
     Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token);
     Task<RpcResult<CardResponse>> GetCampaignCard(Guid cardId, string token);
-    Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, string token);
+    Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, Guid? imageId, string token);
     Task<RpcResult<CardsResponse>> ListItemCards(Guid campaignId, Guid? chapterId, Guid? containerId, int page, int pageSize, string token);
     Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string? containerType, string token);
     Task<RpcResult<CardResponse>> MoveItemCard(Guid cardId, Guid? containerId, string token);

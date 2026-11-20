@@ -13,4 +13,5 @@ public class CreateNpcCardCommand : UserRequest<CampaignCardData>
     public string Title { get; set; }
     public string? Content { get; set; }
     public string? ContentFormat { get; set; }
+    public Guid? ImageId { get; set; }
 }

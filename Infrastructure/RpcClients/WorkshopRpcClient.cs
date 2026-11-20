@@ -198,6 +198,9 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             Mine = request.Mine,
             Scope = request.Scope,
             Search = request.Search,
+            Role = request.Role,
+            CreatureType = request.CreatureType,
+            ChallengeRating = request.ChallengeRating,
         }, token);
 
     public Task<RpcResult<WorkshopNpcDetail>> GetWorkshopNpc(GetWorkshopNpcQuery request, string token)
