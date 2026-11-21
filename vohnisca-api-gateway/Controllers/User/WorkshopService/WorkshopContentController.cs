@@ -120,10 +120,13 @@ public class NpcController : BaseController
     [HttpGet("/workshop/npcs")]
     public Task<IActionResult> ListNpcs([FromQuery] int page = 1, [FromQuery] int pageSize = 50,
         [FromQuery] bool mine = false, [FromQuery] string? scope = null, [FromQuery] string? search = null,
-        [FromQuery] string? role = null, [FromQuery] string? creatureType = null, [FromQuery] double? challengeRating = null)
+        [FromQuery] string? role = null, [FromQuery] string? creatureType = null, [FromQuery] double? challengeRating = null,
+        [FromQuery] string[]? roles = null, [FromQuery] string[]? creatureTypes = null,
+        [FromQuery] double[]? challengeRatings = null)
         => HandleResponse(new ListWorkshopNpcsQuery
         { Page = page, PageSize = pageSize, Mine = mine, Scope = scope, Search = search,
-            Role = role, CreatureType = creatureType, ChallengeRating = challengeRating });
+            Role = role, CreatureType = creatureType, ChallengeRating = challengeRating,
+            Roles = roles, CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings });
 
     [HttpPost("{id:guid}/copy")]
     public Task<IActionResult> CopyNpc(Guid id)
@@ -211,6 +214,15 @@ public class NpcController : BaseController
         command.NpcId = id;
         return HandleResponse(command);
     }
+
+    [HttpPut("{id:guid}/traits/{traitId:guid}")]
+    public Task<IActionResult> UpdateTrait(Guid id, Guid traitId, AddNpcTraitCommand command)
+        => HandleResponse(new WorkshopBuilderRequest
+        {
+            Method = "UpdateNpcTrait",
+            Body = JsonSerializer.SerializeToElement(new
+            { npcId = id, traitId, name = command.Name, description = command.Description }),
+        });
 
     [HttpDelete("{id:guid}/traits/{traitId:guid}")]
     public Task<IActionResult> RemoveTrait(Guid id, Guid traitId)

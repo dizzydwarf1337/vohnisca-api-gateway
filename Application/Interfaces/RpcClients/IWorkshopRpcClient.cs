@@ -108,7 +108,7 @@ public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Ro
 // A level with its scene (the session's own scene JSON, as saved). IsMine: the caller may save it back.
 public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, string Name, string Scene, int Cols, int Rows, string ImageUrl, bool IsMine);
 
-public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null);
+public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null);
 
 public record WorkshopNpcTrait(Guid Id, string Name, string Description);
 
@@ -122,7 +122,8 @@ public record WorkshopNpcDetail(
     Dictionary<string, int> SkillBonuses, List<string> DamageResistances, List<string> DamageImmunities,
     List<string> DamageVulnerabilities, List<string> ConditionImmunities, Dictionary<string, int> Senses,
     List<string> Languages, List<WorkshopNpcTrait> Traits, List<WorkshopNpcAction> Actions, OwnerRef? Owner,
-    string Visibility, string? ImagePath);
+    string Visibility, string? ImagePath, string? Role = null, string? HpFormula = null, bool RollHpOnSpawn = false,
+    Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null);
 
 // A rolled NPC draft (RollNpcDraft): the two halves of the constructor filled at random and what
 // neither half holds. Nothing is saved — the form sends back what the master leaves in it.
