@@ -288,7 +288,8 @@ public record StashData(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     List<CampaignCardData>? Items = null,
-    List<ChapterAccessUserData>? AccessUsers = null);
+    List<ChapterAccessUserData>? AccessUsers = null,
+    List<ItemRequestData>? Requests = null);
 
 public record StashCoinsData(int Cp, int Sp, int Ep, int Gp, int Pp);
 
