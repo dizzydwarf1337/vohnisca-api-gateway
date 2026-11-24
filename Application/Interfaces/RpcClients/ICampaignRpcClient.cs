@@ -57,6 +57,10 @@ public interface ICampaignRpcClient
     Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token);
     Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token);
 
+    Task<RpcResult<StashDepositsResponse>> ListStashDeposits(Guid cardId, string token);
+    Task<RpcResult<StashDepositResponse>> FindStashDeposit(Guid cardId, StashDepositIntent input, string key, string token);
+    Task<RpcResult<StashDepositResponse>> SubmitStashDeposit(Guid cardId, StashDepositIntent input, string key, string token);
+    Task<RpcResult<StashDepositResponse>> DecideStashDeposit(Guid depositId, bool approve, string token);
     Task<RpcResult<StashesResponse>> ListStashes(Guid campaignId, string token);
     Task<RpcResult<StashResponse>> CreateStashCard(Guid campaignId, Guid? chapterId, string title, string? content, string? contentFormat, string token);
     Task<RpcResult<StashResponse>> GetStash(Guid cardId, string token);
@@ -380,3 +384,11 @@ public record ShopPurchaseData(
     DateTime? PublishedAt,
     DateTime CreatedAt,
     DateTime UpdatedAt);
+
+public record StashDepositIntent(Guid CharacterId, Guid ItemRefId, Guid? InstanceId, int Quantity);
+public record StashDepositResponse(StashDepositData? StashDeposit);
+public record StashDepositsResponse(List<StashDepositData> StashDeposits);
+public record StashDepositData(string Id, string CampaignId, string StashId, string UserId,
+    string CharacterId, string ItemRefId, string? InstanceId, int Quantity, string ItemName,
+    string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
+    string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null);

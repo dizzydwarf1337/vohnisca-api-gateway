@@ -302,6 +302,26 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<HistoryResponse>("ListCampaignHistory", p, token);
     }
 
+    public Task<RpcResult<StashDepositsResponse>> ListStashDeposits(Guid cardId, string token)
+        => Send<StashDepositsResponse>("ListStashDeposits", new() { ["cardId"] = cardId }, token);
+
+    private static Dictionary<string, object> DepositInput(Guid cardId, StashDepositIntent input, string key)
+    {
+        var p = new Dictionary<string, object> { ["cardId"] = cardId, ["characterId"] = input.CharacterId,
+            ["itemRefId"] = input.ItemRefId, ["quantity"] = input.Quantity, ["idempotencyKey"] = key };
+        if (input.InstanceId is { } instance) p["instanceId"] = instance;
+        return p;
+    }
+
+    public Task<RpcResult<StashDepositResponse>> FindStashDeposit(Guid cardId, StashDepositIntent input, string key, string token)
+        => Send<StashDepositResponse>("FindStashDeposit", DepositInput(cardId, input, key), token);
+
+    public Task<RpcResult<StashDepositResponse>> SubmitStashDeposit(Guid cardId, StashDepositIntent input, string key, string token)
+        => Send<StashDepositResponse>("SubmitStashDeposit", DepositInput(cardId, input, key), token);
+
+    public Task<RpcResult<StashDepositResponse>> DecideStashDeposit(Guid depositId, bool approve, string token)
+        => Send<StashDepositResponse>(approve ? "ApproveStashDeposit" : "RejectStashDeposit", new() { ["depositId"] = depositId }, token);
+
     public Task<RpcResult<StashesResponse>> ListStashes(Guid campaignId, string token)
         => Send<StashesResponse>("ListStashes", new() { { "campaignId", campaignId } }, token);
 
