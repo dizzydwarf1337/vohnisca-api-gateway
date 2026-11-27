@@ -48,7 +48,8 @@ public interface ICampaignRpcClient
     Task<RpcResult<CardResponse>> GiveItemCardToCharacter(Guid cardId, Guid characterId, string token);
     Task<RpcResult<CardResponse>> ResolveItemCard(Guid cardId, Guid? instanceId, string token);
     Task<RpcResult<CardResponse>> DestroyItemCard(Guid cardId, string token);
-    Task<RpcResult<CardResponse>> ReturnItemToStash(Guid cardId, string token);
+    Task<RpcResult<StashDepositResponse>> ReturnItemToStash(Guid cardId, string key, string token);
+    Task<RpcResult<StashDepositResponse>> FindItemReturn(Guid cardId, string key, string token);
     Task<RpcResult<CampaignClockResponse>> GetCampaignClock(Guid campaignId, string token);
     Task<RpcResult<CampaignClockResponse>> AdvanceCampaignClock(Guid campaignId, double seconds, string token);
     Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token);
@@ -57,6 +58,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token);
     Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token);
 
+    Task<RpcResult<StashDepositResponse>> GetStashTransfer(Guid receiptId, string token);
     Task<RpcResult<StashDepositsResponse>> ListStashDeposits(Guid cardId, string token);
     Task<RpcResult<StashDepositResponse>> FindStashDeposit(Guid cardId, StashDepositIntent input, string key, string token);
     Task<RpcResult<StashDepositResponse>> SubmitStashDeposit(Guid cardId, StashDepositIntent input, string key, string token);
@@ -64,7 +66,9 @@ public interface ICampaignRpcClient
     Task<RpcResult<StashesResponse>> ListStashes(Guid campaignId, string token);
     Task<RpcResult<StashResponse>> CreateStashCard(Guid campaignId, Guid? chapterId, string title, string? content, string? contentFormat, string token);
     Task<RpcResult<StashResponse>> GetStash(Guid cardId, string token);
-    Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string token);
+    Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string key, string token);
+    Task<RpcResult<ItemRequestResponse>> FindItemTake(Guid cardId, Guid characterId, string key, string token);
+    Task<RpcResult<StashResponse>> SetStashApproval(Guid cardId, bool requireApproval, string token);
     Task<RpcResult<ItemRequestResponse>> ApproveItemTake(Guid requestId, string token);
     Task<RpcResult<ItemRequestResponse>> RejectItemTake(Guid requestId, string token);
     Task<RpcResult<StashResponse>> AddStashCoins(Guid cardId, Dictionary<string, int> coins, string token);
@@ -287,7 +291,7 @@ public record StashData(
     int Order,
     string AuthorId,
     StashCoinsData Coins,
-    bool TakeApproval,
+    bool RequireApproval,
     string? TransferStatus,
     DateTime CreatedAt,
     DateTime UpdatedAt,
@@ -391,4 +395,4 @@ public record StashDepositsResponse(List<StashDepositData> StashDeposits);
 public record StashDepositData(string Id, string CampaignId, string StashId, string UserId,
     string CharacterId, string ItemRefId, string? InstanceId, int Quantity, string ItemName,
     string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
-    string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null);
+    string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit");

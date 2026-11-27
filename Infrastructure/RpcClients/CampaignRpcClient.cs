@@ -256,8 +256,11 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<CardResponse>("ResolveItemCard", p, token);
     }
 
-    public Task<RpcResult<CardResponse>> ReturnItemToStash(Guid cardId, string token)
-        => Send<CardResponse>("ReturnItemToStash", new() { { "cardId", cardId } }, token);
+    public Task<RpcResult<StashDepositResponse>> ReturnItemToStash(Guid cardId, string key, string token)
+        => Send<StashDepositResponse>("ReturnItemToStash", new() { ["cardId"] = cardId, ["idempotencyKey"] = key }, token);
+
+    public Task<RpcResult<StashDepositResponse>> FindItemReturn(Guid cardId, string key, string token)
+        => Send<StashDepositResponse>("FindItemReturn", new() { ["cardId"] = cardId, ["idempotencyKey"] = key }, token);
 
     public Task<RpcResult<CardResponse>> DestroyItemCard(Guid cardId, string token)
         => Send<CardResponse>("DestroyItemCard", new() { { "cardId", cardId } }, token);
@@ -302,6 +305,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<HistoryResponse>("ListCampaignHistory", p, token);
     }
 
+    public Task<RpcResult<StashDepositResponse>> GetStashTransfer(Guid receiptId, string token)
+        => Send<StashDepositResponse>("GetStashTransfer", new() { ["receiptId"] = receiptId }, token);
+
     public Task<RpcResult<StashDepositsResponse>> ListStashDeposits(Guid cardId, string token)
         => Send<StashDepositsResponse>("ListStashDeposits", new() { ["cardId"] = cardId }, token);
 
@@ -337,8 +343,14 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<StashResponse>> GetStash(Guid cardId, string token)
         => Send<StashResponse>("GetStash", new() { { "cardId", cardId } }, token);
 
-    public Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string token)
-        => Send<ItemRequestResponse>("RequestItemTake", new() { { "cardId", cardId }, { "characterId", characterId } }, token);
+    public Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string key, string token)
+        => Send<ItemRequestResponse>("RequestItemTake", new() { { "cardId", cardId }, { "characterId", characterId }, { "idempotencyKey", key } }, token);
+
+    public Task<RpcResult<ItemRequestResponse>> FindItemTake(Guid cardId, Guid characterId, string key, string token)
+        => Send<ItemRequestResponse>("FindItemTake", new() { ["cardId"] = cardId, ["characterId"] = characterId, ["idempotencyKey"] = key }, token);
+
+    public Task<RpcResult<StashResponse>> SetStashApproval(Guid cardId, bool requireApproval, string token)
+        => Send<StashResponse>("SetStashApproval", new() { ["cardId"] = cardId, ["requireApproval"] = requireApproval }, token);
 
     public Task<RpcResult<ItemRequestResponse>> ApproveItemTake(Guid requestId, string token)
         => Send<ItemRequestResponse>("ApproveItemTake", new() { { "requestId", requestId } }, token);

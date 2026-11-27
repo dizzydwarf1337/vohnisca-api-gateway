@@ -8,6 +8,7 @@ namespace Application.Commands.User.Campaign.Stash.RequestItemTake;
 // the character, and only an owner may ask for themselves.
 public class RequestItemTakeCommand : UserRequest<ItemRequestData>
 {
+    [System.Text.Json.Serialization.JsonIgnore]
     public Guid CardId { get; set; }
     public Guid CharacterId { get; set; }
 }

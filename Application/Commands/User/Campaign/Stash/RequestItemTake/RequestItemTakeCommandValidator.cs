@@ -8,5 +8,6 @@ public class RequestItemTakeCommandValidator : AbstractValidator<RequestItemTake
     {
         RuleFor(x => x.CardId).NotEmpty();
         RuleFor(x => x.CharacterId).NotEmpty();
+        RuleFor(x => x.IdempotencyKey).Must(key => Guid.TryParse(key, out _)).WithMessage("Idempotency-Key must be a UUID");
     }
 }

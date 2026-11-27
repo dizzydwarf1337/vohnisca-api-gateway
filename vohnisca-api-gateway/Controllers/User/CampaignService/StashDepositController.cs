@@ -1,4 +1,7 @@
 using Application.Commands.User.Campaign.Stash.SubmitDeposit;
+using Application.Commands.User.Campaign.Stash.SetApproval;
+using Application.Queries.User.Campaign.Stash.CheckDeposit;
+using Application.Queries.User.Campaign.Stash.GetTransfer;
 using Application.Commands.User.Campaign.Stash.DecideDeposit;
 using Application.Queries.User.Campaign.Stash.ListDeposits;
 using Microsoft.AspNetCore.Mvc;
@@ -18,6 +21,26 @@ public class StashDepositController : BaseController
         if (id == Guid.Empty || command is null) return BadRequest();
         command.StashId = id;
         return await HandleResponse(command);
+    }
+
+    [HttpGet("/stash-transfers/{id:guid}")]
+    public async Task<IActionResult> Result(Guid id)
+        => id == Guid.Empty ? BadRequest() : await HandleResponse(new GetTransferQuery { ReceiptId = id });
+
+    [HttpPut("{id:guid}/approval")]
+    public async Task<IActionResult> SetApproval(Guid id, SetApprovalCommand command)
+    {
+        if (id == Guid.Empty || command is null) return BadRequest();
+        command.StashId = id;
+        return await HandleResponse(command);
+    }
+
+    [HttpPost("{id:guid}/deposits/check")]
+    public async Task<IActionResult> Check(Guid id, CheckDepositQuery query)
+    {
+        if (id == Guid.Empty || query is null) return BadRequest();
+        query.StashId = id;
+        return await HandleResponse(query);
     }
 
     [HttpPost("/stash-deposits/{id:guid}/approve")]

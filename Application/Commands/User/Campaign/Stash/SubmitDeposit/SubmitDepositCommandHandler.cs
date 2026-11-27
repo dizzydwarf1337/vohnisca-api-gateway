@@ -9,10 +9,12 @@ public class SubmitDepositCommandHandler(ICampaignRpcClient campaigns, ICharacte
 {
     public async Task<ApiResponse<StashDepositData>> Handle(SubmitDepositCommand request, CancellationToken ct)
     {
-        if (!Guid.TryParse(request.IdempotencyKey, out _) || request.StashId == Guid.Empty
+        if (!Guid.TryParse(request.IdempotencyKey, out _))
+            return ApiResponse<StashDepositData>.Failure("Idempotency-Key must be a UUID. Refresh the form before starting an operation; retry an uncertain operation with its original key.", 422);
+        if (request.StashId == Guid.Empty
             || request.CharacterId == Guid.Empty || request.ItemRefId == Guid.Empty || request.InstanceId == Guid.Empty
             || request.Quantity is < 1 or > 1000000)
-            return ApiResponse<StashDepositData>.Failure("A valid Idempotency-Key, exact source and positive quantity are required", 400);
+            return ApiResponse<StashDepositData>.Failure("Choose an exact source item and a positive quantity", 400);
         var intent = new StashDepositIntent(request.CharacterId, request.ItemRefId, request.InstanceId, request.Quantity);
         var replay = await campaigns.FindStashDeposit(request.StashId, intent, request.IdempotencyKey!, request.Token);
         if (!replay.IsSuccess)

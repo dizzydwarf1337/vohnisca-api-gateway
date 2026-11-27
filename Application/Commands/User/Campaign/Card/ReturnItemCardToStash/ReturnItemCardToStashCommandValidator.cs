@@ -7,5 +7,6 @@ public class ReturnItemCardToStashCommandValidator : AbstractValidator<ReturnIte
     public ReturnItemCardToStashCommandValidator()
     {
         RuleFor(x => x.CardId).NotEmpty();
+        RuleFor(x => x.IdempotencyKey).Must(key => Guid.TryParse(key, out _)).WithMessage("Idempotency-Key must be a UUID");
     }
 }
