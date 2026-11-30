@@ -11,5 +11,6 @@ public class BuyFromShopCommand : UserRequest<ShopPurchaseData>
     public Guid CardId { get; set; }
     public Guid GoodId { get; set; }
     public int Quantity { get; set; } = 1;
-    public Guid CharacterId { get; set; }
+    public Guid? CharacterId { get; set; }
+    public Guid? StashId { get; set; }
 }

@@ -10,8 +10,8 @@ public class UpdateShopGoodCommandValidator : AbstractValidator<UpdateShopGoodCo
         RuleFor(x => x.GoodId).NotEmpty();
         RuleFor(x => x.PriceCoins).GreaterThanOrEqualTo(0)
             .When(x => x.PriceCoins is not null);
-        RuleFor(x => x.SellPriceCoins).GreaterThanOrEqualTo(0)
-            .When(x => x.SellPriceCoins is not null);
+        RuleFor(x => x.SellPriceCoins).Must(BeAStockCount)
+            .WithMessage("Buyback override must be nonnegative or null for the shop percentage.");
         RuleFor(x => x.Order).GreaterThanOrEqualTo(0)
             .When(x => x.Order is not null);
         RuleFor(x => x.Stock).Must(BeAStockCount)

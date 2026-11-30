@@ -1,3 +1,9 @@
+using Application.Commands.User.Campaign.Shop.RejectPurchase;
+using Application.Commands.User.Campaign.Shop.CancelPurchase;
+using Application.Commands.User.Campaign.Shop.DeleteShopCard;
+using Application.Commands.User.Campaign.Shop.SellPersonalItem;
+using Application.Queries.User.Campaign.Shop.GetShopPurchase;
+using Application.Queries.User.Campaign.Shop.ListShopPurchases;
 using Application.Commands.User.Campaign.Shop.AddShopGood;
 using Application.Commands.User.Campaign.Shop.ApprovePurchase;
 using Application.Commands.User.Campaign.Shop.BuyFromShop;
@@ -161,5 +167,36 @@ public class ShopController : BaseController
             return BadRequest();
 
         return await HandleResponse(new ApprovePurchaseCommand { PurchaseId = id });
+    }
+
+    [HttpDelete("{id:guid}")]
+    public Task<IActionResult> DeleteShopCard(Guid id)
+        => HandleResponse(new DeleteShopCardCommand { CardId = id });
+
+    [HttpPost("/shop-purchases/{id:guid}/reject")]
+    public Task<IActionResult> RejectPurchase(Guid id, RejectPurchaseCommand command)
+    {
+        command.PurchaseId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpPost("/shop-purchases/{id:guid}/cancel")]
+    public Task<IActionResult> CancelPurchase(Guid id)
+        => HandleResponse(new CancelPurchaseCommand { PurchaseId = id });
+
+    [HttpGet("/shop-purchases/{id:guid}")]
+    public Task<IActionResult> GetShopPurchase(Guid id)
+        => HandleResponse(new GetShopPurchaseQuery { PurchaseId = id });
+
+    [HttpGet("/campaigns/{id:guid}/shop-purchases")]
+    public Task<IActionResult> ListShopPurchases(Guid id, [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50, [FromQuery] string? status = null)
+        => HandleResponse(new ListShopPurchasesQuery { CampaignId = id, Page = page, PageSize = pageSize, Status = status });
+
+    [HttpPost("{id:guid}/personal-sales")]
+    public Task<IActionResult> SellPersonalItem(Guid id, SellPersonalItemCommand command)
+    {
+        command.CardId = id;
+        return HandleResponse(command);
     }
 }

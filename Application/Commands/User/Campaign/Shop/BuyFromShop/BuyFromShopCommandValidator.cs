@@ -8,7 +8,7 @@ public class BuyFromShopCommandValidator : AbstractValidator<BuyFromShopCommand>
     {
         RuleFor(x => x.CardId).NotEmpty();
         RuleFor(x => x.GoodId).NotEmpty();
-        RuleFor(x => x.CharacterId).NotEmpty();
+        RuleFor(x => x).Must(x => x.CharacterId.HasValue != x.StashId.HasValue).WithMessage("Choose one character or stash");
         RuleFor(x => x.Quantity).GreaterThanOrEqualTo(1);
     }
 }

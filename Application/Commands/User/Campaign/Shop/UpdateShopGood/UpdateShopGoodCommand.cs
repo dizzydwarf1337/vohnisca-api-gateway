@@ -11,7 +11,7 @@ public class UpdateShopGoodCommand : UserRequest<ShopGoodData>
 {
     public Guid GoodId { get; set; }
     public int? PriceCoins { get; set; }
-    public int? SellPriceCoins { get; set; }
+    public JsonElement SellPriceCoins { get; set; }
     public JsonElement Stock { get; set; }
     public bool? IsBuyable { get; set; }
     public bool? IsSellable { get; set; }

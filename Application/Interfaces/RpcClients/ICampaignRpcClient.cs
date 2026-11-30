@@ -79,11 +79,18 @@ public interface ICampaignRpcClient
     Task<RpcResult<CardResponse>> UpdateShopCard(Guid cardId, string? title, string? content, string? contentFormat, JsonElement? meta, string token);
     Task<RpcResult<ShopGoodsResponse>> ListShopGoods(Guid cardId, string token);
     Task<RpcResult<ShopGoodResponse>> AddShopGood(Guid cardId, Guid refId, int priceCoins, int? sellPriceCoins, int? stock, bool isBuyable, bool isSellable, string token);
-    Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, int? sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token);
+    Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, JsonElement sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token);
     Task<RpcResult<DefaultRpcResponse>> RemoveShopGood(Guid goodId, string token);
-    Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid characterId, string token);
-    Task<RpcResult<ShopPurchaseResponse>> SellToShop(Guid cardId, Guid itemCardId, string token);
+    Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid? characterId, string token, Guid? stashId = null, string? idempotencyKey = null);
+    Task<RpcResult<ShopPurchaseResponse>> SellToShop(Guid cardId, Guid itemCardId, string token, Guid? stashId = null, string? idempotencyKey = null);
     Task<RpcResult<ShopGoodResponse>> SetShopOffer(Guid goodId, Guid targetUserId, int priceCoins, string token);
+    Task<RpcResult<ShopPurchaseResponse>> RejectPurchase(Guid purchaseId, string? reason, string token);
+    Task<RpcResult<ShopPurchaseResponse>> CancelPurchase(Guid purchaseId, string token);
+    Task<RpcResult<FindShopPurchaseResponse>> FindShopRequest(Guid cardId, string command, Dictionary<string, object?> input, string key, string token);
+    Task<RpcResult<ShopPurchaseResponse>> GetShopPurchase(Guid purchaseId, string token);
+    Task<RpcResult<PaginationResponse<ShopPurchaseData>>> ListShopPurchases(Guid campaignId, int page, int pageSize, string? status, string token);
+    Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token);
+    Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token);
     Task<RpcResult<ShopPurchaseResponse>> ApprovePurchase(Guid purchaseId, string token);
 
     Task<RpcResult<CardResponse>> CreateSceneCard(Guid campaignId, Guid? chapterId, string sceneType, Guid? mapId, string? levelId, string title, string? content, string? contentFormat, string token);
@@ -144,6 +151,7 @@ public record ItemRequestResponse(ItemRequestData ItemRequest);
 public record ShopGoodResponse(ShopGoodData ShopGood);
 public record ShopGoodsResponse(List<ShopGoodData> Goods);
 public record ShopPurchaseResponse(ShopPurchaseData ShopPurchase);
+public record FindShopPurchaseResponse(ShopPurchaseData? ShopPurchase);
 public record CampaignCharacterResponse(CampaignCharacterData Character);
 public record CampaignCharactersResponse(List<CampaignCharacterData> Characters);
 // A campaign's character as character-service last told it (P-06): status member / released / asking /
@@ -326,13 +334,15 @@ public record ShopGoodData(
     int Price,
     int? OfferPrice,
     int EffectivePrice,
-    int SellPrice,
+    int? SellPrice,
     int? Stock,
     bool IsBuyable,
     bool IsSellable,
     int Order,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    int PackSize = 1,
+    int? SellPriceOverride = null);
 
 // A thread of a chapter or of the campaign itself, with what the list needs (messages, last activity) and,
 // for a reader, how much of it is still unread.
@@ -375,7 +385,7 @@ public record ShopPurchaseData(
     string CampaignId,
     string ShopCardId,
     string UserId,
-    string CharacterId,
+    string? CharacterId,
     string RefId,
     string? ItemCardId,
     int Quantity,
@@ -387,7 +397,13 @@ public record ShopPurchaseData(
     DateTime? ApprovedAt,
     DateTime? PublishedAt,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    string? StashId = null,
+    string? GoodId = null,
+    string Phase = "awaiting",
+    JsonElement? Snapshot = null,
+    string? DecisionActorId = null,
+    DateTime? DecisionAt = null);
 
 public record StashDepositIntent(Guid CharacterId, Guid ItemRefId, Guid? InstanceId, int Quantity);
 public record StashDepositResponse(StashDepositData? StashDeposit);

@@ -9,4 +9,5 @@ public class SellToShopCommand : UserRequest<ShopPurchaseData>
 {
     public Guid CardId { get; set; }
     public Guid ItemCardId { get; set; }
+    public Guid? StashId { get; set; }
 }

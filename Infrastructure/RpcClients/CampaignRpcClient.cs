@@ -23,6 +23,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     {
         -32001 => 409,
         -32002 => 403,
+        -32009 => 409,
         -32003 => 404,
         -32006 => 404,
         -32602 => 422,
@@ -412,11 +413,12 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     // The campaign service tells an absent key ("leave it as it is") from an explicit null ("no limit") with
     // array_key_exists, so only the keys the caller named go out — stock included, with its null kept.
-    public Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, int? sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token)
+    public Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, JsonElement sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token)
     {
         var p = new Dictionary<string, object> { { "goodId", goodId } };
         if (priceCoins != null) p["priceCoins"] = priceCoins;
-        if (sellPriceCoins != null) p["sellPriceCoins"] = sellPriceCoins;
+        if (sellPriceCoins.ValueKind == JsonValueKind.Null) p["sellPriceCoins"] = null!;
+        else if (sellPriceCoins.ValueKind == JsonValueKind.Number) p["sellPriceCoins"] = sellPriceCoins.GetInt32();
         if (isBuyable != null) p["isBuyable"] = isBuyable;
         if (isSellable != null) p["isSellable"] = isSellable;
         if (order != null) p["order"] = order;
@@ -455,17 +457,55 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token)
         => Send<ExperienceAwardsResponse>("ListExperienceAwards", new() { { "campaignId", campaignId } }, token);
 
-    public Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid characterId, string token)
-        => Send<ShopPurchaseResponse>("BuyFromShop", new()
-        {
-            { "cardId", cardId },
-            { "goodId", goodId },
-            { "quantity", quantity },
-            { "characterId", characterId },
-        }, token);
+    public Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid? characterId, string token, Guid? stashId = null, string? idempotencyKey = null)
+    {
+        var p = new Dictionary<string, object> { { "cardId", cardId }, { "goodId", goodId }, { "quantity", quantity } };
+        if (characterId.HasValue) p["characterId"] = characterId.Value;
+        if (stashId.HasValue) p["stashId"] = stashId.Value;
+        if (idempotencyKey != null) p["idempotencyKey"] = idempotencyKey;
+        return Send<ShopPurchaseResponse>("BuyFromShop", p, token);
+    }
 
-    public Task<RpcResult<ShopPurchaseResponse>> SellToShop(Guid cardId, Guid itemCardId, string token)
-        => Send<ShopPurchaseResponse>("SellToShop", new() { { "cardId", cardId }, { "itemCardId", itemCardId } }, token);
+    public Task<RpcResult<ShopPurchaseResponse>> SellToShop(Guid cardId, Guid itemCardId, string token, Guid? stashId = null, string? idempotencyKey = null)
+    {
+        var p = new Dictionary<string, object> { { "cardId", cardId }, { "itemCardId", itemCardId } };
+        if (stashId.HasValue) p["stashId"] = stashId.Value;
+        if (idempotencyKey != null) p["idempotencyKey"] = idempotencyKey;
+        return Send<ShopPurchaseResponse>("SellToShop", p, token);
+    }
+
+    public Task<RpcResult<ShopPurchaseResponse>> RejectPurchase(Guid purchaseId, string? reason, string token)
+    {
+        var p = new Dictionary<string, object> { { "purchaseId", purchaseId } };
+        if (reason != null) p["reason"] = reason;
+        return Send<ShopPurchaseResponse>("RejectPurchase", p, token);
+    }
+
+    public Task<RpcResult<ShopPurchaseResponse>> CancelPurchase(Guid purchaseId, string token)
+        => Send<ShopPurchaseResponse>("CancelPurchase", new() { { "purchaseId", purchaseId } }, token);
+
+    public Task<RpcResult<FindShopPurchaseResponse>> FindShopRequest(Guid cardId, string command, Dictionary<string, object?> input, string key, string token)
+        => Send<FindShopPurchaseResponse>("FindShopRequest", new() { { "cardId", cardId }, { "command", command }, { "input", input }, { "idempotencyKey", key } }, token);
+
+    public Task<RpcResult<ShopPurchaseResponse>> GetShopPurchase(Guid purchaseId, string token)
+        => Send<ShopPurchaseResponse>("GetShopPurchase", new() { { "purchaseId", purchaseId } }, token);
+
+    public Task<RpcResult<PaginationResponse<ShopPurchaseData>>> ListShopPurchases(Guid campaignId, int page, int pageSize, string? status, string token)
+    {
+        var p = new Dictionary<string, object> { { "campaignId", campaignId }, { "page", page }, { "pageSize", pageSize } };
+        if (status != null) p["status"] = status;
+        return Send<PaginationResponse<ShopPurchaseData>>("ListShopPurchases", p, token);
+    }
+
+    public Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token)
+        => Send<DefaultRpcResponse>("DeleteShopCard", new() { { "cardId", cardId } }, token);
+
+    public Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token)
+    {
+        var p = new Dictionary<string, object> { { "cardId", cardId }, { "characterId", characterId }, { "itemRefId", itemRefId }, { "quantity", quantity }, { "idempotencyKey", key } };
+        if (instanceId.HasValue) p["instanceId"] = instanceId.Value;
+        return Send<ShopPurchaseResponse>("SellPersonalItem", p, token);
+    }
 
     public Task<RpcResult<ShopGoodResponse>> SetShopOffer(Guid goodId, Guid targetUserId, int priceCoins, string token)
         => Send<ShopGoodResponse>("SetShopOffer", new()
