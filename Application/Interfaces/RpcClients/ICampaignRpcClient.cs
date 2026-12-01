@@ -143,9 +143,9 @@ public record CampaignCharactersResponse(List<CampaignCharacterData> Characters)
 // out yet, it goes out again by itself).
 public record CampaignCharacterData(string CampaignId, string CharacterId, string UserId, string Name, int Level, string Status,
     bool GrantPending, string? Note, DateTime? UpdatedAt, CampaignCharacterRequestData? PendingRequest = null,
-    // P-06: its experience as character-service last told it, what its next level needs (null at the highest), and what
-    // gave the standing grant ("milestone" / "experience").
-    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null);
+    // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
+    // highest), and what gave the standing grant ("milestone" / "experience").
+    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null);
 // Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
 public record ExperienceAwardResponse(ExperienceAwardData Award);
 public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
