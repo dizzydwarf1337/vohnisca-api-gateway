@@ -131,6 +131,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token)
         => SendData<CharacterSheetData>("GetCharacterById", new { Id = id }, token);
 
+    public Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token)
+        => SendData<CharacterProgressionData>("GetCharacterProgression", new { Id = id }, token);
+
     public Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token)
         => SendData<PaginationResponse<CharacterListRow>>("ListCharacters", Paged(page, pageSize), token);
 

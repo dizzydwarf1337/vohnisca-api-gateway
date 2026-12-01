@@ -61,6 +61,12 @@ public class CharacterController : BaseController
             ? Task.FromResult<IActionResult>(BadRequest())
             : HandleResponse(new GetCharacterByIdQuery { Id = id });
 
+    [HttpGet("{id:guid}/progression")]
+    public Task<IActionResult> GetCharacterProgression(Guid id)
+        => id == Guid.Empty
+            ? Task.FromResult<IActionResult>(BadRequest())
+            : HandleResponse(new GetCharacterProgressionQuery { Id = id });
+
     // Level 1 creation choices for the current picks; the creator re-asks as choices change.
     [HttpPost("creation-options")]
     public Task<IActionResult> GetCreationOptions(GetCreationOptionsQuery query)

@@ -42,6 +42,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token);
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
+    Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
     Task<RpcResult<List<SharedCharacterRow>>> GetSharedCharactersList(string token);
     Task<RpcResult<List<CharacterShareRow>>> GetCharacterShares(Guid characterId, string token);
@@ -241,7 +242,17 @@ public record CharacterSheetData(
     SheetCampaignRow? Campaign = null,
     SheetAttunementsRow? Attunement = null,
     // I-12: what it carries, worked out by the character service (the sheet shows it as is).
-    SheetLoadRow? Load = null);
+    SheetLoadRow? Load = null,
+    // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
+    SheetExperienceRow? Experience = null);
+
+public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel);
+
+// P-06: the character's progression log, newest first. Kind experience / levelGranted / grantWithdrawn / levelUp /
+// joinedCampaign / leftCampaign; Detail: award / correction / baseline for experience, the class for a level.
+public record CharacterProgressionData(List<CharacterProgressionEntry> Entries);
+public record CharacterProgressionEntry(DateTime At, string Kind, int? Amount, int? ExperienceAfter, int? FromLevel, int? ToLevel,
+    string? Detail, Guid? CampaignId, string? Reason);
 
 public record SheetLoadRow(double Weight, double Capacity, double DragLimit, string State);
 
@@ -251,7 +262,7 @@ public record SheetAttunementsRow(int Max, SheetBondRow[] Bonds, SheetBondRow[] 
 public record SheetBondRow(Guid InstanceId, Guid CatalogItemId, string Name, bool InInventory, bool Cursed, double? AwaySince);
 
 public record SheetCampaignRow(Guid? CampaignId, bool NeedsAdmission, SheetLevelGrantRow? Grant);
-public record SheetLevelGrantRow(int FromLevel, int ToLevel, string HitPoints);
+public record SheetLevelGrantRow(int FromLevel, int ToLevel, string HitPoints, string Source = "milestone");
 
 // ---- Creation options (level 1 choices, SRD 5.2) ----
 public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null);

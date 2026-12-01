@@ -404,6 +404,23 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token)
         => Send<CampaignCharacterResponse>(method, new() { { "campaignId", campaignId }, { "characterId", characterId } }, token);
 
+    public Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token)
+        => Send<CampaignResponse>("SetProgressionMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
+
+    public Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token)
+        => Send<ExperienceAwardResponse>("AwardExperience", new()
+        {
+            { "campaignId", campaignId },
+            { "awardId", awardId },
+            { "amount", amount },
+            { "reason", reason },
+            { "characterIds", characterIds },
+            { "all", all },
+        }, token);
+
+    public Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token)
+        => Send<ExperienceAwardsResponse>("ListExperienceAwards", new() { { "campaignId", campaignId } }, token);
+
     public Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid characterId, string token)
         => Send<ShopPurchaseResponse>("BuyFromShop", new()
         {

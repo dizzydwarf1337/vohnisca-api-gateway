@@ -23,6 +23,31 @@ public class CampaignCharactersController : BaseController
         return await HandleResponse(command);
     }
 
+    [HttpPut]
+    [Route("{id:guid}/progression")]
+    public async Task<IActionResult> SetProgressionMode(Guid id, SetProgressionModeCommand command)
+    {
+        if (id == Guid.Empty || command is null)
+            return BadRequest();
+        command.CampaignId = id;
+        return await HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("{id:guid}/experience-awards")]
+    public async Task<IActionResult> AwardExperience(Guid id, AwardExperienceCommand command)
+    {
+        if (id == Guid.Empty || command is null)
+            return BadRequest();
+        command.CampaignId = id;
+        return await HandleResponse(command);
+    }
+
+    [HttpGet]
+    [Route("{id:guid}/experience-awards")]
+    public async Task<IActionResult> ListExperienceAwards(Guid id)
+        => id == Guid.Empty ? BadRequest() : await HandleResponse(new ListExperienceAwardsQuery { CampaignId = id });
+
     [HttpPost]
     [Route("{id:guid}/characters/{characterId:guid}/level-up-grant")]
     public Task<IActionResult> GrantLevelUp(Guid id, Guid characterId) => Act(id, characterId, CampaignCharacterAction.GrantLevelUp);
