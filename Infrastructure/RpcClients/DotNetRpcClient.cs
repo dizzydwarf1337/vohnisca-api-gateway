@@ -24,10 +24,11 @@ public abstract class DotnetRpcClient : BaseRpcClient
     // A user's request carries the Idempotency-Key the client sent (AuthorizationBehavior).
     private static string? KeyOf(object payload) => (payload as IUserRequest)?.IdempotencyKey;
 
-    // Sends a request and unwraps the service's RpcResponse<T> envelope.
-    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token)
+    // Sends a request and unwraps the service's RpcResponse<T> envelope. idempotencyKey: the user request's key, for a
+    // payload built apart from it (it isn't the request, so its key can't be read off it).
+    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token, string? idempotencyKey = null)
     {
-        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: KeyOf(payload));
+        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
         if (!result.IsSuccess || result.Data is null)
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
         return RpcResult<T>.Success(result.Data.Data);

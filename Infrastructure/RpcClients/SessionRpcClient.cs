@@ -145,10 +145,10 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionData>> SetRequireSpellComponents(Application.Commands.User.Session.SetRequireSpellComponents.SetRequireSpellComponentsCommand request, string token)
         => SendData<SessionData>("SetRequireSpellComponents", request, token);
 
-    // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement).
+    // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement); its key passes on with it (R-01).
     public Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token)
         => SendData<SessionData>("ApplySessionAction",
-            new { request.SessionId, request.CharacterId, Action = request.Action.GetRawText() }, token);
+            new { request.SessionId, request.CharacterId, Action = request.Action.GetRawText() }, token, request.IdempotencyKey);
 
     public Task<RpcResult<bool>> EndSession(EndSessionCommand request, string token)
         => SendData<bool>("EndSession", request, token);
