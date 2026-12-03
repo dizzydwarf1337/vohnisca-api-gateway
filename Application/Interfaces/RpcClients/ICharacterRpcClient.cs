@@ -4,6 +4,9 @@ using Application.Commands.User.Character.AddFeatureToCharacter;
 using Application.Commands.User.Character.AddItemToCharacter;
 using Application.Commands.User.Character.ApplyAbilityScoreImprovement;
 using Application.Commands.User.Character.AttuneItem;
+using Application.Commands.User.Character.DestroyItem;
+using Application.Commands.User.Character.ExpendCharges;
+using Application.Commands.User.Character.ResolveItemStack;
 using Application.Commands.User.Character.ChangeCharacterSubRace;
 using Application.Commands.User.Character.ChooseSubclass;
 using Application.Commands.User.Character.CreateCharacter;
@@ -39,6 +42,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token);
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
+    Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
     Task<RpcResult<List<SharedCharacterRow>>> GetSharedCharactersList(string token);
     Task<RpcResult<List<CharacterShareRow>>> GetCharacterShares(Guid characterId, string token);
@@ -64,6 +68,9 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> EquipItem(EquipItemCommand request, string token);
     Task<RpcResult<bool>> UnequipItem(UnequipItemCommand request, string token);
     Task<RpcResult<bool>> AttuneItem(AttuneItemCommand request, string token);
+    Task<RpcResult<bool>> DestroyItem(DestroyItemCommand request, string token);
+    Task<RpcResult<bool>> ExpendCharges(ExpendChargesCommand request, string token);
+    Task<RpcResult<bool>> ResolveItemStack(ResolveItemStackCommand request, string token);
 
     // Spells
     Task<RpcResult<bool>> LearnSpell(LearnSpellCommand request, string token);
@@ -80,6 +87,7 @@ public interface ICharacterRpcClient
     // workshop service's (IWorkshopRpcClient).
     Task<RpcResult<CatalogSpellInfo>> GetSpellInfo(Guid spellId, Guid? characterId, string token);
     Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, string token);
+    Task<RpcResult<InstanceChargesData>> GetInstanceCharges(Guid instanceId, Guid itemId, string token);
 }
 
 // Wraps the character service's RpcResponse<T> envelope ({ IsSuccess, Data, Error, StatusCode }).
@@ -165,7 +173,28 @@ public record SheetItemRow(
     string? ImagePath,
     int Quantity,
     bool IsEquipped,
-    bool IsAttuned);
+    bool IsAttuned,
+    // A tracked item's own instance (I-03); Unresolved: a stack from before instances, made into them first.
+    Guid? InstanceId = null,
+    bool Unresolved = false,
+    bool RequiresAttunement = false,
+    bool Cursed = false,
+    // I-04: false when the item requires attunement the character lacks — its magic doesn't work.
+    bool EffectsActive = true,
+    // I-08: its charges (null: it has none).
+    ChargesData? Charges = null);
+// I-08: an instance's charges and its item's rule. Inert: its magic is gone; Uses: what they're spent on and what that
+// costs ("magic" | "bonus" | "reaction" | "free"); Limitations: what the server doesn't do, in the SRD's words.
+// Awaiting: a last charge whose outcome waits for the GM's decision (what is to be decided).
+public record ChargesData(int Current, int Max, bool Inert, string RechargeOn, string? RechargeDice, List<ChargeUseData> Uses, List<string> Limitations,
+    string? Awaiting = null);
+public record ChargeUseData(string Name, int Charges, int? MaxCharges, string Activation);
+// I-08: an item's charge rule as the workshop keeps it. Face 0 of LastCharge with LastChargeDie 0: always.
+public record ItemChargesData(int Max, string? MaxDice, string RechargeOn, string? RechargeDice, int LastChargeDie,
+    List<LastChargeOutcomeData> LastCharge, List<ChargeUseData> Uses, List<string> Limitations);
+// I-08: one instance's charges as the registry has them (the card shows its rule from refData).
+public record InstanceChargesData(int Current, int Max, bool Inert, string? Awaiting);
+public record LastChargeOutcomeData(int Face, string Effect, string? Dice, string? Note);
 public record SheetItemSpellRow(SheetSpellRow Spell, Guid ItemId, string ItemName);
 public record SheetPendingAsiRow(Guid ClassId, string ClassName, int Level);
 
@@ -208,7 +237,32 @@ public record CharacterSheetData(
     int? PactWeaponAttacks,
     Guid? ActiveSessionId,
     string Access,
-    SheetResourceRow[]? Resources = null);
+    SheetResourceRow[]? Resources = null,
+    // Its campaign and the GM's leave for a level (P-06); null out of every campaign.
+    SheetCampaignRow? Campaign = null,
+    SheetAttunementsRow? Attunement = null,
+    // I-12: what it carries, worked out by the character service (the sheet shows it as is).
+    SheetLoadRow? Load = null,
+    // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
+    SheetExperienceRow? Experience = null);
+
+public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel);
+
+// P-06: the character's progression log, newest first. Kind experience / levelGranted / grantWithdrawn / levelUp /
+// joinedCampaign / leftCampaign; Detail: award / correction / baseline for experience, the class for a level.
+public record CharacterProgressionData(List<CharacterProgressionEntry> Entries);
+public record CharacterProgressionEntry(DateTime At, string Kind, int? Amount, int? ExperienceAfter, int? FromLevel, int? ToLevel,
+    string? Detail, Guid? CampaignId, string? Reason);
+
+public record SheetLoadRow(double Weight, double Capacity, double DragLimit, string State);
+
+// I-03: the bonds — also to items no longer carried (a Short Rest ends them) — and the claims waiting for
+// another creature's bond to end; Max: the limit. AwaySince: the campaign time the item went away.
+public record SheetAttunementsRow(int Max, SheetBondRow[] Bonds, SheetBondRow[] Pending);
+public record SheetBondRow(Guid InstanceId, Guid CatalogItemId, string Name, bool InInventory, bool Cursed, double? AwaySince);
+
+public record SheetCampaignRow(Guid? CampaignId, bool NeedsAdmission, SheetLevelGrantRow? Grant);
+public record SheetLevelGrantRow(int FromLevel, int ToLevel, string HitPoints, string Source = "milestone");
 
 // ---- Creation options (level 1 choices, SRD 5.2) ----
 public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null);
@@ -350,7 +404,9 @@ public record ItemListRow(
     string? ImagePath,
     // "weapon" | "armor" | "shield" | "gear": what the type is, counted by the workshop from what it was
     // made as (stage 02 adds it to the row, the character service leaves it null).
-    string? ItemType = null);
+    string? ItemType = null,
+    // Pieces a pack of ammunition holds (its price and weight are the pack's); 1 otherwise.
+    int PackSize = 1);
 public record ItemSpellRef(Guid Id, string Name, int Level, string School, string? ImagePath);
 public record ItemDetail(
     Guid Id,
@@ -368,7 +424,15 @@ public record ItemDetail(
     int ArmorClassBonus,
     // Raw enum names ("Consumable", "Glowing") — the edit form ticks them; and the type, as in a list row.
     List<string>? Properties = null,
-    string? ItemType = null);
+    string? ItemType = null,
+    // I-03: it needs attunement; cursed: a bond to it can't be ended at will.
+    bool RequiresAttunement = false,
+    bool Cursed = false,
+    ItemChargesData? Charges = null,
+    // I-09: its capabilities as the workshop keeps them (passed on as they are; the workshop checks them).
+    System.Text.Json.JsonElement? Capabilities = null,
+    // F-02: what it is to a spellcaster, as the workshop keeps it.
+    System.Text.Json.JsonElement? Spellcasting = null);
 
 // ---- Spells ----
 public record SpellListRow(

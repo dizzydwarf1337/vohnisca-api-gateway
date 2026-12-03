@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using Application.Core.Mediatr.Requests.UserRequest;
 using Application.Interfaces.RpcClients;
-using EdjCase.JsonRpc.Client;
 
 namespace Infrastructure.RpcClients;
 
@@ -9,24 +9,26 @@ public abstract class DotnetRpcClient : BaseRpcClient
 {
     protected DotnetRpcClient(string baseUrl) : base(baseUrl) { }
 
-    protected override RpcParameters BuildParams(Dictionary<string, object>? parameters) =>
-        parameters == null
-            ? RpcParameters.Empty
-            : new RpcParameters(new Dictionary<string, object> { { "request", parameters } });
+    protected override object BuildParams(Dictionary<string, object>? parameters) =>
+        parameters == null ? base.BuildParams(null) : new Dictionary<string, object> { { "request", parameters } };
 
     // Sends a command whose service-side result is Unit; only success/failure matters.
     protected async Task<RpcResult<bool>> SendCommand(string method, object payload, string token)
     {
-        var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token);
+        var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token, idempotencyKey: KeyOf(payload));
         return result.IsSuccess
             ? RpcResult<bool>.Success(true)
             : RpcResult<bool>.Failure(result.Error, ToHttpStatus(result.StatusCode));
     }
 
-    // Sends a request and unwraps the service's RpcResponse<T> envelope.
-    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token)
+    // A user's request carries the Idempotency-Key the client sent (AuthorizationBehavior).
+    private static string? KeyOf(object payload) => (payload as IUserRequest)?.IdempotencyKey;
+
+    // Sends a request and unwraps the service's RpcResponse<T> envelope. idempotencyKey: the user request's key, for a
+    // payload built apart from it (it isn't the request, so its key can't be read off it).
+    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token, string? idempotencyKey = null)
     {
-        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token);
+        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
         if (!result.IsSuccess || result.Data is null)
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
         return RpcResult<T>.Success(result.Data.Data);
@@ -38,6 +40,8 @@ public abstract class DotnetRpcClient : BaseRpcClient
     protected static int ToHttpStatus(int code) => code switch
     {
         >= 400 and <= 599 => code,
+        // F-12: the command waits on a Heroic Inspiration decision (nothing of it done yet).
+        202 => 202,
         0 => 400,
         -32601 => 404,
         -32602 => 422,

@@ -4,6 +4,9 @@ using Application.Commands.User.Character.AddFeatureToCharacter;
 using Application.Commands.User.Character.AddItemToCharacter;
 using Application.Commands.User.Character.ApplyAbilityScoreImprovement;
 using Application.Commands.User.Character.AttuneItem;
+using Application.Commands.User.Character.DestroyItem;
+using Application.Commands.User.Character.ExpendCharges;
+using Application.Commands.User.Character.ResolveItemStack;
 using Application.Commands.User.Character.ChangeCharacterSubRace;
 using Application.Commands.User.Character.ChooseSubclass;
 using Application.Commands.User.Character.CreateCharacter;
@@ -57,6 +60,12 @@ public class CharacterController : BaseController
         => id == Guid.Empty
             ? Task.FromResult<IActionResult>(BadRequest())
             : HandleResponse(new GetCharacterByIdQuery { Id = id });
+
+    [HttpGet("{id:guid}/progression")]
+    public Task<IActionResult> GetCharacterProgression(Guid id)
+        => id == Guid.Empty
+            ? Task.FromResult<IActionResult>(BadRequest())
+            : HandleResponse(new GetCharacterProgressionQuery { Id = id });
 
     // Level 1 creation choices for the current picks; the creator re-asks as choices change.
     [HttpPost("creation-options")]
@@ -230,6 +239,30 @@ public class CharacterController : BaseController
 
     [HttpPost("{id:guid}/items/attune")]
     public Task<IActionResult> AttuneItem(Guid id, AttuneItemCommand command)
+    {
+        command.CharacterId = id;
+        return HandleResponse(command);
+    }
+
+    // I-03: a tracked item the character carries destroyed (an explicit act).
+    [HttpPost("{id:guid}/items/destroy")]
+    public Task<IActionResult> DestroyItem(Guid id, DestroyItemCommand command)
+    {
+        command.CharacterId = id;
+        return HandleResponse(command);
+    }
+
+    // I-08: charges spent from a magic item the character carries, out of a session.
+    [HttpPost("{id:guid}/items/charges")]
+    public Task<IActionResult> ExpendCharges(Guid id, ExpendChargesCommand command)
+    {
+        command.CharacterId = id;
+        return HandleResponse(command);
+    }
+
+    // I-03: an unresolved stack of a tracked item made into its instances.
+    [HttpPost("{id:guid}/items/resolve")]
+    public Task<IActionResult> ResolveItemStack(Guid id, ResolveItemStackCommand command)
     {
         command.CharacterId = id;
         return HandleResponse(command);

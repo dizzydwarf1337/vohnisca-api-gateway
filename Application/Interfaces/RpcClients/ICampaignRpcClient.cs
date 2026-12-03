@@ -46,6 +46,13 @@ public interface ICampaignRpcClient
     Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string token);
     Task<RpcResult<CardResponse>> MoveItemCard(Guid cardId, Guid? containerId, string token);
     Task<RpcResult<CardResponse>> GiveItemCardToCharacter(Guid cardId, Guid characterId, string token);
+    Task<RpcResult<CardResponse>> ResolveItemCard(Guid cardId, Guid? instanceId, string token);
+    Task<RpcResult<CardResponse>> DestroyItemCard(Guid cardId, string token);
+    Task<RpcResult<CardResponse>> ReturnItemToStash(Guid cardId, string token);
+    Task<RpcResult<CampaignClockResponse>> GetCampaignClock(Guid campaignId, string token);
+    Task<RpcResult<CampaignClockResponse>> AdvanceCampaignClock(Guid campaignId, double seconds, string token);
+    Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token);
+    Task<RpcResult<CampaignClockResponse>> ForceReleaseCampaignClock(Guid campaignId, string token);
     Task<RpcResult<CardResponse>> SetItemPickable(Guid cardId, Guid[] userIds, string token);
     Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token);
     Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token);
@@ -96,6 +103,15 @@ public interface ICampaignRpcClient
 
     Task<RpcResult<CampaignImageResponse>> UploadCampaignImage(Guid campaignId, string mimeType, string data, string token);
     Task<RpcResult<CampaignImageContentResponse>> GetCampaignImage(Guid imageId, string token);
+
+    // A campaign's characters and its milestone advancement (P-06 / P-07).
+    Task<RpcResult<CampaignCharactersResponse>> ListCampaignCharacters(Guid campaignId, string token);
+    Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token);
+    Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token);
+    // Experience mode (P-06): the game master's awards, once per AwardId.
+    Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token);
+    Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token);
+    Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token);
 }
 
 public record CampaignResponse(CampaignData Campaign);
@@ -106,6 +122,9 @@ public record ChaptersResponse(List<ChapterData> Chapters);
 public record NoteResponse(NoteData Note);
 public record NotesResponse(List<NoteData> Notes);
 public record CardResponse(CampaignCardData Card);
+public record CampaignClockResponse(CampaignClockData Clock);
+// SessionId: the session holding the clock (its table moves it), none out of a session.
+public record CampaignClockData(string CampaignId, double GameSeconds, long ClockVersion, string? SessionId, int LeaseEpoch);
 // The campaign service answers a list with its paginated payload ({items, page, pageSize, hasNextPage,
 // pagesCount}); the gateway hands the frontend the flat array it reads (Card list, 00).
 public record CardsResponse(List<CampaignCardData> Items);
@@ -116,6 +135,24 @@ public record ItemRequestResponse(ItemRequestData ItemRequest);
 public record ShopGoodResponse(ShopGoodData ShopGood);
 public record ShopGoodsResponse(List<ShopGoodData> Goods);
 public record ShopPurchaseResponse(ShopPurchaseData ShopPurchase);
+public record CampaignCharacterResponse(CampaignCharacterData Character);
+public record CampaignCharactersResponse(List<CampaignCharacterData> Characters);
+// A campaign's character as character-service last told it (P-06): status member / released / asking /
+// admitted; GrantPending — a level granted and not taken yet; Note — why the last request was refused;
+// PendingRequest — the GM's request still waiting for character-service's answer (Sent: false — not
+// out yet, it goes out again by itself).
+public record CampaignCharacterData(string CampaignId, string CharacterId, string UserId, string Name, int Level, string Status,
+    bool GrantPending, string? Note, DateTime? UpdatedAt, CampaignCharacterRequestData? PendingRequest = null,
+    // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
+    // highest), and what gave the standing grant ("milestone" / "experience").
+    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null);
+// Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
+public record ExperienceAwardResponse(ExperienceAwardData Award);
+public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
+public record ExperienceAwardData(string Id, string CampaignId, string Kind, int? Amount, string? Reason, string AwardedBy, DateTime? CreatedAt,
+    List<ExperienceAwardTargetData> Targets);
+public record ExperienceAwardTargetData(string CharacterId, string? Name, string Status, int? Change, int? ExperienceAfter, string? Note);
+public record CampaignCharacterRequestData(string Id, string Kind, bool Sent, DateTime? RequestedAt);
 // A scene's composition: how many of an NPC and how many of a workshop item the encounter holds.
 public record SceneNpcEntry(Guid NpcId, int Count);
 public record SceneItemEntry(Guid RefId, int Quantity);
@@ -136,7 +173,15 @@ public record CampaignData(
     string Status,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    List<MemberData>? Members = null);
+    List<MemberData>? Members = null,
+    // How a level the campaign grants finds its hit points: "fixed" (the default) or "roll" (P-07).
+    string HitPointsMode = "fixed",
+    // "milestone" (the default: the GM grants levels) or "experience" (P-06).
+    string ProgressionMode = "milestone",
+    // What the campaign's next session opens with (I-12, F-02).
+    SessionSettingsData? SessionSettings = null);
+
+public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false);
 
 public record MemberData(string UserId, string Role, string? Username = null);
 

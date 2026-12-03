@@ -247,6 +247,37 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CardResponse>> GiveItemCardToCharacter(Guid cardId, Guid characterId, string token)
         => Send<CardResponse>("GiveItemCardToCharacter", new() { { "cardId", cardId }, { "characterId", characterId } }, token);
 
+    public Task<RpcResult<CardResponse>> ResolveItemCard(Guid cardId, Guid? instanceId, string token)
+    {
+        var p = new Dictionary<string, object> { { "cardId", cardId } };
+        if (instanceId is { } instance) p["instanceId"] = instance;
+        return Send<CardResponse>("ResolveItemCard", p, token);
+    }
+
+    public Task<RpcResult<CardResponse>> ReturnItemToStash(Guid cardId, string token)
+        => Send<CardResponse>("ReturnItemToStash", new() { { "cardId", cardId } }, token);
+
+    public Task<RpcResult<CardResponse>> DestroyItemCard(Guid cardId, string token)
+        => Send<CardResponse>("DestroyItemCard", new() { { "cardId", cardId } }, token);
+
+    public Task<RpcResult<CampaignClockResponse>> GetCampaignClock(Guid campaignId, string token)
+        => Send<CampaignClockResponse>("GetCampaignClock", new() { { "campaignId", campaignId } }, token);
+
+    public Task<RpcResult<CampaignClockResponse>> AdvanceCampaignClock(Guid campaignId, double seconds, string token)
+        => Send<CampaignClockResponse>("AdvanceCampaignClock", new() { { "campaignId", campaignId }, { "seconds", seconds } }, token);
+
+    // A setting left out (null) is not sent: the campaign service keeps it.
+    public Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token)
+    {
+        var parameters = new Dictionary<string, object> { { "campaignId", campaignId } };
+        if (carryingAffectsMovement is { } carrying) parameters["carryingAffectsMovement"] = carrying;
+        if (requireSpellComponents is { } components) parameters["requireSpellComponents"] = components;
+        return Send<CampaignResponse>("SetCampaignSessionSettings", parameters, token);
+    }
+
+    public Task<RpcResult<CampaignClockResponse>> ForceReleaseCampaignClock(Guid campaignId, string token)
+        => Send<CampaignClockResponse>("ForceReleaseCampaignClock", new() { { "campaignId", campaignId } }, token);
+
     public Task<RpcResult<CardResponse>> SetItemPickable(Guid cardId, Guid[] userIds, string token)
         => Send<CardResponse>("SetItemPickable", new() { { "cardId", cardId }, { "userIds", userIds } }, token);
 
@@ -362,6 +393,33 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     public Task<RpcResult<DefaultRpcResponse>> RemoveShopGood(Guid goodId, string token)
         => Send<DefaultRpcResponse>("RemoveShopGood", new() { { "goodId", goodId } }, token);
+
+    public Task<RpcResult<CampaignCharactersResponse>> ListCampaignCharacters(Guid campaignId, string token)
+        => Send<CampaignCharactersResponse>("ListCampaignCharacters", new() { { "campaignId", campaignId } }, token);
+
+    public Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token)
+        => Send<CampaignResponse>("SetHitPointsMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
+
+    // GrantLevelUp, ReleaseCampaignCharacter, AdmitCampaignCharacter: the same shape, the campaign service decides.
+    public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token)
+        => Send<CampaignCharacterResponse>(method, new() { { "campaignId", campaignId }, { "characterId", characterId } }, token);
+
+    public Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token)
+        => Send<CampaignResponse>("SetProgressionMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
+
+    public Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token)
+        => Send<ExperienceAwardResponse>("AwardExperience", new()
+        {
+            { "campaignId", campaignId },
+            { "awardId", awardId },
+            { "amount", amount },
+            { "reason", reason },
+            { "characterIds", characterIds },
+            { "all", all },
+        }, token);
+
+    public Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token)
+        => Send<ExperienceAwardsResponse>("ListExperienceAwards", new() { { "campaignId", campaignId } }, token);
 
     public Task<RpcResult<ShopPurchaseResponse>> BuyFromShop(Guid cardId, Guid goodId, int quantity, Guid characterId, string token)
         => Send<ShopPurchaseResponse>("BuyFromShop", new()

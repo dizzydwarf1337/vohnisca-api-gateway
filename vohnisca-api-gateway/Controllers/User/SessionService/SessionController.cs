@@ -25,6 +25,9 @@ using Application.Commands.User.Session.SetLongRest;
 using Application.Commands.User.Session.EquipSessionItem;
 using Application.Commands.User.Session.UnequipSessionItem;
 using Application.Commands.User.Session.DropItem;
+using Application.Commands.User.Session.UseItemCharges;
+using Application.Commands.User.Session.ActivateItemCapability;
+using Application.Commands.User.Session.ResolveLastCharge;
 using Application.Commands.User.Session.PickUpItem;
 using Application.Commands.User.Session.UseItem;
 using Application.Commands.User.Session.ThrowItem;
@@ -40,7 +43,22 @@ using Application.Commands.User.Session.EndTurn;
 using Application.Commands.User.Session.EndCombat;
 using Application.Commands.User.Session.SetSpent;
 using Application.Commands.User.Session.Dash;
+using Application.Commands.User.Session.FrightenSceneToken;
+using Application.Commands.User.Session.SetHeroicInspiration;
+using Application.Commands.User.Session.GiveHeroicInspiration;
+using Application.Commands.User.Session.DecideHeroicInspiration;
 using Application.Commands.User.Session.AnswerReaction;
+using Application.Commands.User.Session.StopMove;
+using Application.Commands.User.Session.RecoverAmmunition;
+using Application.Commands.User.Session.GiveAway;
+using Application.Commands.User.Session.ReadyAction;
+using Application.Commands.User.Session.TriggerReady;
+using Application.Commands.User.Session.ReadySpell;
+using Application.Commands.User.Session.Search;
+using Application.Commands.User.Session.Study;
+using Application.Commands.User.Session.Utilize;
+using Application.Commands.User.Session.Influence;
+using Application.Commands.User.Session.ResolveInfluence;
 using Application.Commands.User.Session.AnnounceSpell;
 using Application.Commands.User.Session.Attack;
 using Application.Commands.User.Session.CastSpell;
@@ -58,6 +76,7 @@ using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.RevealSceneCells;
 using Application.Commands.User.Session.AddSceneToken;
 using Application.Commands.User.Session.UpdateSceneToken;
+using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.TakeCombatAction;
@@ -145,6 +164,24 @@ public class SessionController : BaseController
     [HttpPost]
     [Route("sessions/{id:guid}/joinable")]
     public Task<IActionResult> SetSessionJoinable(Guid id, SetSessionJoinableCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // I-12: Carrying Capacity Affects Movement (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/carrying-affects-movement")]
+    public Task<IActionResult> SetCarryingAffectsMovement(Guid id, Application.Commands.User.Session.SetCarryingAffectsMovement.SetCarryingAffectsMovementCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // F-02: Require Spell Components (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/require-spell-components")]
+    public Task<IActionResult> SetRequireSpellComponents(Guid id, Application.Commands.User.Session.SetRequireSpellComponents.SetRequireSpellComponentsCommand command)
     {
         command.SessionId = id;
         return HandleResponse(command);
@@ -279,6 +316,12 @@ public class SessionController : BaseController
     public Task<IActionResult> RemoveSceneToken(Guid id, Guid tokenId)
         => HandleResponse(new RemoveSceneTokenCommand { SessionId = id, TokenId = tokenId });
 
+    // I-03: a tracked item at the table destroyed, by its instance (token or container content).
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/items/{instanceId:guid}/destroy")]
+    public Task<IActionResult> DestroySceneItem(Guid id, Guid instanceId)
+        => HandleResponse(new DestroySceneItemCommand { SessionId = id, InstanceId = instanceId });
+
     [HttpDelete]
     [Route("sessions/{id:guid}/scene/areas/{areaId:guid}")]
     public Task<IActionResult> RemoveSceneArea(Guid id, Guid areaId)
@@ -356,6 +399,38 @@ public class SessionController : BaseController
     [HttpPost]
     [Route("sessions/{id:guid}/characters/{characterId:guid}/gear/drop")]
     public Task<IActionResult> DropItem(Guid id, Guid characterId, DropItemCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    // I-08: a magic item's charges spent at the table.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/gear/charges")]
+    public Task<IActionResult> UseItemCharges(Guid id, Guid characterId, UseItemChargesCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    // I-09: an item's activated capability used at the table.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/items/{itemId:guid}/capabilities/{capabilityId:guid}/activate")]
+    public Task<IActionResult> ActivateItemCapability(Guid id, Guid characterId, Guid itemId, Guid capabilityId, ActivateItemCapabilityCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.ItemId = itemId;
+        command.CapabilityId = capabilityId;
+        return HandleResponse(command);
+    }
+
+    // I-08: the GM's decision on a last charge left to the table.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/gear/charges/decide")]
+    public Task<IActionResult> ResolveLastCharge(Guid id, Guid characterId, ResolveLastChargeCommand command)
     {
         command.SessionId = id;
         command.CharacterId = characterId;
@@ -471,8 +546,11 @@ public class SessionController : BaseController
 
     [HttpPost]
     [Route("sessions/{id:guid}/combat/end-turn")]
-    public Task<IActionResult> EndTurn(Guid id)
-        => HandleResponse(new EndTurnCommand { SessionId = id });
+    public Task<IActionResult> EndTurn(Guid id, EndTurnCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
 
     [HttpPost]
     [Route("sessions/{id:guid}/combat/attack")]
@@ -491,6 +569,104 @@ public class SessionController : BaseController
         command.OfferId = offerId;
         return HandleResponse(command);
     }
+
+    // The GM, after a fight: half the ammunition fired comes back (Idempotency-Key passes on).
+    [HttpPost]
+    [Route("sessions/{id:guid}/ammunition/recover")]
+    public Task<IActionResult> RecoverAmmunition(Guid id)
+        => HandleResponse(new RecoverAmmunitionCommand { SessionId = id });
+
+    // Ready (SRD 5.2): the action spent on a trigger and an attack, a move or another action ("attack" | "move" | "other").
+    [HttpPost]
+    [Route("sessions/{id:guid}/combat/{tokenId:guid}/ready")]
+    public Task<IActionResult> ReadyAction(Guid id, Guid tokenId, ReadyActionCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // The GM: the trigger a creature readied for happens (TriggerTokenId: the creature that set it off).
+    [HttpPost]
+    [Route("sessions/{id:guid}/combat/{tokenId:guid}/ready/trigger")]
+    public Task<IActionResult> TriggerReady(Guid id, Guid tokenId, TriggerReadyCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // A spell readied: its slot spent now, held with concentration until the reaction releases it.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/ready-spell")]
+    public Task<IActionResult> ReadySpell(Guid id, Guid characterId, ReadySpellCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    // Search: a Wisdom check (Insight, Medicine, Perception, Survival); Dc and an NPC's Bonus are the GM's.
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/search")]
+    public Task<IActionResult> Search(Guid id, Guid tokenId, SearchCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // Study: an Intelligence check (Arcana, History, Investigation, Nature, Religion); Dc and an NPC's Bonus are the GM's.
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/study")]
+    public Task<IActionResult> Study(Guid id, Guid tokenId, StudyCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // Utilize: an object used, as the player says.
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/utilize")]
+    public Task<IActionResult> Utilize(Guid id, Guid tokenId, UtilizeCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // Influence: a request to a creature; the GM answers by its attitude (ResolveInfluence).
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/influence")]
+    public Task<IActionResult> Influence(Guid id, Guid tokenId, InfluenceCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // The GM's answer to an Influence: "willing" | "unwilling" | "hesitant" (the check: DC 15 or the creature's Intelligence).
+    [HttpPost]
+    [Route("sessions/{id:guid}/influences/{attemptId:guid}")]
+    public Task<IActionResult> ResolveInfluence(Guid id, Guid attemptId, ResolveInfluenceCommand command)
+    {
+        command.SessionId = id;
+        command.AttemptId = attemptId;
+        return HandleResponse(command);
+    }
+
+    // The GM: a hider is heard (a sound louder than a whisper) — no longer hidden.
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/give-away")]
+    public Task<IActionResult> GiveAway(Guid id, Guid tokenId)
+        => HandleResponse(new GiveAwayCommand { SessionId = id, TokenId = tokenId });
+
+    // A move waiting on reactions to it: its mover gives up the rest of the way.
+    [HttpPost]
+    [Route("sessions/{id:guid}/combat/{tokenId:guid}/stop-move")]
+    public Task<IActionResult> StopMove(Guid id, Guid tokenId)
+        => HandleResponse(new StopMoveCommand { SessionId = id, TokenId = tokenId });
 
     [HttpDelete]
     [Route("sessions/{id:guid}/combat/{tokenId:guid}")]
@@ -529,6 +705,44 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/combat/{tokenId:guid}/dash")]
     public Task<IActionResult> Dash(Guid id, Guid tokenId)
         => HandleResponse(new DashCommand { SessionId = id, TokenId = tokenId });
+
+    // F-06: the GM frightens a creature by hand, of a creature on the map or of no one known.
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/frighten")]
+    public Task<IActionResult> FrightenSceneToken(Guid id, Guid tokenId, FrightenSceneTokenCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // F-12: the GM gives or takes Heroic Inspiration; a spare one goes to a party member or is let go.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/inspiration")]
+    public Task<IActionResult> SetHeroicInspiration(Guid id, Guid characterId, SetHeroicInspirationCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/inspiration/give")]
+    public Task<IActionResult> GiveHeroicInspiration(Guid id, Guid characterId, GiveHeroicInspirationCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    // F-12: keep the held roll or reroll one of its dice with Heroic Inspiration.
+    [HttpPost]
+    [Route("sessions/{id:guid}/heroic-inspiration/decide")]
+    public Task<IActionResult> DecideHeroicInspiration(Guid id, DecideHeroicInspirationCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
 
     [HttpPost]
     [Route("sessions/{id:guid}/combat/{tokenId:guid}/action")]

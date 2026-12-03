@@ -25,6 +25,9 @@ using Application.Commands.User.Session.SetLongRest;
 using Application.Commands.User.Session.EquipSessionItem;
 using Application.Commands.User.Session.UnequipSessionItem;
 using Application.Commands.User.Session.DropItem;
+using Application.Commands.User.Session.UseItemCharges;
+using Application.Commands.User.Session.ActivateItemCapability;
+using Application.Commands.User.Session.ResolveLastCharge;
 using Application.Commands.User.Session.PickUpItem;
 using Application.Commands.User.Session.UseItem;
 using Application.Commands.User.Session.ThrowItem;
@@ -40,7 +43,22 @@ using Application.Commands.User.Session.EndTurn;
 using Application.Commands.User.Session.EndCombat;
 using Application.Commands.User.Session.SetSpent;
 using Application.Commands.User.Session.Dash;
+using Application.Commands.User.Session.FrightenSceneToken;
+using Application.Commands.User.Session.SetHeroicInspiration;
+using Application.Commands.User.Session.GiveHeroicInspiration;
+using Application.Commands.User.Session.DecideHeroicInspiration;
 using Application.Commands.User.Session.AnswerReaction;
+using Application.Commands.User.Session.StopMove;
+using Application.Commands.User.Session.RecoverAmmunition;
+using Application.Commands.User.Session.GiveAway;
+using Application.Commands.User.Session.ReadyAction;
+using Application.Commands.User.Session.TriggerReady;
+using Application.Commands.User.Session.ReadySpell;
+using Application.Commands.User.Session.Search;
+using Application.Commands.User.Session.Study;
+using Application.Commands.User.Session.Utilize;
+using Application.Commands.User.Session.Influence;
+using Application.Commands.User.Session.ResolveInfluence;
 using Application.Commands.User.Session.AnnounceSpell;
 using Application.Commands.User.Session.Attack;
 using Application.Commands.User.Session.CastSpell;
@@ -58,6 +76,7 @@ using Application.Commands.User.Session.SetSceneFog;
 using Application.Commands.User.Session.RevealSceneCells;
 using Application.Commands.User.Session.AddSceneToken;
 using Application.Commands.User.Session.UpdateSceneToken;
+using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.TakeCombatAction;
@@ -120,10 +139,16 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionData>> SetSessionJoinable(SetSessionJoinableCommand request, string token)
         => SendData<SessionData>("SetSessionJoinable", request, token);
 
-    // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement).
+    public Task<RpcResult<SessionData>> SetCarryingAffectsMovement(Application.Commands.User.Session.SetCarryingAffectsMovement.SetCarryingAffectsMovementCommand request, string token)
+        => SendData<SessionData>("SetCarryingAffectsMovement", request, token);
+
+    public Task<RpcResult<SessionData>> SetRequireSpellComponents(Application.Commands.User.Session.SetRequireSpellComponents.SetRequireSpellComponentsCommand request, string token)
+        => SendData<SessionData>("SetRequireSpellComponents", request, token);
+
+    // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement); its key passes on with it (R-01).
     public Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token)
         => SendData<SessionData>("ApplySessionAction",
-            new { request.SessionId, request.CharacterId, Action = request.Action.GetRawText() }, token);
+            new { request.SessionId, request.CharacterId, Action = request.Action.GetRawText() }, token, request.IdempotencyKey);
 
     public Task<RpcResult<bool>> EndSession(EndSessionCommand request, string token)
         => SendData<bool>("EndSession", request, token);
@@ -173,6 +198,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionSceneData>> RemoveSceneToken(RemoveSceneTokenCommand request, string token)
         => SendData<SessionSceneData>("RemoveSceneToken", request, token);
 
+    public Task<RpcResult<SessionSceneData>> DestroySceneItem(DestroySceneItemCommand request, string token)
+        => SendData<SessionSceneData>("DestroySceneItem", request, token);
+
     public Task<RpcResult<SessionSceneData>> RemoveSceneArea(RemoveSceneAreaCommand request, string token)
         => SendData<SessionSceneData>("RemoveSceneArea", request, token);
 
@@ -187,6 +215,15 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionData>> DropItem(DropItemCommand request, string token)
         => SendData<SessionData>("DropItem", request, token);
+
+    public Task<RpcResult<SessionData>> UseItemCharges(UseItemChargesCommand request, string token)
+        => SendData<SessionData>("UseItemCharges", request, token);
+
+    public Task<RpcResult<CombatResultData>> ActivateItemCapability(ActivateItemCapabilityCommand request, string token)
+        => SendData<CombatResultData>("ActivateItemCapability", request, token);
+
+    public Task<RpcResult<SessionData>> ResolveLastCharge(ResolveLastChargeCommand request, string token)
+        => SendData<SessionData>("ResolveLastCharge", request, token);
 
     public Task<RpcResult<SessionData>> PickUpItem(PickUpItemCommand request, string token)
         => SendData<SessionData>("PickUpItem", request, token);
@@ -302,11 +339,56 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionEncounterData>> Dash(DashCommand request, string token)
         => SendData<SessionEncounterData>("Dash", request, token);
 
+    public Task<RpcResult<CombatResultData>> FrightenSceneToken(FrightenSceneTokenCommand request, string token)
+        => SendData<CombatResultData>("FrightenToken", request, token);
+
+    public Task<RpcResult<SessionData>> SetHeroicInspiration(SetHeroicInspirationCommand request, string token)
+        => SendData<SessionData>("SetHeroicInspiration", request, token);
+
+    public Task<RpcResult<SessionData>> GiveHeroicInspiration(GiveHeroicInspirationCommand request, string token)
+        => SendData<SessionData>("GiveHeroicInspiration", request, token);
+
+    public Task<RpcResult<SessionData>> DecideHeroicInspiration(DecideHeroicInspirationCommand request, string token)
+        => SendData<SessionData>("DecideHeroicInspiration", request, token);
+
     public Task<RpcResult<CombatResultData>> Attack(AttackCommand request, string token)
         => SendData<CombatResultData>("Attack", request, token);
 
     public Task<RpcResult<CombatResultData>> AnswerReaction(AnswerReactionCommand request, string token)
         => SendData<CombatResultData>("AnswerReaction", request, token);
+
+    public Task<RpcResult<CombatResultData>> StopMove(StopMoveCommand request, string token)
+        => SendData<CombatResultData>("StopMove", request, token);
+
+    public Task<RpcResult<CombatResultData>> RecoverAmmunition(RecoverAmmunitionCommand request, string token)
+        => SendData<CombatResultData>("RecoverAmmunition", request, token);
+
+    public Task<RpcResult<CombatResultData>> GiveAway(GiveAwayCommand request, string token)
+        => SendData<CombatResultData>("GiveAway", request, token);
+
+    public Task<RpcResult<CombatResultData>> ReadyAction(ReadyActionCommand request, string token)
+        => SendData<CombatResultData>("ReadyAction", request, token);
+
+    public Task<RpcResult<CombatResultData>> TriggerReady(TriggerReadyCommand request, string token)
+        => SendData<CombatResultData>("TriggerReady", request, token);
+
+    public Task<RpcResult<CombatResultData>> ReadySpell(ReadySpellCommand request, string token)
+        => SendData<CombatResultData>("ReadySpell", request, token);
+
+    public Task<RpcResult<CombatResultData>> Search(SearchCommand request, string token)
+        => SendData<CombatResultData>("Search", request, token);
+
+    public Task<RpcResult<CombatResultData>> Study(StudyCommand request, string token)
+        => SendData<CombatResultData>("Study", request, token);
+
+    public Task<RpcResult<CombatResultData>> Utilize(UtilizeCommand request, string token)
+        => SendData<CombatResultData>("Utilize", request, token);
+
+    public Task<RpcResult<CombatResultData>> Influence(InfluenceCommand request, string token)
+        => SendData<CombatResultData>("Influence", request, token);
+
+    public Task<RpcResult<CombatResultData>> ResolveInfluence(ResolveInfluenceCommand request, string token)
+        => SendData<CombatResultData>("ResolveInfluence", request, token);
 
     public Task<RpcResult<CombatResultData>> AnnounceSpell(AnnounceSpellCommand request, string token)
         => SendData<CombatResultData>("AnnounceSpell", request, token);

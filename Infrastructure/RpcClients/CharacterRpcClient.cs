@@ -6,6 +6,9 @@ using Application.Commands.User.Character.AddFeatureToCharacter;
 using Application.Commands.User.Character.AddItemToCharacter;
 using Application.Commands.User.Character.ApplyAbilityScoreImprovement;
 using Application.Commands.User.Character.AttuneItem;
+using Application.Commands.User.Character.DestroyItem;
+using Application.Commands.User.Character.ExpendCharges;
+using Application.Commands.User.Character.ResolveItemStack;
 using Application.Commands.User.Character.ChangeCharacterSubRace;
 using Application.Commands.User.Character.ChooseSubclass;
 using Application.Commands.User.Character.CreateCharacter;
@@ -94,6 +97,15 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<bool>> AttuneItem(AttuneItemCommand request, string token)
         => SendCommand("AttuneItem", request, token);
 
+    public Task<RpcResult<bool>> DestroyItem(DestroyItemCommand request, string token)
+        => SendCommand("DestroyItem", request, token);
+
+    public Task<RpcResult<bool>> ExpendCharges(ExpendChargesCommand request, string token)
+        => SendCommand("ExpendCharges", request, token);
+
+    public Task<RpcResult<bool>> ResolveItemStack(ResolveItemStackCommand request, string token)
+        => SendCommand("ResolveItemStack", request, token);
+
     public Task<RpcResult<bool>> LearnSpell(LearnSpellCommand request, string token)
         => SendCommand("LearnSpell", request, token);
 
@@ -119,6 +131,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token)
         => SendData<CharacterSheetData>("GetCharacterById", new { Id = id }, token);
 
+    public Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token)
+        => SendData<CharacterProgressionData>("GetCharacterProgression", new { Id = id }, token);
+
     public Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token)
         => SendData<PaginationResponse<CharacterListRow>>("ListCharacters", Paged(page, pageSize), token);
 
@@ -143,6 +158,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
 
     public Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, string token)
         => SendData<CatalogItemInfo>("GetItemInfo", new { ItemId = itemId }, token);
+
+    public Task<RpcResult<InstanceChargesData>> GetInstanceCharges(Guid instanceId, Guid itemId, string token)
+        => SendData<InstanceChargesData>("GetInstanceCharges", new { InstanceId = instanceId, ItemId = itemId }, token);
 
     private static object Paged(int page, int pageSize)
         => new { Pagination = new { Page = page, PageSize = pageSize } };

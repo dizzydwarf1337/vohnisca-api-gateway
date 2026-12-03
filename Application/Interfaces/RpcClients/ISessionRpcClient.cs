@@ -25,6 +25,9 @@ using Application.Commands.User.Session.SetLongRest;
 using Application.Commands.User.Session.EquipSessionItem;
 using Application.Commands.User.Session.UnequipSessionItem;
 using Application.Commands.User.Session.DropItem;
+using Application.Commands.User.Session.UseItemCharges;
+using Application.Commands.User.Session.ActivateItemCapability;
+using Application.Commands.User.Session.ResolveLastCharge;
 using Application.Commands.User.Session.PickUpItem;
 using Application.Commands.User.Session.UseItem;
 using Application.Commands.User.Session.ThrowItem;
@@ -43,7 +46,22 @@ using Application.Commands.User.Session.EndTurn;
 using Application.Commands.User.Session.EndCombat;
 using Application.Commands.User.Session.SetSpent;
 using Application.Commands.User.Session.Dash;
+using Application.Commands.User.Session.FrightenSceneToken;
+using Application.Commands.User.Session.SetHeroicInspiration;
+using Application.Commands.User.Session.GiveHeroicInspiration;
+using Application.Commands.User.Session.DecideHeroicInspiration;
 using Application.Commands.User.Session.AnswerReaction;
+using Application.Commands.User.Session.StopMove;
+using Application.Commands.User.Session.RecoverAmmunition;
+using Application.Commands.User.Session.GiveAway;
+using Application.Commands.User.Session.ReadyAction;
+using Application.Commands.User.Session.TriggerReady;
+using Application.Commands.User.Session.ReadySpell;
+using Application.Commands.User.Session.Search;
+using Application.Commands.User.Session.Study;
+using Application.Commands.User.Session.Utilize;
+using Application.Commands.User.Session.Influence;
+using Application.Commands.User.Session.ResolveInfluence;
 using Application.Commands.User.Session.AnnounceSpell;
 using Application.Commands.User.Session.Attack;
 using Application.Queries.User.Session.GetDiceRolls;
@@ -58,6 +76,7 @@ using Application.Commands.User.Session.SetSceneFog;
 using Application.Commands.User.Session.RevealSceneCells;
 using Application.Commands.User.Session.AddSceneToken;
 using Application.Commands.User.Session.UpdateSceneToken;
+using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.TakeCombatAction;
@@ -92,6 +111,8 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> SetSessionReady(SetSessionReadyCommand request, string token);
     Task<RpcResult<SessionData>> StartSession(StartSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetSessionJoinable(SetSessionJoinableCommand request, string token);
+    Task<RpcResult<SessionData>> SetCarryingAffectsMovement(Application.Commands.User.Session.SetCarryingAffectsMovement.SetCarryingAffectsMovementCommand request, string token);
+    Task<RpcResult<SessionData>> SetRequireSpellComponents(Application.Commands.User.Session.SetRequireSpellComponents.SetRequireSpellComponentsCommand request, string token);
     Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token);
     Task<RpcResult<bool>> EndSession(EndSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetShortRest(SetShortRestCommand request, string token);
@@ -99,6 +120,9 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> EquipSessionItem(EquipSessionItemCommand request, string token);
     Task<RpcResult<SessionData>> UnequipSessionItem(UnequipSessionItemCommand request, string token);
     Task<RpcResult<SessionData>> DropItem(DropItemCommand request, string token);
+    Task<RpcResult<SessionData>> UseItemCharges(UseItemChargesCommand request, string token);
+    Task<RpcResult<CombatResultData>> ActivateItemCapability(ActivateItemCapabilityCommand request, string token);
+    Task<RpcResult<SessionData>> ResolveLastCharge(ResolveLastChargeCommand request, string token);
     Task<RpcResult<SessionData>> PickUpItem(PickUpItemCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetSceneVision(SetSceneVisionCommand request, string token);
     Task<RpcResult<SessionData>> SetVisionGroups(SetVisionGroupsCommand request, string token);
@@ -142,6 +166,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionSceneData>> AddSceneToken(AddSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> UpdateSceneToken(UpdateSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> RemoveSceneToken(RemoveSceneTokenCommand request, string token);
+    Task<RpcResult<SessionSceneData>> DestroySceneItem(DestroySceneItemCommand request, string token);
     Task<RpcResult<SessionSceneData>> RemoveSceneArea(RemoveSceneAreaCommand request, string token);
     Task<RpcResult<CombatResultData>> TakeCombatAction(TakeCombatActionCommand request, string token);
     Task<RpcResult<SessionSceneData>> MoveSceneToken(MoveSceneTokenCommand request, string token);
@@ -159,8 +184,23 @@ public interface ISessionRpcClient
     Task<RpcResult<bool>> EndCombat(EndCombatCommand request, string token);
     Task<RpcResult<SessionEncounterData>> SetSpent(SetSpentCommand request, string token);
     Task<RpcResult<SessionEncounterData>> Dash(DashCommand request, string token);
+    Task<RpcResult<CombatResultData>> FrightenSceneToken(FrightenSceneTokenCommand request, string token);
+    Task<RpcResult<SessionData>> SetHeroicInspiration(SetHeroicInspirationCommand request, string token);
+    Task<RpcResult<SessionData>> GiveHeroicInspiration(GiveHeroicInspirationCommand request, string token);
+    Task<RpcResult<SessionData>> DecideHeroicInspiration(DecideHeroicInspirationCommand request, string token);
     Task<RpcResult<CombatResultData>> Attack(AttackCommand request, string token);
     Task<RpcResult<CombatResultData>> AnswerReaction(AnswerReactionCommand request, string token);
+    Task<RpcResult<CombatResultData>> StopMove(StopMoveCommand request, string token);
+    Task<RpcResult<CombatResultData>> RecoverAmmunition(RecoverAmmunitionCommand request, string token);
+    Task<RpcResult<CombatResultData>> GiveAway(GiveAwayCommand request, string token);
+    Task<RpcResult<CombatResultData>> ReadyAction(ReadyActionCommand request, string token);
+    Task<RpcResult<CombatResultData>> TriggerReady(TriggerReadyCommand request, string token);
+    Task<RpcResult<CombatResultData>> ReadySpell(ReadySpellCommand request, string token);
+    Task<RpcResult<CombatResultData>> Search(SearchCommand request, string token);
+    Task<RpcResult<CombatResultData>> Study(StudyCommand request, string token);
+    Task<RpcResult<CombatResultData>> Utilize(UtilizeCommand request, string token);
+    Task<RpcResult<CombatResultData>> Influence(InfluenceCommand request, string token);
+    Task<RpcResult<CombatResultData>> ResolveInfluence(ResolveInfluenceCommand request, string token);
     Task<RpcResult<CombatResultData>> AnnounceSpell(AnnounceSpellCommand request, string token);
 }
 
@@ -190,7 +230,32 @@ public record SessionData(
     Dictionary<Guid, List<string>>? Readied = null,
     List<Guid>? Helped = null,
     // Players may join it now (the GM opens and closes it).
-    bool Joinable = true);
+    bool Joinable = true,
+    // Influence requests waiting on the GM's word (the GM's all, a player's own).
+    List<InfluenceAttemptData>? Influences = null,
+    // I-03: what each character's rest is focused on, by character — it takes when the rest ends (a player's own).
+    Dictionary<Guid, RestFocusData>? RestFocus = null,
+    // I-12: what the characters carry bears on their Speed (the GM's setting).
+    bool CarryingAffectsMovement = true,
+    // F-02: spells' Material components are required (the GM's setting).
+    bool RequireSpellComponents = false,
+    // F-12: a command waits on a Heroic Inspiration decision.
+    SessionHeldData? Held = null);
+
+// F-12: the roll a held command waits on — to its player and the GM as rolled (no DC, AC or outcome); to anyone else
+// Waiting alone. Step: which roll of the command (a decision names it); CanReroll: the viewer is its player; Reserved: the
+// characters whose inspiration a reroll earlier in the command has reserved (the GM's all, a player's own).
+public record SessionHeldData(
+    bool Waiting, Guid? Id = null, int? Step = null, Guid? CharacterId = null, string? CharacterName = null, string? Purpose = null,
+    string? Expression = null, int? Total = null, List<DiceTermData>? Terms = null, bool CanReroll = false, List<Guid>? Reserved = null);
+
+// I-12: what a character carries (SRD 5.2.1): Weight, Capacity and DragLimit in pounds; State "within" | "overCarry" | "overDrag".
+public record LoadData(double Weight, double Capacity, double DragLimit, string State);
+
+// ItemId: the inventory row (an instance) or a bond's instance; Attune false: ending the bond.
+public record RestFocusData(Guid ItemId, bool Attune);
+
+public record InfluenceAttemptData(Guid Id, Guid ActorTokenId, Guid? CharacterId, Guid TargetTokenId, string Skill, string Request);
 
 // Kind: "spell" | "condition" | "wake"; EndsAt: in game seconds.
 public record SessionClockData(double Seconds, DateTime? At, double Scale, List<SessionTimerData> Timers);
@@ -206,7 +271,9 @@ public record SceneVisionData(bool Auto, string Light, int? RangeFeet);
 
 // Character: the whole sheet in play (the user's own, or every one for the GM); Member:
 // what the table sees of it.
-public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member);
+// FearOf (F-06): the tokens its character is Frightened of that the viewer may see — to its player and the GM.
+// SpareInspiration (F-12): it holds a Heroic Inspiration to give away — to its player and the GM.
+public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member, List<Guid>? FearOf = null, bool SpareInspiration = false);
 
 public record SessionMemberData(
     Guid Id,
@@ -221,7 +288,9 @@ public record SessionMemberData(
     List<string> Conditions,
     string? Concentration,
     List<string> Effects,
-    Dictionary<string, string>? EffectChoices = null);
+    Dictionary<string, string>? EffectChoices = null,
+    // F-12: the table sees who holds Heroic Inspiration — whom a spare one may go to.
+    bool HasInspiration = false);
 
 // Kind "combat": what an attack or a spell did (Text may run over several lines).
 public record SessionLogData(DateTime At, Guid UserId, Guid? CharacterId, string Text, string? Kind);
@@ -279,15 +348,46 @@ public record SessionCharacterData(
     List<string>? Metamagic = null,
     // Brutal Strike: the effects it may pick, and how many at once.
     List<string>? BrutalStrike = null,
-    int BrutalEffects = 0);
+    int BrutalEffects = 0,
+    List<BondRowData>? Bonds = null,
+    LoadData? Load = null,
+    // F-07: the concentration saves it owes, first to roll first; Waiting: the damage of that one's hit isn't all in.
+    List<ConcentrationRowData>? ConcentrationChecks = null,
+    // F-12: Heroic Inspiration.
+    bool HasInspiration = false);
+
+public record ConcentrationRowData(int Dc, bool Waiting);
 
 // What a character carries. Kind: "weapon" | "armor" | "shield" | "gear"; Slot: where it's
 // worn ("mainHand", "offHand", "armor", "shield", "accessory"; null in the pack); Throw: what
 // throwing it does ("acid", "fire", "holy", "net", "oil", "caltrops", "bearings"; "item": it
-// just lands; null: a weapon thrown with an attack); Use: "heal" (a Potion of Healing).
+// just lands; null: a weapon thrown with an attack).
+// ItemId: what actions name the row by — a tracked item's instance (I-03), else the catalog item.
 public record InventoryRowData(
     Guid ItemId, string Name, string Kind, int Quantity, string? Slot, bool Light, bool TwoHanded, bool Wearable,
-    string? Throw, int ThrowRange, string? Use);
+    string? Throw, int ThrowRange, Guid? InstanceId = null, Guid? CatalogItemId = null, bool Attuned = false,
+    // I-04: false when the item requires attunement the character lacks — its magic doesn't work.
+    bool Unresolved = false, bool EffectsActive = true,
+    // Every slot the row is in: a pair of one stack (two daggers) in both hands.
+    List<string>? Slots = null,
+    // I-08: its charges (null: it has none).
+    ChargesData? Charges = null,
+    // I-09: what using it does — its activated capabilities (null: none).
+    List<CapabilityData>? Capabilities = null,
+    // F-02: a Spellcasting Focus for the focus slot — "held" | "worn"; null: not one.
+    string? Focus = null);
+
+// I-09: an activated capability as the table offers it (session-service's CharacterView.CapabilityView): Cost "action" |
+// "bonus" | "reaction" | "none" | "long"; Target "self" | "creature" | "effect"; Resource "none" | "charges" | "consume" |
+// "uses"; Does: what the table plays; Manual: what the GM plays; Spell: the spell it casts, at SpellLevel; WhyNot: why
+// it can't be used now.
+public record CapabilityData(
+    Guid Id, string Name, string Cost, string Target, int RangeFeet, string Resource, int MinCharges, int? MaxCharges, int? UsesLeft,
+    List<string> Does, List<string> Manual, SessionSpellData? Spell, int SpellLevel, int LevelPerExtraCharge, string? WhyNot);
+
+// I-03: a bond, also to an item no longer carried (a Short Rest ends it); Pending: a claim waiting for
+// another creature's bond to end.
+public record BondRowData(Guid InstanceId, string Name, bool InInventory, bool Cursed, bool Pending);
 
 // Rule: "all" (change any), "one" (replace one this rest), "levelUp" (changes on a level up).
 public record PrepClassData(Guid ClassId, string ClassName, string Rule, int Max, int Prepared, List<PrepSpellData> Spells);
@@ -295,8 +395,8 @@ public record PrepClassData(Guid ClassId, string ClassName, string Rule, int Max
 public record PrepSpellData(Guid Id, string Name, int Level, string School, bool Prepared, bool Concentration, bool Ritual);
 
 // An attack the character can make (CombatRules.AttackOption): damage is DiceCount dice of
-// DieFaces + DamageBonus (DamageMin: a die below it counts as it); Reach in feet for
-// melee, RangeNormal / RangeLong for ranged; BonusAction: the two-weapon extra attack.
+// DieFaces + DamageBonus (DamageMin: a die below it counts as it); Ranged: a ranged attack; Reach
+// in feet for melee, RangeNormal / RangeLong for ranged; BonusAction: the two-weapon extra attack.
 public record AttackOptionData(
     string Id,
     string Name,
@@ -312,7 +412,9 @@ public record AttackOptionData(
     int? RangeLong,
     bool BonusAction,
     // A Strength attack (Rage, Reckless Attack, Brutal Strike).
-    bool UsesStrength = false);
+    bool UsesStrength = false,
+    // I-10: the weapon thrown (Ranged: the attack is a ranged one; a melee weapon with Thrown has both).
+    bool Thrown = false);
 
 public record SessionSpellRef(Guid Id, string Name);
 
@@ -323,6 +425,8 @@ public record SessionResourceData(string Type, string Name, int Current, int Max
 public record SessionHitDiceData(string Die, int Total, int Used);
 
 // Effect: what the spell does to its targets (null when casting only spends what it costs).
+// Sources: the grants that give it, each with its own ability and free uses; with two or more a
+// cast names one (CastSpellCommand.Source).
 public record SessionSpellData(
     Guid Id,
     string Name,
@@ -333,7 +437,10 @@ public record SessionSpellData(
     bool RitualOnly,
     string CastingTime,
     string Range,
-    SpellEffectData? Effect);
+    SpellEffectData? Effect,
+    List<SpellSourceData>? Sources = null);
+
+public record SpellSourceData(string Source, string Ability, int? FreeUsesLeft);
 
 // A spell's mechanics at its own level for the character (a cantrip grown with its level):
 // Attack "melee" | "ranged"; Save: the ability; Damage / Healing in dice notation (+ the
@@ -422,7 +529,7 @@ public record SceneDoorData(Guid Id, int Col, int Row, bool Open, bool Broken, S
     string? Side = null, string Material = "wood");
 
 // A container (a chest, a pile): what's in it (for players once someone opened it).
-public record ContainedItemData(Guid ItemId, string Name, int Quantity);
+public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null);
 
 public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0);
 
@@ -495,7 +602,13 @@ public record SceneTokenData(
     string? Team = null,
     // The light it sheds: bright, then dim, in feet.
     int LightBright = 0,
-    int LightDim = 0);
+    int LightDim = 0,
+    // A tracked item lying here (I-03): what the GM destroys it by.
+    Guid? InstanceId = null,
+    // The GM's cover mark: "half" or "threeQuarters".
+    string? Cover = null,
+    // An NPC's sources of fear on the map (F-06), to the GM.
+    List<Guid>? FrightenedOf = null);
 
 // An NPC's sheet: saving throw bonuses, damage resistances / immunities /
 // vulnerabilities, condition immunities, and what lasts on it (spells, the GM's notes).
@@ -545,7 +658,10 @@ public record DiceRollsData(List<DiceRollData> Rolls);
 public record SessionEncounterData(EncounterData? Encounter);
 
 // Offers: the reactions on offer to this user (their character's; the NPCs' to the GM).
-public record EncounterData(int Round, Guid? CurrentTokenId, List<CombatantData> Order, List<ReactionOfferData> Offers);
+// Id: this fight; TurnId: the turn going on, which ending the turn names (EndTurnCommand.TurnId).
+// WaitingMoverId: whose move waits on reactions to it (StopMoveCommand gives up the rest of it).
+public record EncounterData(
+    Guid Id, Guid TurnId, int Round, Guid? CurrentTokenId, List<CombatantData> Order, List<ReactionOfferData> Offers, Guid? WaitingMoverId = null);
 
 // A reaction its trigger put on offer: Kind "opportunity" (a blow at an enemy leaving
 // reach) | "spell" (SpellId, cast back at whoever hurt the reactor); Options: how it may be
@@ -588,7 +704,17 @@ public record CombatantData(
     bool SteadyAim = false,
     int FlurryLeft = 0,
     bool SacredWeapon = false,
-    bool InnateSorcery = false);
+    bool InnateSorcery = false,
+    // Ready: what it readied ("attack" | "move" | "other" | "spell") and its trigger — the GM's and its player's.
+    string? ReadiedKind = null,
+    string? ReadiedTrigger = null,
+    // A readied move under way: the feet left of its one move (the GM's and its player's).
+    int? ReadyMoveLeft = null,
+    // I-06, on its own turn: what handling a weapon, an object and a shield costs now — the service's word.
+    GearCostData? Gear = null);
+
+// "attack" (a handling of the Attack action under way) | "free" (the turn's free interaction) | "utilize" | "none".
+public record GearCostData(string Weapon, string Object, string Shield, bool AttackCanBegin, int WeaponHandlingsLeft);
 
 // An NPC's attack made up by the GM: Damage in dice notation ("1d6+2").
 public record CustomAttackData(string Name, int Bonus, string Damage, string DamageType, int RangeFeet = 5);
@@ -606,8 +732,8 @@ public record SpellInfoData(
 
 // An item's details: Kind "weapon" | "armor" | "shield" | "gear"; Damage, Range,
 // Properties, Mastery for a weapon; ArmorClass, StrengthNeeded, StealthDisadvantage for
-// armor; Magic: what makes it more than mundane; Throw / Use: what they do at the table.
+// armor; Magic: what makes it more than mundane (its capabilities among it); Throw: what throwing it does.
 public record ItemInfoData(
     Guid Id, string Name, string Kind, string? Category, string Rarity, double Weight, string Value, string Description, string Source,
     string? Damage, string? Range, List<string> Properties, string? Mastery, string? ArmorClass, int? StrengthNeeded, bool StealthDisadvantage,
-    List<string> Magic, string? Throw, string? Use);
+    List<string> Magic, string? Throw);
