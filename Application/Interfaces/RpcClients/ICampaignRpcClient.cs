@@ -305,7 +305,8 @@ public record StashData(
     DateTime UpdatedAt,
     List<CampaignCardData>? Items = null,
     List<ChapterAccessUserData>? AccessUsers = null,
-    List<ItemRequestData>? Requests = null);
+    List<ItemRequestData>? Requests = null,
+    string? ImageId = null);
 
 public record StashCoinsData(int Cp, int Sp, int Ep, int Gp, int Pp);
 
