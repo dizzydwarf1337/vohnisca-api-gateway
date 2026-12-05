@@ -9,4 +9,3 @@ public class GetShopPurchaseQueryValidator : AbstractValidator<GetShopPurchaseQu
         RuleFor(x => x.PurchaseId).NotEmpty();
     }
 }
-

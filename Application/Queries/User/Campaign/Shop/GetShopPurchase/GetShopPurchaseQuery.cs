@@ -9,4 +9,3 @@ public class GetShopPurchaseQuery : UserRequest<ShopPurchaseData>
 {
     public Guid PurchaseId { get; set; }
 }
-

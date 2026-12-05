@@ -11,4 +11,3 @@ public class ListShopPurchasesQueryValidator : AbstractValidator<ListShopPurchas
         RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
     }
 }
-

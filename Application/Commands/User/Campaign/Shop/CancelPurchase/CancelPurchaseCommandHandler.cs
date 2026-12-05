@@ -13,4 +13,3 @@ public class CancelPurchaseCommandHandler(ICampaignRpcClient campaigns) : IReque
         return result.ToApiResponse(x => x.ShopPurchase, "Shop operation failed");
     }
 }
-

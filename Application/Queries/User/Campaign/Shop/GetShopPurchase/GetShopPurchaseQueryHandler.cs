@@ -13,4 +13,3 @@ public class GetShopPurchaseQueryHandler(ICampaignRpcClient campaigns) : IReques
         return result.ToApiResponse(x => x.ShopPurchase, "Shop operation failed");
     }
 }
-

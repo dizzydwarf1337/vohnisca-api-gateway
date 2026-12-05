@@ -13,4 +13,3 @@ public class DeleteShopCardCommandHandler(ICampaignRpcClient campaigns) : IReque
         return result.ToApiResponse(_ => Unit.Value, "Shop operation failed");
     }
 }
-

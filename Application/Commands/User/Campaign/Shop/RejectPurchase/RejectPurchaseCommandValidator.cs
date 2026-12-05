@@ -10,4 +10,3 @@ public class RejectPurchaseCommandValidator : AbstractValidator<RejectPurchaseCo
         RuleFor(x => x.Reason).MaximumLength(500);
     }
 }
-

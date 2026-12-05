@@ -10,4 +10,3 @@ public class RejectPurchaseCommand : UserRequest<ShopPurchaseData>
     public Guid PurchaseId { get; set; }
     public string? Reason { get; set; }
 }
-

@@ -9,4 +9,3 @@ public class DeleteShopCardCommandValidator : AbstractValidator<DeleteShopCardCo
         RuleFor(x => x.CardId).NotEmpty();
     }
 }
-

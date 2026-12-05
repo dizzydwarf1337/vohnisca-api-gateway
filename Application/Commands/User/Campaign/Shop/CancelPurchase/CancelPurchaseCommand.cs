@@ -9,4 +9,3 @@ public class CancelPurchaseCommand : UserRequest<ShopPurchaseData>
 {
     public Guid PurchaseId { get; set; }
 }
-

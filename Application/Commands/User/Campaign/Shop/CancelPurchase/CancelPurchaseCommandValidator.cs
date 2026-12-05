@@ -9,4 +9,3 @@ public class CancelPurchaseCommandValidator : AbstractValidator<CancelPurchaseCo
         RuleFor(x => x.PurchaseId).NotEmpty();
     }
 }
-

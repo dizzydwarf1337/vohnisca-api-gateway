@@ -32,4 +32,3 @@ public class SellPersonalItemCommandHandler(ICampaignRpcClient campaigns, IChara
         return result.ToApiResponse(x => x.ShopPurchase, "Personal sale failed");
     }
 }
-

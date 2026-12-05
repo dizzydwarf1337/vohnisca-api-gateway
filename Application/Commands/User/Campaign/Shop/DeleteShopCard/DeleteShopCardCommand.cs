@@ -9,4 +9,3 @@ public class DeleteShopCardCommand : UserRequest<Unit>
 {
     public Guid CardId { get; set; }
 }
-

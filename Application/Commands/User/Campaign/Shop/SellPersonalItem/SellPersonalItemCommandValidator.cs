@@ -12,4 +12,3 @@ public class SellPersonalItemCommandValidator : AbstractValidator<SellPersonalIt
         RuleFor(x => x.Quantity).InclusiveBetween(1, 1000000);
     }
 }
-

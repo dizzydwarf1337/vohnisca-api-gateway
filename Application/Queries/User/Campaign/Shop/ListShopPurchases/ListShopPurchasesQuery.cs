@@ -12,4 +12,3 @@ public class ListShopPurchasesQuery : UserRequest<PaginationResponse<ShopPurchas
     public int PageSize { get; set; } = 50;
     public string? Status { get; set; }
 }
-

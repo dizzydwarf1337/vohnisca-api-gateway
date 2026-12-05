@@ -11,4 +11,3 @@ public class SellPersonalItemCommand : UserRequest<ShopPurchaseData>
     public Guid? InstanceId { get; set; }
     public int Quantity { get; set; } = 1;
 }
-
