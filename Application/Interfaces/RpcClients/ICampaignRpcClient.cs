@@ -90,6 +90,9 @@ public interface ICampaignRpcClient
     Task<RpcResult<ShopPurchaseResponse>> GetShopPurchase(Guid purchaseId, string token);
     Task<RpcResult<PaginationResponse<ShopPurchaseData>>> ListShopPurchases(Guid campaignId, int page, int pageSize, string? status, string token);
     Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token);
+    Task<RpcResult<ShopSaleQuoteResponse>> GetShopSaleQuote(Guid cardId, Guid itemRefId, string token);
+    Task<RpcResult<ThreadResponse>> EditThread(Guid threadId, string title, string token);
+    Task<RpcResult<DefaultRpcResponse>> DeleteThread(Guid threadId, string token);
     Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token);
     Task<RpcResult<ShopPurchaseResponse>> ApprovePurchase(Guid purchaseId, string token);
 
@@ -413,3 +416,7 @@ public record StashDepositData(string Id, string CampaignId, string StashId, str
     string CharacterId, string ItemRefId, string? InstanceId, int Quantity, string ItemName,
     string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
     string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit");
+
+
+public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason);
+public record ShopSaleQuoteResponse(ShopSaleQuoteData SaleQuote);

@@ -500,6 +500,15 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token)
         => Send<DefaultRpcResponse>("DeleteShopCard", new() { { "cardId", cardId } }, token);
 
+    public Task<RpcResult<ShopSaleQuoteResponse>> GetShopSaleQuote(Guid cardId, Guid itemRefId, string token)
+        => Send<ShopSaleQuoteResponse>("GetShopSaleQuote", new() { { "cardId", cardId }, { "itemRefId", itemRefId } }, token);
+
+    public Task<RpcResult<ThreadResponse>> EditThread(Guid threadId, string title, string token)
+        => Send<ThreadResponse>("EditThread", new() { { "threadId", threadId }, { "title", title } }, token);
+
+    public Task<RpcResult<DefaultRpcResponse>> DeleteThread(Guid threadId, string token)
+        => Send<DefaultRpcResponse>("DeleteThread", new() { { "threadId", threadId } }, token);
+
     public Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token)
     {
         var p = new Dictionary<string, object> { { "cardId", cardId }, { "characterId", characterId }, { "itemRefId", itemRefId }, { "quantity", quantity }, { "idempotencyKey", key } };
