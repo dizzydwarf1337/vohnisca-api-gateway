@@ -176,7 +176,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<NoteResponse>("SetNoteColor", p, token);
     }
 
-    public Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token)
+    public Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token, Dictionary<string, object>? filters = null)
     {
         var p = new Dictionary<string, object>
         {
@@ -188,6 +188,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         // A chapterId left out asks for every card of the campaign; a chapterId sent as null asks for
         // the campaign's own cards (the ones filed under no chapter).
         if (!allChapters) p["chapterId"] = chapterId!;
+        if (filters is { Count: > 0 }) p["filters"] = filters;
         return Send<CardsResponse>("ListCampaignCards", p, token);
     }
 

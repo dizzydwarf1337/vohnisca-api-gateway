@@ -39,7 +39,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<DefaultRpcResponse>> RevokeNoteAccess(Guid noteId, Guid targetUserId, string token);
     Task<RpcResult<NoteResponse>> SetNoteColor(Guid noteId, string? backgroundColor, string token);
 
-    Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token);
+    Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token, Dictionary<string, object>? filters = null);
     Task<RpcResult<CardResponse>> GetCampaignCard(Guid cardId, string token);
     Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, Guid? imageId, string token);
     Task<RpcResult<CardsResponse>> ListItemCards(Guid campaignId, Guid? chapterId, Guid? containerId, int page, int pageSize, string token);
@@ -144,9 +144,8 @@ public record CardResponse(CampaignCardData Card);
 public record CampaignClockResponse(CampaignClockData Clock);
 // SessionId: the session holding the clock (its table moves it), none out of a session.
 public record CampaignClockData(string CampaignId, double GameSeconds, long ClockVersion, string? SessionId, int LeaseEpoch);
-// The campaign service answers a list with its paginated payload ({items, page, pageSize, hasNextPage,
-// pagesCount}); the gateway hands the frontend the flat array it reads (Card list, 00).
-public record CardsResponse(List<CampaignCardData> Items);
+public record CardsResponse(List<CampaignCardData> Items, int Page = 1, int PageSize = 50,
+    int Total = 0, int PagesCount = 1, bool HasNextPage = false);
 public record HistoryResponse(List<HistoryEntryData> Items);
 public record StashResponse(StashData Stash);
 public record StashesResponse(List<StashData> Stashes);

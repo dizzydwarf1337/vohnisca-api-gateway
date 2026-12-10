@@ -1,9 +1,8 @@
 using Application.Core.Mediatr.Requests.UserRequest;
-using Application.Interfaces.RpcClients;
 
 namespace Application.Queries.User.Campaign.Card.ListCampaignCards;
 
-public class ListCampaignCardsQuery : UserRequest<List<CampaignCardData>>
+public class ListCampaignCardsQuery : UserRequest<object>
 {
     public Guid CampaignId { get; set; }
     public string? Kind { get; set; }
@@ -12,4 +11,13 @@ public class ListCampaignCardsQuery : UserRequest<List<CampaignCardData>>
     public bool AllChapters { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 50;
+    public bool Paged { get; set; }
+    public string? Search { get; set; }
+    public string? Visibility { get; set; }
+    public string[]? Roles { get; set; }
+    public string[]? CreatureTypes { get; set; }
+    public double[]? ChallengeRatings { get; set; }
+    public string? ItemMode { get; set; }
+    public Guid? ContainerId { get; set; }
+    public bool FilterContainer { get; set; }
 }
