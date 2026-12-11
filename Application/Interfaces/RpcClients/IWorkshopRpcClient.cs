@@ -50,7 +50,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
     Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string token);
+    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
 
     // The users' own spells and items

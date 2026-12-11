@@ -12,7 +12,7 @@ public class ListSpellsQueryHandler : IRequestHandler<ListSpellsQuery, ApiRespon
 
     public async Task<ApiResponse<PaginationResponse<SpellListRow>>> Handle(ListSpellsQuery request, CancellationToken cancellationToken)
     {
-        var result = await _client.ListSpells(request.Page, request.PageSize, request.Level, request.Token!);
+        var result = await _client.ListSpells(request.Page, request.PageSize, request.Level, request.Search, request.Token!);
         return result.ToApiResponse(x => x, "Error listing spells");
     }
 }
