@@ -19,6 +19,7 @@ using Application.Commands.User.Character.LevelUpCharacter;
 using Application.Commands.User.Character.PrepareSpell;
 using Application.Commands.User.Character.RemoveItemFromCharacter;
 using Application.Commands.User.Character.ReleaseCharacterSession;
+using Application.Commands.User.Character.RestCharacter;
 using Application.Commands.User.Character.AddCharacterMoney;
 using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.RevokeCharacterShare;
@@ -51,6 +52,12 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
 
     public Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token)
         => SendCommand("UpdateCharacter", request, token);
+
+    public Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token)
+        => SendData<bool>("RestCharacter", new
+        {
+            request.CharacterId, request.LongRest, request.HitDice, request.ExpectedVersion, OperationId = operationId
+        }, token, request.IdempotencyKey);
 
     public Task<RpcResult<bool>> AddClassToCharacter(AddClassToCharacterCommand request, string token)
         => SendCommand("AddClassToCharacter", request, token);
