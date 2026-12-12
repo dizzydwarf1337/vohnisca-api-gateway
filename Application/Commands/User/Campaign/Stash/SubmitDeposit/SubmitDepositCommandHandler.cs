@@ -28,7 +28,7 @@ public class SubmitDepositCommandHandler(ICampaignRpcClient campaigns, ICharacte
         var stash = await campaigns.GetStash(request.StashId, request.Token);
         if (!stash.IsSuccess || stash.Data is null)
             return ApiResponse<StashDepositData>.Failure(stash.Error ?? "Stash unavailable", stash.StatusCode);
-        if (character.Data.Campaign?.CampaignId?.ToString() != stash.Data.Stash.CampaignId)
+        if (!character.Data.IsMemberOf(stash.Data.Stash.CampaignId))
             return ApiResponse<StashDepositData>.Failure("The character must belong to this campaign", 403);
         var item = character.Data.Items.SingleOrDefault(i => request.InstanceId is { } instance
             ? i.InstanceId == instance : i.InstanceId is null && i.ItemId == request.ItemRefId);

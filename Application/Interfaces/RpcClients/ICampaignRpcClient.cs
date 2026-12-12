@@ -14,6 +14,8 @@ public interface ICampaignRpcClient
     Task<RpcResult<DefaultRpcResponse>> AddMember(Guid campaignId, Guid targetUserId, string role, string token);
     Task<RpcResult<DefaultRpcResponse>> RemoveMember(Guid campaignId, Guid targetUserId, string token);
     Task<RpcResult<DefaultRpcResponse>> UpdateMemberRole(Guid campaignId, Guid targetUserId, string role, string token);
+    Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token);
+    Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token);
     Task<RpcResult<MembersResponse>> ListMembers(Guid campaignId, string token);
 
     Task<RpcResult<ChapterResponse>> CreateChapter(Guid campaignId, Guid? parentId, string title, string? content, string? contentFormat, string token);
@@ -126,7 +128,8 @@ public interface ICampaignRpcClient
     // A campaign's characters and its milestone advancement (P-06 / P-07).
     Task<RpcResult<CampaignCharactersResponse>> ListCampaignCharacters(Guid campaignId, string token);
     Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token);
-    Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token);
+    Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
+        Guid? operationId, int? expectedEpoch, Guid? sourceRequestId);
     // Experience mode (P-06): the game master's awards, once per AwardId.
     Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token);
     Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token);
@@ -164,7 +167,8 @@ public record CampaignCharacterData(string CampaignId, string CharacterId, strin
     bool GrantPending, string? Note, DateTime? UpdatedAt, CampaignCharacterRequestData? PendingRequest = null,
     // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
     // highest), and what gave the standing grant ("milestone" / "experience").
-    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null);
+    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null,
+    int Epoch = 0, Guid? SourceRequestId = null);
 // Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
 public record ExperienceAwardResponse(ExperienceAwardData Award);
 public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
@@ -202,7 +206,7 @@ public record CampaignData(
 
 public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false);
 
-public record MemberData(string UserId, string Role, string? Username = null);
+public record MemberData(string UserId, string Role, string? Username = null, bool IsPlayer = false);
 
 public record ChapterData(
     string Id,
@@ -345,7 +349,9 @@ public record ShopGoodData(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     int PackSize = 1,
-    int? SellPriceOverride = null);
+    int? SellPriceOverride = null,
+    string? ImagePath = null,
+    string? ItemType = null);
 
 // A thread of a chapter or of the campaign itself, with what the list needs (messages, last activity) and,
 // for a reader, how much of it is still unread.

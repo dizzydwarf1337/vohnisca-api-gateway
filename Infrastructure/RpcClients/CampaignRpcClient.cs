@@ -437,9 +437,21 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token)
         => Send<CampaignResponse>("SetHitPointsMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
 
-    // GrantLevelUp, ReleaseCampaignCharacter, AdmitCampaignCharacter: the same shape, the campaign service decides.
-    public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token)
-        => Send<CampaignCharacterResponse>(method, new() { { "campaignId", campaignId }, { "characterId", characterId } }, token);
+    public Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token)
+        => Send<DefaultRpcResponse>("RequirePlayerParticipation", new() { ["campaignId"] = campaignId }, token);
+
+    public Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token)
+        => Send<DefaultRpcResponse>("SetPlayerParticipation", new() { ["campaignId"] = campaignId, ["isPlayer"] = isPlayer }, token);
+
+    public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
+        Guid? operationId, int? expectedEpoch, Guid? sourceRequestId)
+    {
+        var parameters = new Dictionary<string, object> { ["campaignId"] = campaignId, ["characterId"] = characterId };
+        if (operationId.HasValue) parameters["operationId"] = operationId.Value;
+        if (expectedEpoch.HasValue) parameters["expectedEpoch"] = expectedEpoch.Value;
+        if (sourceRequestId.HasValue) parameters["sourceRequestId"] = sourceRequestId.Value;
+        return Send<CampaignCharacterResponse>(method, parameters, token);
+    }
 
     public Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token)
         => Send<CampaignResponse>("SetProgressionMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);

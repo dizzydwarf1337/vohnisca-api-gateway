@@ -14,7 +14,7 @@ public class GetShopSaleQuoteQueryHandler(ICampaignRpcClient campaigns, ICharact
         if (!own.IsSuccess || own.Data is null)
             return ApiResponse<ShopSaleQuoteData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
         var shop = await campaigns.GetCampaignCard(request.CardId, request.Token);
-        if (!shop.IsSuccess || shop.Data is null || own.Data.Campaign?.CampaignId?.ToString() != shop.Data.Card.CampaignId)
+        if (!shop.IsSuccess || shop.Data is null || !own.Data.IsMemberOf(shop.Data.Card.CampaignId))
             return ApiResponse<ShopSaleQuoteData>.Failure("The character must belong to this campaign", 403);
         var item = own.Data.Items.FirstOrDefault(i => request.InstanceId is { } instance
             ? i.InstanceId == instance : i.InstanceId is null && i.ItemId == request.ItemRefId);

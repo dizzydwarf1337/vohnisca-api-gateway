@@ -17,6 +17,8 @@ public class ShopSaleQuoteTests
     [Theory]
     [InlineData("foreign-owner", 403)]
     [InlineData("foreign-campaign", 403)]
+    [InlineData("legacy-only", 403)]
+    [InlineData("asking", 403)]
     [InlineData("foreign-instance", 400)]
     [InlineData("wrong-catalog", 400)]
     [InlineData("equipped", 400)]
@@ -29,7 +31,11 @@ public class ShopSaleQuoteTests
         var sheet = JsonConvert.DeserializeObject<CharacterSheetData>(JsonConvert.SerializeObject(new
         {
             access = scenario == "foreign-owner" ? "viewer" : "owner",
-            campaign = new { campaignId = scenario == "foreign-campaign" ? Guid.NewGuid() : campaign },
+            campaign = new { campaignId = scenario == "legacy-only" ? campaign : Guid.NewGuid() },
+            campaignMemberships = scenario == "legacy-only" ? [] : new[] {
+                new { campaignId = scenario == "foreign-campaign" ? Guid.NewGuid() : campaign,
+                    status = scenario == "asking" ? "asking" : "member" }
+            },
             items = new[] { new {
                 itemId = scenario == "wrong-catalog" ? Guid.NewGuid() : item,
                 instanceId = scenario == "foreign-instance" ? Guid.NewGuid() : instance,

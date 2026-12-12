@@ -128,6 +128,11 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
         => SendCommand("RevokeCharacterShare", request, token);
 
     // --- Character reads ---
+    public Task<RpcResult<CharacterCampaignMembership>> RequestCharacterCampaignMembership(Guid characterId, Guid campaignId,
+        Guid operationId, int expectedEpoch, string token)
+        => SendData<CharacterCampaignMembership>("RequestCharacterCampaignMembership",
+            new { CharacterId = characterId, CampaignId = campaignId, OperationId = operationId, ExpectedEpoch = expectedEpoch }, token);
+
     public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token)
         => SendData<CharacterSheetData>("GetCharacterById", new { Id = id }, token);
 

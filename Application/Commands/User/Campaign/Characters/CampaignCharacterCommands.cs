@@ -49,6 +49,7 @@ public enum CampaignCharacterAction
     GrantLevelUp,
     ReleaseCampaignCharacter,
     AdmitCampaignCharacter,
+    RejectCampaignCharacter,
 }
 
 public class CampaignCharacterCommand : UserRequest<CampaignCharacterData>
@@ -56,6 +57,9 @@ public class CampaignCharacterCommand : UserRequest<CampaignCharacterData>
     public Guid CampaignId { get; set; }
     public Guid CharacterId { get; set; }
     public CampaignCharacterAction Action { get; set; }
+    public Guid? OperationId { get; set; }
+    public int? ExpectedEpoch { get; set; }
+    public Guid? SourceRequestId { get; set; }
 }
 
 public class SetHitPointsModeCommandValidator : AbstractValidator<SetHitPointsModeCommand>
@@ -107,7 +111,8 @@ public class CampaignCharacterCommandHandlers :
         => (await _campaigns.SetHitPointsMode(request.CampaignId, request.Mode, request.Token)).ToApiResponse(x => x.Campaign, "Error setting the hit points rule");
 
     public async Task<ApiResponse<CampaignCharacterData>> Handle(CampaignCharacterCommand request, CancellationToken ct)
-        => (await _campaigns.CampaignCharacterAction(request.Action.ToString(), request.CampaignId, request.CharacterId, request.Token))
+        => (await _campaigns.CampaignCharacterAction(request.Action.ToString(), request.CampaignId, request.CharacterId, request.Token,
+            request.OperationId, request.ExpectedEpoch, request.SourceRequestId))
             .ToApiResponse(x => x.Character, "Error with the campaign's character");
 
     public async Task<ApiResponse<CampaignData>> Handle(SetProgressionModeCommand request, CancellationToken ct)

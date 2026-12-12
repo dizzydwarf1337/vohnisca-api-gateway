@@ -41,6 +41,8 @@ public interface ICharacterRpcClient
     Task<RpcResult<CreateCharacterData>> CreateCharacter(CreateCharacterCommand request, string token);
     Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token);
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
+    Task<RpcResult<CharacterCampaignMembership>> RequestCharacterCampaignMembership(Guid characterId, Guid campaignId,
+        Guid operationId, int expectedEpoch, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
     Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
@@ -182,7 +184,8 @@ public record SheetItemRow(
     // I-04: false when the item requires attunement the character lacks — its magic doesn't work.
     bool EffectsActive = true,
     // I-08: its charges (null: it has none).
-    ChargesData? Charges = null);
+    ChargesData? Charges = null,
+    string? ItemType = null);
 // I-08: an instance's charges and its item's rule. Inert: its magic is gone; Uses: what they're spent on and what that
 // costs ("magic" | "bonus" | "reaction" | "free"); Limitations: what the server doesn't do, in the SRD's words.
 // Awaiting: a last charge whose outcome waits for the GM's decision (what is to be decided).
@@ -244,7 +247,16 @@ public record CharacterSheetData(
     // I-12: what it carries, worked out by the character service (the sheet shows it as is).
     SheetLoadRow? Load = null,
     // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
-    SheetExperienceRow? Experience = null);
+    SheetExperienceRow? Experience = null,
+    CharacterCampaignMembership[]? CampaignMemberships = null)
+{
+    public bool IsMemberOf(string campaignId) =>
+        Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
+        CampaignMemberships?.Any(m => m.CampaignId == id && m.Status == "member") == true;
+}
+
+public record CharacterCampaignMembership(Guid CampaignId, string Status, int Epoch, Guid? RequestId,
+    Guid? LastDecisionId, DateTimeOffset? RequestedAt, DateTimeOffset? JoinedAt, int? AdmittedAtLevel);
 
 public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel);
 
