@@ -11,4 +11,7 @@ public class ReadySpellCommand : UserRequest<CombatResultData>
     public Guid SpellId { get; set; }
     public int? SlotLevel { get; set; }
     public string Trigger { get; set; } = string.Empty;
+    public string? Source { get; set; }
+    public List<string>? Metamagic { get; set; }
+    public int? TargetCount { get; set; }
 }
