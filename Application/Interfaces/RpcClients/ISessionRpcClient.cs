@@ -441,7 +441,7 @@ public record SessionSpellData(
     List<SpellSourceData>? Sources = null);
 
 public record SpellSourceData(string Source, string Ability, int? FreeUsesLeft,
-    Guid? ClassId = null, int? SaveDc = null, int? AttackBonus = null);
+    Guid? ClassId = null, int? SaveDc = null, int? AttackBonus = null, string? ClassName = null);
 
 // A spell's mechanics at its own level for the character (a cantrip grown with its level):
 // Attack "melee" | "ranged"; Save: the ability; Damage / Healing in dice notation (+ the
