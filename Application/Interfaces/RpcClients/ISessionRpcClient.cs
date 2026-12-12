@@ -575,7 +575,7 @@ public record SceneAreaData(
     int OriginSize,
     string Color,
     Guid? CasterTokenId,
-    ZoneEffectData? Effect);
+    ZoneEffectData? Effect, bool Silence = false);
 
 // Kind: "character" | "npc" | "item" | "marker" | "container"; OwnerUserId: the player of a character token.
 // An NPC's numbers (MaxHp, Hp, Ac, Speed, InitiativeBonus) come to the GM; its Health and
