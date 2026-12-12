@@ -28,6 +28,7 @@ using Application.Queries.User.Character.GetCharacterShares;
 using Application.Commands.User.Character.AddCharacterMoney;
 using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.ReleaseCharacterSession;
+using Application.Commands.User.Character.RestCharacter;
 using Application.Queries.User.Character.GetCreationOptions;
 using Application.Queries.User.Character.GetLevelUpOptions;
 using Application.Queries.User.Character.GetLearnableSpells;
@@ -60,6 +61,13 @@ public class CharacterController : BaseController
         => id == Guid.Empty
             ? Task.FromResult<IActionResult>(BadRequest())
             : HandleResponse(new GetCharacterByIdQuery { Id = id });
+
+    [HttpPost("{id:guid}/rest")]
+    public Task<IActionResult> RestCharacter(Guid id, RestCharacterCommand command)
+    {
+        command.CharacterId = id;
+        return HandleResponse(command);
+    }
 
     [HttpGet("{id:guid}/progression")]
     public Task<IActionResult> GetCharacterProgression(Guid id)

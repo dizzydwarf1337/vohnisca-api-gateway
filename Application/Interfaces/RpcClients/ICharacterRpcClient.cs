@@ -17,6 +17,7 @@ using Application.Commands.User.Character.LevelUpCharacter;
 using Application.Commands.User.Character.PrepareSpell;
 using Application.Commands.User.Character.RemoveItemFromCharacter;
 using Application.Commands.User.Character.ReleaseCharacterSession;
+using Application.Commands.User.Character.RestCharacter;
 using Application.Commands.User.Character.AddCharacterMoney;
 using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.RevokeCharacterShare;
@@ -41,6 +42,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<CreateCharacterData>> CreateCharacter(CreateCharacterCommand request, string token);
     Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token);
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
+    Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
     Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
@@ -244,7 +246,8 @@ public record CharacterSheetData(
     // I-12: what it carries, worked out by the character service (the sheet shows it as is).
     SheetLoadRow? Load = null,
     // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
-    SheetExperienceRow? Experience = null);
+    SheetExperienceRow? Experience = null,
+    long Version = 0);
 
 public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel);
 
