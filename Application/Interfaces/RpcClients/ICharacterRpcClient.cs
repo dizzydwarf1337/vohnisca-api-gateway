@@ -435,6 +435,9 @@ public record ItemDetail(
     System.Text.Json.JsonElement? Spellcasting = null);
 
 // ---- Spells ----
+public record MaterialRequirementData(
+    string Tag, string Description, int Quantity = 1, int? CostCp = null, bool PerTarget = false, bool Consumed = false);
+
 public record SpellListRow(
     Guid Id,
     string Name,
@@ -455,7 +458,15 @@ public record SpellDetail(
     string Description,
     OwnerRef? Owner,
     string Visibility,
-    string? ImagePath);
+    string? ImagePath,
+    string AtHigherLevels,
+    bool HasVerbalComponent,
+    bool HasSomaticComponent,
+    bool HasMaterialComponent,
+    string MaterialComponents,
+    List<MaterialRequirementData> Materials,
+    bool IsRitual,
+    bool IsConcentration);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.

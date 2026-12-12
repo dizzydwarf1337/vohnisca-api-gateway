@@ -16,6 +16,14 @@ public class CreateWorkshopSpellCommand : UserRequest<CreatedContent>
     public string Range { get; set; } = string.Empty;
     public string Duration { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    public string? AtHigherLevels { get; set; }
+    public bool? HasVerbalComponent { get; set; }
+    public bool? HasSomaticComponent { get; set; }
+    public bool? HasMaterialComponent { get; set; }
+    public string? MaterialComponents { get; set; }
+    public List<MaterialRequirementData>? Materials { get; set; }
+    public bool? IsRitual { get; set; }
+    public bool? IsConcentration { get; set; }
     public string Visibility { get; set; } = "Private";
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
