@@ -32,6 +32,42 @@ public class RestCharacterContractTests
         Assert.Equal(12345678901, JsonSerializer.SerializeToElement(sheet, Web).GetProperty("version").GetInt64());
     }
 
+    public class CampaignProxy : DispatchProxy
+    {
+        public Guid Member { get; set; }
+        public string Role { get; set; } = "player";
+
+        protected override object Invoke(MethodInfo? method, object?[]? args)
+        {
+            Assert.Equal(nameof(ICampaignRpcClient.ListMembers), method!.Name);
+            Assert.Equal("verified-token", args![1]);
+            return Task.FromResult(RpcResult<MembersResponse>.Success(new([new(Member.ToString(), Role)])));
+        }
+    }
+
+    [Theory]
+    [InlineData("master", true, true)]
+    [InlineData("player", true, false)]
+    [InlineData("master", false, false)]
+    public async Task Only_a_confirmed_master_can_rest_someone_elses_character(string role, bool sameUser, bool confirmed)
+    {
+        var campaign = Guid.NewGuid();
+        var user = Guid.NewGuid();
+        var client = DispatchProxy.Create<ICharacterRpcClient, CharacterProxy>();
+        var campaigns = DispatchProxy.Create<ICampaignRpcClient, CampaignProxy>();
+        var proxy = (CampaignProxy)campaigns;
+        proxy.Role = role;
+        proxy.Member = sameUser ? user : Guid.NewGuid();
+        var request = new RestCharacterCommand
+        {
+            CharacterId = Guid.NewGuid(), IdempotencyKey = Guid.NewGuid().ToString(),
+            Token = "verified-token", UserId = user, CampaignId = campaign, VerifiedMasterCampaignId = Guid.NewGuid(),
+        };
+        var handler = new RestCharacterCommandHandler(client, new RestCharacterCommandValidator(), campaigns);
+        await handler.Handle(request, default);
+        Assert.Equal(confirmed ? campaign : (Guid?)null, request.VerifiedMasterCampaignId);
+    }
+
     public class CharacterProxy : DispatchProxy
     {
         public List<Guid> Calls { get; } = [];
