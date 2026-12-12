@@ -76,6 +76,22 @@ public class SpellSessionContractTests
     }
 
     [Fact]
+    public void Session_preserves_custom_travel_rules()
+    {
+        var portal = AsHttp<SessionSpellData>("""
+            {"name":"Moon bridge","effect":{"teleport":"destination","portalRadiusFeet":10}}
+            """).GetProperty("effect");
+        Assert.Equal(10, portal.GetProperty("portalRadiusFeet").GetInt32());
+        var group = AsHttp<SessionSpellData>("""
+            {"name":"Far shore","effect":{"teleport":"destination","groupLimit":3,
+                "requiresFamiliarity":true,"companionRangeFeet":15}}
+            """).GetProperty("effect");
+        Assert.Equal(3, group.GetProperty("groupLimit").GetInt32());
+        Assert.True(group.GetProperty("requiresFamiliarity").GetBoolean());
+        Assert.Equal(15, group.GetProperty("companionRangeFeet").GetInt32());
+    }
+
+    [Fact]
     public void Session_displays_source_specific_stats_teleport_and_silence()
     {
         var classId = Guid.NewGuid();

@@ -476,7 +476,9 @@ public record SpellEffectData(
     string? Choose = null,
     List<string>? ChooseFrom = null,
     string? Teleport = null,
-    int? TeleportRangeFeet = null);
+    int? TeleportRangeFeet = null,
+    int GroupLimit = 0, bool RequiresFamiliarity = false, int? PortalRadiusFeet = null,
+    int CompanionRangeFeet = 5, string? CollisionDamage = null);
 
 // The area a spell fills: Shape "sphere" | "cylinder" | "cone" | "cube" | "line" |
 // "emanation"; Size: radius, length or side in feet; Width: a line's; FromCaster: it
