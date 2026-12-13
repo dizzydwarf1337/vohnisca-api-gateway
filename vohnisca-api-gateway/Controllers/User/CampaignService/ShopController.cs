@@ -199,4 +199,11 @@ public class ShopController : BaseController
         command.CardId = id;
         return HandleResponse(command);
     }
+    [HttpPost("{id:guid}/sale-quote")]
+    public Task<IActionResult> GetSaleQuote(Guid id, Application.Queries.User.Campaign.Shop.GetShopSaleQuote.GetShopSaleQuoteQuery query)
+    {
+        query.CardId = id;
+        return HandleResponse(query);
+    }
+
 }

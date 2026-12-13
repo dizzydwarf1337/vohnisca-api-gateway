@@ -1,3 +1,4 @@
+using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
 using Application.Commands.User.Workshop.CreateMap;
@@ -41,6 +42,15 @@ namespace Infrastructure.RpcClients;
 // name at the root, parameters under "request" (DotnetRpcClient).
 public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
 {
+    public Task<RpcResult<ImagePage>> ListImages(ListImages request, string token)
+        => SendData<ImagePage>("ListImages", request, token);
+    public Task<RpcResult<ImageContent>> ResolveImage(ResolveImage request, string token)
+        => SendData<ImageContent>("ResolveImage", request, token);
+    public Task<RpcResult<Guid>> SetImageTags(SetImageTags request, string token)
+        => SendData<Guid>("SetImageTags", request, token);
+    public Task<RpcResult<Guid>> AddImage(AddImage request, string token)
+        => SendData<Guid>("AddImage", request, token);
+
     public WorkshopRpcClient(IConfiguration configuration)
         : base(configuration["RpcServices:WorkshopService"] ?? throw new Exception("WorkshopService URI not set")) { }
 

@@ -176,7 +176,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<NoteResponse>("SetNoteColor", p, token);
     }
 
-    public Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token)
+    public Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token, Dictionary<string, object>? filters = null)
     {
         var p = new Dictionary<string, object>
         {
@@ -188,6 +188,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         // A chapterId left out asks for every card of the campaign; a chapterId sent as null asks for
         // the campaign's own cards (the ones filed under no chapter).
         if (!allChapters) p["chapterId"] = chapterId!;
+        if (filters is { Count: > 0 }) p["filters"] = filters;
         return Send<CardsResponse>("ListCampaignCards", p, token);
     }
 
@@ -436,9 +437,21 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token)
         => Send<CampaignResponse>("SetHitPointsMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
 
-    // GrantLevelUp, ReleaseCampaignCharacter, AdmitCampaignCharacter: the same shape, the campaign service decides.
-    public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token)
-        => Send<CampaignCharacterResponse>(method, new() { { "campaignId", campaignId }, { "characterId", characterId } }, token);
+    public Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token)
+        => Send<DefaultRpcResponse>("RequirePlayerParticipation", new() { ["campaignId"] = campaignId }, token);
+
+    public Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token)
+        => Send<DefaultRpcResponse>("SetPlayerParticipation", new() { ["campaignId"] = campaignId, ["isPlayer"] = isPlayer }, token);
+
+    public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
+        Guid? operationId, int? expectedEpoch, Guid? sourceRequestId)
+    {
+        var parameters = new Dictionary<string, object> { ["campaignId"] = campaignId, ["characterId"] = characterId };
+        if (operationId.HasValue) parameters["operationId"] = operationId.Value;
+        if (expectedEpoch.HasValue) parameters["expectedEpoch"] = expectedEpoch.Value;
+        if (sourceRequestId.HasValue) parameters["sourceRequestId"] = sourceRequestId.Value;
+        return Send<CampaignCharacterResponse>(method, parameters, token);
+    }
 
     public Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token)
         => Send<CampaignResponse>("SetProgressionMode", new() { { "campaignId", campaignId }, { "mode", mode } }, token);
@@ -499,6 +512,15 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     public Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token)
         => Send<DefaultRpcResponse>("DeleteShopCard", new() { { "cardId", cardId } }, token);
+
+    public Task<RpcResult<ShopSaleQuoteResponse>> GetShopSaleQuote(Guid cardId, Guid itemRefId, string token)
+        => Send<ShopSaleQuoteResponse>("GetShopSaleQuote", new() { { "cardId", cardId }, { "itemRefId", itemRefId } }, token);
+
+    public Task<RpcResult<ThreadResponse>> EditThread(Guid threadId, string title, string token)
+        => Send<ThreadResponse>("EditThread", new() { { "threadId", threadId }, { "title", title } }, token);
+
+    public Task<RpcResult<DefaultRpcResponse>> DeleteThread(Guid threadId, string token)
+        => Send<DefaultRpcResponse>("DeleteThread", new() { { "threadId", threadId } }, token);
 
     public Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token)
     {

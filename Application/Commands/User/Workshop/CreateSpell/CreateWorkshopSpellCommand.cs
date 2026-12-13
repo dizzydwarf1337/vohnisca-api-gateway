@@ -25,6 +25,7 @@ public class CreateWorkshopSpellCommand : UserRequest<CreatedContent>
     public bool? IsRitual { get; set; }
     public bool? IsConcentration { get; set; }
     public string Visibility { get; set; } = "Private";
+    public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
 }

@@ -1,3 +1,5 @@
+using Application.Commands.User.Campaign.Discussion.EditThread;
+using Application.Commands.User.Campaign.Discussion.DeleteThread;
 using Application.Commands.User.Campaign.Discussion.CreateCampaignThread;
 using Application.Commands.User.Campaign.Discussion.CreateChapterThread;
 using Application.Commands.User.Campaign.Discussion.CreatePost;
@@ -73,6 +75,17 @@ public class DiscussionController : BaseController
 
         return await HandleResponse(new GetThreadQuery { ThreadId = id, Page = page, PageSize = pageSize });
     }
+
+    [HttpPut("/threads/{id:guid}")]
+    public Task<IActionResult> EditThread(Guid id, EditThreadCommand command)
+    {
+        command.ThreadId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete("/threads/{id:guid}")]
+    public Task<IActionResult> DeleteThread(Guid id)
+        => HandleResponse(new DeleteThreadCommand { ThreadId = id });
 
     [HttpPost]
     [Route("/threads/{id:guid}/posts")]

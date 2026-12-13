@@ -14,6 +14,8 @@ public interface ICampaignRpcClient
     Task<RpcResult<DefaultRpcResponse>> AddMember(Guid campaignId, Guid targetUserId, string role, string token);
     Task<RpcResult<DefaultRpcResponse>> RemoveMember(Guid campaignId, Guid targetUserId, string token);
     Task<RpcResult<DefaultRpcResponse>> UpdateMemberRole(Guid campaignId, Guid targetUserId, string role, string token);
+    Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token);
+    Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token);
     Task<RpcResult<MembersResponse>> ListMembers(Guid campaignId, string token);
 
     Task<RpcResult<ChapterResponse>> CreateChapter(Guid campaignId, Guid? parentId, string title, string? content, string? contentFormat, string token);
@@ -39,7 +41,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<DefaultRpcResponse>> RevokeNoteAccess(Guid noteId, Guid targetUserId, string token);
     Task<RpcResult<NoteResponse>> SetNoteColor(Guid noteId, string? backgroundColor, string token);
 
-    Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token);
+    Task<RpcResult<CardsResponse>> ListCampaignCards(Guid campaignId, string? kind, Guid? chapterId, bool allChapters, int page, int pageSize, string token, Dictionary<string, object>? filters = null);
     Task<RpcResult<CardResponse>> GetCampaignCard(Guid cardId, string token);
     Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, Guid? imageId, string token);
     Task<RpcResult<CardsResponse>> ListItemCards(Guid campaignId, Guid? chapterId, Guid? containerId, int page, int pageSize, string token);
@@ -90,6 +92,9 @@ public interface ICampaignRpcClient
     Task<RpcResult<ShopPurchaseResponse>> GetShopPurchase(Guid purchaseId, string token);
     Task<RpcResult<PaginationResponse<ShopPurchaseData>>> ListShopPurchases(Guid campaignId, int page, int pageSize, string? status, string token);
     Task<RpcResult<DefaultRpcResponse>> DeleteShopCard(Guid cardId, string token);
+    Task<RpcResult<ShopSaleQuoteResponse>> GetShopSaleQuote(Guid cardId, Guid itemRefId, string token);
+    Task<RpcResult<ThreadResponse>> EditThread(Guid threadId, string title, string token);
+    Task<RpcResult<DefaultRpcResponse>> DeleteThread(Guid threadId, string token);
     Task<RpcResult<ShopPurchaseResponse>> SellPersonalItem(Guid cardId, Guid characterId, Guid itemRefId, Guid? instanceId, int quantity, string key, string token);
     Task<RpcResult<ShopPurchaseResponse>> ApprovePurchase(Guid purchaseId, string token);
 
@@ -123,7 +128,8 @@ public interface ICampaignRpcClient
     // A campaign's characters and its milestone advancement (P-06 / P-07).
     Task<RpcResult<CampaignCharactersResponse>> ListCampaignCharacters(Guid campaignId, string token);
     Task<RpcResult<CampaignResponse>> SetHitPointsMode(Guid campaignId, string mode, string token);
-    Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token);
+    Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
+        Guid? operationId, int? expectedEpoch, Guid? sourceRequestId);
     // Experience mode (P-06): the game master's awards, once per AwardId.
     Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token);
     Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token);
@@ -141,9 +147,8 @@ public record CardResponse(CampaignCardData Card);
 public record CampaignClockResponse(CampaignClockData Clock);
 // SessionId: the session holding the clock (its table moves it), none out of a session.
 public record CampaignClockData(string CampaignId, double GameSeconds, long ClockVersion, string? SessionId, int LeaseEpoch);
-// The campaign service answers a list with its paginated payload ({items, page, pageSize, hasNextPage,
-// pagesCount}); the gateway hands the frontend the flat array it reads (Card list, 00).
-public record CardsResponse(List<CampaignCardData> Items);
+public record CardsResponse(List<CampaignCardData> Items, int Page = 1, int PageSize = 50,
+    int Total = 0, int PagesCount = 1, bool HasNextPage = false);
 public record HistoryResponse(List<HistoryEntryData> Items);
 public record StashResponse(StashData Stash);
 public record StashesResponse(List<StashData> Stashes);
@@ -162,7 +167,8 @@ public record CampaignCharacterData(string CampaignId, string CharacterId, strin
     bool GrantPending, string? Note, DateTime? UpdatedAt, CampaignCharacterRequestData? PendingRequest = null,
     // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
     // highest), and what gave the standing grant ("milestone" / "experience").
-    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null);
+    int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null,
+    int Epoch = 0, Guid? SourceRequestId = null);
 // Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
 public record ExperienceAwardResponse(ExperienceAwardData Award);
 public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
@@ -200,7 +206,7 @@ public record CampaignData(
 
 public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false);
 
-public record MemberData(string UserId, string Role, string? Username = null);
+public record MemberData(string UserId, string Role, string? Username = null, bool IsPlayer = false);
 
 public record ChapterData(
     string Id,
@@ -343,7 +349,9 @@ public record ShopGoodData(
     DateTime CreatedAt,
     DateTime UpdatedAt,
     int PackSize = 1,
-    int? SellPriceOverride = null);
+    int? SellPriceOverride = null,
+    string? ImagePath = null,
+    string? ItemType = null);
 
 // A thread of a chapter or of the campaign itself, with what the list needs (messages, last activity) and,
 // for a reader, how much of it is still unread.
@@ -413,3 +421,7 @@ public record StashDepositData(string Id, string CampaignId, string StashId, str
     string CharacterId, string ItemRefId, string? InstanceId, int Quantity, string ItemName,
     string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
     string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit");
+
+
+public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason);
+public record ShopSaleQuoteResponse(ShopSaleQuoteData SaleQuote);

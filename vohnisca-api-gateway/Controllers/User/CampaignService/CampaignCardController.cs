@@ -29,7 +29,12 @@ public class CampaignCardController : BaseController
     [HttpGet]
     [Route("/campaigns/{id:guid}/cards")]
     public async Task<IActionResult> ListCampaignCards(Guid id, [FromQuery] string? kind, [FromQuery] Guid? chapterId,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] bool paged = false,
+        [FromQuery] string? search = null, [FromQuery] string? visibility = null,
+        [FromQuery(Name = "roles[]")] string[]? roles = null,
+        [FromQuery(Name = "creatureTypes[]")] string[]? creatureTypes = null,
+        [FromQuery(Name = "challengeRatings[]")] double[]? challengeRatings = null,
+        [FromQuery] string? itemMode = null, [FromQuery] Guid? containerId = null)
     {
         if (id == Guid.Empty)
             return BadRequest();
@@ -39,7 +44,10 @@ public class CampaignCardController : BaseController
         return await HandleResponse(new ListCampaignCardsQuery
         {
             CampaignId = id, Kind = kind, ChapterId = chapterId,
-            AllChapters = !Request.Query.ContainsKey("chapterId"), Page = page, PageSize = pageSize
+            AllChapters = !Request.Query.ContainsKey("chapterId"), Page = page, PageSize = pageSize,
+            Paged = paged, Search = search, Visibility = visibility, Roles = roles,
+            CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings, ItemMode = itemMode,
+            ContainerId = containerId, FilterContainer = Request.Query.ContainsKey("containerId")
         });
     }
 

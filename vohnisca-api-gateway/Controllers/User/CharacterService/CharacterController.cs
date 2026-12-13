@@ -36,7 +36,6 @@ using Application.Queries.User.Character.GetSharedCharactersList;
 using Application.Queries.User.Character.ListCharacters;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using vohnisca_api_gateway.Core.Requests;
 
 namespace vohnisca_api_gateway.Controllers.User.CharacterService;
 
@@ -99,9 +98,9 @@ public class CharacterController : BaseController
         if (command is null)
             return BadRequest();
 
-        var (bytes, contentType) = await GetFileContent.GetAsync(
-            file, [FileType.ImageJpeg, FileType.ImagePng, FileType.ImageWebp, FileType.ImageGif]);
+        var (bytes, contentType, url) = await PictureAsync(file, "character");
 
+        command.LibraryImageUrl = url;
         command.Image = bytes;
         command.ImageContentType = contentType;
 
@@ -116,8 +115,7 @@ public class CharacterController : BaseController
     [HttpPut("{id:guid}")]
     public async Task<IActionResult> UpdateCharacter(Guid id, [FromForm] string? name, [FromForm] IFormFile? file)
     {
-        var (bytes, contentType) = await GetFileContent.GetAsync(
-            file, [FileType.ImageJpeg, FileType.ImagePng, FileType.ImageWebp, FileType.ImageGif]);
+        var (bytes, contentType, url) = await PictureAsync(file, "character");
 
         return await HandleResponse(new UpdateCharacterCommand
         {
@@ -125,6 +123,7 @@ public class CharacterController : BaseController
             // Form binding turns an empty field into null; keep "sent but empty" as ""
             // so the service rejects it instead of leaving the name unchanged.
             Name = Request.Form.ContainsKey("name") ? name ?? string.Empty : null,
+            LibraryImageUrl = url,
             Image = bytes,
             ImageContentType = contentType,
         });

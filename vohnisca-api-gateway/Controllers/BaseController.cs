@@ -1,3 +1,5 @@
+using Application.Queries.User.Workshop;
+using vohnisca_api_gateway.Core.Requests;
 using Application.Core.ApiResponse;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -25,5 +27,37 @@ public class BaseController : Controller
         // the status line as is and the ingress would drop the answer ("protocol error").
         if (result.StatusCode is < 100 or > 599) result.StatusCode = 502;
         return result;
+    }
+
+    protected async Task<(byte[]? Data, string? Mime, string? Url)> PictureAsync(
+        IFormFile? file, string purpose = "copy")
+    {
+        var ct = HttpContext.RequestAborted;
+        var form = await Request.ReadFormAsync(ct);
+        if (!form.TryGetValue("imageId", out var value))
+            return file is null ? (null, null, null)
+                : (await GetFileContent.CompressAsync(file, ct), "image/webp", null);
+
+        if (file != null || !Guid.TryParse(value, out var id) || id == Guid.Empty)
+            throw new PictureException("Choose one picture from the library or upload a file.");
+
+        var result = await Send(new ResolveImage { ImageId = id, Purpose = purpose == "attachment" ? "reference" : purpose });
+        if (!result.IsSuccess || result.Value is null)
+            throw new PictureException("Picture unavailable. Choose another picture.",
+                result.IsSuccess ? 404 : result.StatusCode);
+
+        var picture = result.Value;
+        if (purpose == "attachment" && picture.Url is { Length: > 0 } && picture.Data is null)
+            return (id.ToByteArray(), "application/vnd.vohnisca.artwork", null);
+        if (purpose != "copy" && picture.Url is { Length: > 0 } url && picture.Data is null)
+            return (null, null, url);
+        if (picture.Data is not { Length: > 0 } data || picture.MimeType is null)
+            throw new PictureException("This picture is unavailable.", 404);
+
+        // A private campaign attachment needs its own ACL. Never re-upload the original to R2.
+        if (picture.MimeType == "image/webp" && data.Length <= 300 * 1024)
+            return (data, picture.MimeType, null);
+        using var stream = new MemoryStream(data);
+        return (await GetFileContent.CompressAsync(stream, picture.MimeType, ct), "image/webp", null);
     }
 }

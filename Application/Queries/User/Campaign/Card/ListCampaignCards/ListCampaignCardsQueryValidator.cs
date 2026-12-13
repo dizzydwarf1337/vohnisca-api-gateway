@@ -11,6 +11,15 @@ public class ListCampaignCardsQueryValidator : AbstractValidator<ListCampaignCar
         RuleFor(x => x.Kind).Must(CardKinds.IsKnown)
             .WithMessage($"Kind must be one of {string.Join(", ", CardKinds.All)}.");
         RuleFor(x => x.Page).GreaterThan(0);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 200);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.Search).MaximumLength(200);
+        RuleFor(x => x.Visibility).Must(x => x is null or "all" or "public" or "private");
+        RuleFor(x => x.ItemMode).Must(x => x is null or "items" or "containers");
+        RuleFor(x => x.Roles).Must(x => x is null || x.Length <= 2);
+        RuleForEach(x => x.Roles).Must(x => x is "bestiary" or "character");
+        RuleFor(x => x.CreatureTypes).Must(x => x is null || x.Length <= 50);
+        RuleForEach(x => x.CreatureTypes).NotEmpty().MaximumLength(80);
+        RuleFor(x => x.ChallengeRatings).Must(x => x is null || x.Length <= 50);
+        RuleForEach(x => x.ChallengeRatings).Must(x => double.IsFinite(x) && x >= 0 && x <= 100);
     }
 }

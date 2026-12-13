@@ -26,7 +26,6 @@ using Application.Queries.User.Workshop.GetWorkshopNpc;
 using Application.Queries.User.Workshop.RollNpcDraft;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
-using vohnisca_api_gateway.Core.Requests;
 
 namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
 
@@ -179,8 +178,9 @@ public class NpcController : BaseController
     [HttpPut("{id:guid}/image")]
     public async Task<IActionResult> SetImage(Guid id, [FromForm] IFormFile? file, [FromForm] bool remove = false)
     {
-        var (bytes, contentType) = await WorkshopPayload.IconAsync(file);
-        return await HandleResponse(new SetNpcImageCommand { NpcId = id, Image = bytes, ImageContentType = contentType, RemoveImage = remove });
+        var (bytes, contentType, url) = await PictureAsync(file, "npc");
+        if (remove && (bytes != null || url != null)) return BadRequest();
+        return await HandleResponse(new SetNpcImageCommand { LibraryImageUrl = url, NpcId = id, Image = bytes, ImageContentType = contentType, RemoveImage = remove });
     }
 
     [HttpPost("{id:guid}/actions")]

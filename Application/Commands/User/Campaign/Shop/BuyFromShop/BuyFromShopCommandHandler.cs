@@ -29,6 +29,11 @@ public class BuyFromShopCommandHandler : IRequestHandler<BuyFromShopCommand, Api
             var own = await ShopCharacterGuard.Own(_characters, characterId, request.Token);
             if (!own.IsSuccess || own.Data is null)
                 return ApiResponse<ShopPurchaseData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+            var shop = await _campaignRpcClient.GetCampaignCard(request.CardId, request.Token);
+            if (!shop.IsSuccess || shop.Data is null)
+                return ApiResponse<ShopPurchaseData>.Failure(shop.Error ?? "Shop unavailable", shop.StatusCode);
+            if (!own.Data.IsMemberOf(shop.Data.Card.CampaignId))
+                return ApiResponse<ShopPurchaseData>.Failure("The character must belong to this campaign", 403);
         }
         var result = await _campaignRpcClient.BuyFromShop(
             request.CardId, request.GoodId, request.Quantity, request.CharacterId, request.Token, request.StashId, request.IdempotencyKey);

@@ -23,6 +23,7 @@ public class UpdateWorkshopSpellCommand : UserRequest<bool>
     public bool? IsRitual { get; set; }
     public bool? IsConcentration { get; set; }
     public bool RemoveImage { get; set; }
+    public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
 }

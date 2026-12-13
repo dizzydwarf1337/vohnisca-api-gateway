@@ -22,7 +22,6 @@ using Application.Commands.User.Workshop.SetSpellVisibility;
 using Application.Commands.User.Workshop.UpdateItem;
 using Application.Commands.User.Workshop.UpdateSpell;
 using Microsoft.AspNetCore.Mvc;
-using vohnisca_api_gateway.Core.Requests;
 
 namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
 
@@ -95,7 +94,7 @@ public class ItemController : BaseController
     public async Task<IActionResult> CreateItem([FromForm] string payload, [FromForm] IFormFile? file)
     {
         if (WorkshopPayload.Read<CreateWorkshopItemCommand>(payload) is not { } command) return BadRequest();
-        (command.Image, command.ImageContentType) = await WorkshopPayload.IconAsync(file);
+        (command.Image, command.ImageContentType, command.LibraryImageUrl) = await PictureAsync(file, "item");
         return await HandleResponse(command);
     }
 
@@ -105,7 +104,7 @@ public class ItemController : BaseController
     {
         if (WorkshopPayload.Read<UpdateWorkshopItemCommand>(payload) is not { } command) return BadRequest();
         command.ItemId = id;
-        (command.Image, command.ImageContentType) = await WorkshopPayload.IconAsync(file);
+        (command.Image, command.ImageContentType, command.LibraryImageUrl) = await PictureAsync(file, "item");
         return await HandleResponse(command);
     }
 
@@ -149,7 +148,7 @@ public class SpellController : BaseController
     public async Task<IActionResult> CreateSpell([FromForm] string payload, [FromForm] IFormFile? file)
     {
         if (WorkshopPayload.Read<CreateWorkshopSpellCommand>(payload) is not { } command) return BadRequest();
-        (command.Image, command.ImageContentType) = await WorkshopPayload.IconAsync(file);
+        (command.Image, command.ImageContentType, command.LibraryImageUrl) = await PictureAsync(file, "reference");
         return await HandleResponse(command);
     }
 
@@ -158,7 +157,7 @@ public class SpellController : BaseController
     {
         if (WorkshopPayload.Read<UpdateWorkshopSpellCommand>(payload) is not { } command) return BadRequest();
         command.SpellId = id;
-        (command.Image, command.ImageContentType) = await WorkshopPayload.IconAsync(file);
+        (command.Image, command.ImageContentType, command.LibraryImageUrl) = await PictureAsync(file, "reference");
         return await HandleResponse(command);
     }
 
@@ -207,7 +206,4 @@ internal static class WorkshopPayload
             return null;
         }
     }
-
-    public static Task<(byte[]? Bytes, string? ContentType)> IconAsync(IFormFile? file)
-        => GetFileContent.GetAsync(file, [FileType.ImageJpeg, FileType.ImagePng, FileType.ImageWebp, FileType.ImageGif]);
 }
