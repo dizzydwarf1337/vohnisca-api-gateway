@@ -1,4 +1,9 @@
 using System.Reflection;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using Infrastructure.RpcClients;
+using Microsoft.Extensions.Configuration;
 using System.Text.Json;
 using Application.Commands.User.Character.RestCharacter;
 using Application.Interfaces.RpcClients;
@@ -66,6 +71,43 @@ public class RestCharacterContractTests
         var handler = new RestCharacterCommandHandler(client, new RestCharacterCommandValidator(), campaigns);
         await handler.Handle(request, default);
         Assert.Equal(confirmed ? campaign : (Guid?)null, request.VerifiedMasterCampaignId);
+    }
+
+    [Theory]
+    [InlineData(true, 200)]
+    [InlineData(false, 423)]
+    public async Task Rest_reads_unit_results_and_forwards_the_retry_key(bool success, int status)
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["RpcServices:CharacterService"] = $"http://{listener.LocalEndpoint}/"
+        }).Build();
+        var key = Guid.NewGuid().ToString();
+        var request = new RestCharacterCommand { CharacterId = Guid.NewGuid(), IdempotencyKey = key };
+        var pending = new CharacterRpcClient(config).RestCharacter(request, Guid.Parse(key), "test");
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        using var socket = await listener.AcceptTcpClientAsync(timeout.Token);
+        var stream = socket.GetStream();
+        using var reader = new StreamReader(stream, Encoding.UTF8, leaveOpen: true);
+        var headers = new List<string>();
+        while (await reader.ReadLineAsync(timeout.Token) is { Length: > 0 } line) headers.Add(line);
+        var length = int.Parse(headers.Single(h => h.StartsWith("Content-Length:", StringComparison.OrdinalIgnoreCase)).Split(':')[1]);
+        var body = new char[length];
+        Assert.Equal(length, await reader.ReadBlockAsync(body, timeout.Token));
+        using var json = JsonDocument.Parse(new string(body));
+        var response = JsonSerializer.Serialize(new
+        {
+            jsonrpc = "2.0", id = json.RootElement.GetProperty("id"),
+            result = new { IsSuccess = success, Data = new { }, Error = success ? null : "Rest at the table", StatusCode = status }
+        });
+        await stream.WriteAsync(Encoding.UTF8.GetBytes($"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {Encoding.UTF8.GetByteCount(response)}\r\nConnection: close\r\n\r\n{response}"), timeout.Token);
+        var result = await pending.WaitAsync(timeout.Token);
+        Assert.Contains($"Idempotency-Key: {key}", headers);
+        Assert.Equal(success, result.IsSuccess);
+        Assert.Equal(status, result.StatusCode);
+        if (!success) Assert.Equal("Rest at the table", result.Error);
     }
 
     public class CharacterProxy : DispatchProxy

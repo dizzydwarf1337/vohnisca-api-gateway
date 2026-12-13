@@ -54,7 +54,7 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
         => SendCommand("UpdateCharacter", request, token);
 
     public Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token)
-        => SendData<bool>("RestCharacter", new
+        => SendCommand("RestCharacter", new
         {
             request.CharacterId, request.LongRest, request.HitDice, request.ExpectedVersion, request.VerifiedMasterCampaignId, OperationId = operationId
         }, token, request.IdempotencyKey);
