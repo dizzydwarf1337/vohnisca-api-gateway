@@ -440,7 +440,8 @@ public record SessionSpellData(
     SpellEffectData? Effect,
     List<SpellSourceData>? Sources = null);
 
-public record SpellSourceData(string Source, string Ability, int? FreeUsesLeft);
+public record SpellSourceData(string Source, string Ability, int? FreeUsesLeft,
+    Guid? ClassId = null, int? SaveDc = null, int? AttackBonus = null, string? ClassName = null);
 
 // A spell's mechanics at its own level for the character (a cantrip grown with its level):
 // Attack "melee" | "ranged"; Save: the ability; Damage / Healing in dice notation (+ the
@@ -473,7 +474,11 @@ public record SpellEffectData(
     bool HitsObjects = false,
     // A buff whose caster picks something: "damageType" | "skill" | "ability", from these.
     string? Choose = null,
-    List<string>? ChooseFrom = null);
+    List<string>? ChooseFrom = null,
+    string? Teleport = null,
+    int? TeleportRangeFeet = null,
+    int GroupLimit = 0, bool RequiresFamiliarity = false, int? PortalRadiusFeet = null,
+    int CompanionRangeFeet = 5, string? CollisionDamage = null);
 
 // The area a spell fills: Shape "sphere" | "cylinder" | "cone" | "cube" | "line" |
 // "emanation"; Size: radius, length or side in feet; Width: a line's; FromCaster: it
@@ -553,7 +558,8 @@ public record SceneTerrainData(
 // every 5 feet moved through it. Abilities, damage types, conditions lower-case.
 public record ZoneEffectData(
     bool OnEnter = false, bool OnStartTurn = false, bool OnEndTurn = false, string? Save = null, int? Dc = null, string? Damage = null,
-    string? DamageType = null, bool HalfOnSave = false, string? Condition = null, bool Difficult = false, bool Stops = false, bool PerFiveFeet = false);
+    string? DamageType = null, bool HalfOnSave = false, string? Condition = null, bool Difficult = false, bool Stops = false,
+    bool PerFiveFeet = false, bool Silence = false);
 
 // A spell's area that stays on the map (everyone sees it): Origin is where the caster
 // stood when it was cast; an emanation follows CasterTokenId.
@@ -571,7 +577,7 @@ public record SceneAreaData(
     int OriginSize,
     string Color,
     Guid? CasterTokenId,
-    ZoneEffectData? Effect);
+    ZoneEffectData? Effect, bool Silence = false);
 
 // Kind: "character" | "npc" | "item" | "marker" | "container"; OwnerUserId: the player of a character token.
 // An NPC's numbers (MaxHp, Hp, Ac, Speed, InitiativeBonus) come to the GM; its Health and
@@ -661,13 +667,15 @@ public record SessionEncounterData(EncounterData? Encounter);
 // Id: this fight; TurnId: the turn going on, which ending the turn names (EndTurnCommand.TurnId).
 // WaitingMoverId: whose move waits on reactions to it (StopMoveCommand gives up the rest of it).
 public record EncounterData(
-    Guid Id, Guid TurnId, int Round, Guid? CurrentTokenId, List<CombatantData> Order, List<ReactionOfferData> Offers, Guid? WaitingMoverId = null);
+    Guid Id, Guid TurnId, int Round, Guid? CurrentTokenId, List<CombatantData> Order, List<ReactionOfferData> Offers,
+    Guid? WaitingMoverId = null, DateTime? ServerNowUtc = null);
 
 // A reaction its trigger put on offer: Kind "opportunity" (a blow at an enemy leaving
 // reach) | "spell" (SpellId, cast back at whoever hurt the reactor); Options: how it may be
 // taken.
 public record ReactionOfferData(
-    Guid Id, Guid ReactorTokenId, string ReactorName, string Kind, Guid TriggerTokenId, Guid? SpellId, string Text, List<ReactionOptionData> Options);
+    Guid Id, Guid ReactorTokenId, string ReactorName, string Kind, Guid TriggerTokenId, Guid? SpellId, string Text, List<ReactionOptionData> Options,
+    DateTime? ExpiresAtUtc = null, Guid? HeldSpellId = null);
 
 public record ReactionOptionData(string Id, string Label);
 

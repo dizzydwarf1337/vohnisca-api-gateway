@@ -13,9 +13,9 @@ public abstract class DotnetRpcClient : BaseRpcClient
         parameters == null ? base.BuildParams(null) : new Dictionary<string, object> { { "request", parameters } };
 
     // Sends a command whose service-side result is Unit; only success/failure matters.
-    protected async Task<RpcResult<bool>> SendCommand(string method, object payload, string token)
+    protected async Task<RpcResult<bool>> SendCommand(string method, object payload, string token, string? idempotencyKey = null)
     {
-        var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token, idempotencyKey: KeyOf(payload));
+        var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
         return result.IsSuccess
             ? RpcResult<bool>.Success(true)
             : RpcResult<bool>.Failure(result.Error, ToHttpStatus(result.StatusCode));

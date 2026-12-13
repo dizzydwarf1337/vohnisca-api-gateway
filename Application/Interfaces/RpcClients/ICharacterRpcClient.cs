@@ -17,6 +17,7 @@ using Application.Commands.User.Character.LevelUpCharacter;
 using Application.Commands.User.Character.PrepareSpell;
 using Application.Commands.User.Character.RemoveItemFromCharacter;
 using Application.Commands.User.Character.ReleaseCharacterSession;
+using Application.Commands.User.Character.RestCharacter;
 using Application.Commands.User.Character.AddCharacterMoney;
 using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.RevokeCharacterShare;
@@ -43,6 +44,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
     Task<RpcResult<CharacterCampaignMembership>> RequestCharacterCampaignMembership(Guid characterId, Guid campaignId,
         Guid operationId, int expectedEpoch, string token);
+    Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
     Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
@@ -248,7 +250,8 @@ public record CharacterSheetData(
     SheetLoadRow? Load = null,
     // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
     SheetExperienceRow? Experience = null,
-    CharacterCampaignMembership[]? CampaignMemberships = null)
+    CharacterCampaignMembership[]? CampaignMemberships = null,
+    long Version = 0)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
@@ -447,6 +450,9 @@ public record ItemDetail(
     System.Text.Json.JsonElement? Spellcasting = null);
 
 // ---- Spells ----
+public record MaterialRequirementData(
+    string Tag, string Description, int Quantity = 1, int? CostCp = null, bool PerTarget = false, bool Consumed = false);
+
 public record SpellListRow(
     Guid Id,
     string Name,
@@ -467,7 +473,15 @@ public record SpellDetail(
     string Description,
     OwnerRef? Owner,
     string Visibility,
-    string? ImagePath);
+    string? ImagePath,
+    string AtHigherLevels,
+    bool HasVerbalComponent,
+    bool HasSomaticComponent,
+    bool HasMaterialComponent,
+    string MaterialComponents,
+    List<MaterialRequirementData> Materials,
+    bool IsRitual,
+    bool IsConcentration);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.
