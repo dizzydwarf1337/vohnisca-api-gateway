@@ -30,5 +30,6 @@ public class CreateWorkshopItemCommand : UserRequest<CreatedContent>
     // F-02: what it is to a spellcaster (focus kinds, held or worn, a component pouch, material tags; the workshop's to check).
     public System.Text.Json.JsonElement? Spellcasting { get; set; }
     public byte[]? Image { get; set; }
+    public string? LibraryImageUrl { get; set; }
     public string? ImageContentType { get; set; }
 }

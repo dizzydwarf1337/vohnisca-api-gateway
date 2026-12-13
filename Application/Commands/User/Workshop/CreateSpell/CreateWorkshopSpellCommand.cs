@@ -17,6 +17,7 @@ public class CreateWorkshopSpellCommand : UserRequest<CreatedContent>
     public string Duration { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Visibility { get; set; } = "Private";
+    public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
 }

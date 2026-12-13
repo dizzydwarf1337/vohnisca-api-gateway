@@ -11,6 +11,7 @@ public class CreateCharacterCommand : UserRequest<CreateCharacterData>
     public string Alignment { get; set; } = "unaligned";
     public int Age { get; set; }
     public byte[]? Image { get; set; }
+    public string? LibraryImageUrl { get; set; }
     public string? ImageContentType { get; set; }
 
     public Guid RaceId { get; set; }

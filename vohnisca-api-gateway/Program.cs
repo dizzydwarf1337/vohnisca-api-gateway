@@ -1,3 +1,7 @@
+using Application.Interfaces.Behavior;
+using Microsoft.AspNetCore.Http.Features;
+using Application.Core.ApiResponse;
+using vohnisca_api_gateway.Core.Requests;
 using vohnisca_api_gateway.Core.Extensions.Cors;
 using vohnisca_api_gateway.Core.Extensions.Middleware;
 using vohnisca_api_gateway.Core.ServicesConfiguration.Infrastructure;
@@ -25,6 +29,30 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("CorsPolicy");
+
+app.Use(async (context, next) =>
+{
+    try
+    {
+        if (context.Request.HasFormContentType &&
+            context.Request.ContentType!.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
+        {
+            if (string.IsNullOrEmpty(context.RequestServices.GetRequiredService<ICurrentUserService>().Token))
+                throw new PictureException("Sign in to upload a picture.", 401);
+            const int limit = GetFileContent.MultipartLimit;
+            if (context.Request.ContentLength > limit)
+                throw new PictureException("Choose a picture up to 10 MiB.", 413);
+            if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
+                size.MaxRequestBodySize = limit;
+        }
+        await next(context);
+    }
+    catch (PictureException ex) when (!context.Response.HasStarted)
+    {
+        context.Response.StatusCode = ex.Status;
+        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure(ex.Message, ex.Status));
+    }
+});
 
 app.MapControllers();
 app.MapReverseProxy();

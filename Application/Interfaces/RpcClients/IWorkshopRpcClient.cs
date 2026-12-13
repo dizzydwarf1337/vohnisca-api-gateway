@@ -1,3 +1,4 @@
+using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
 using Application.Commands.User.Workshop.CreateMap;
@@ -39,6 +40,11 @@ namespace Application.Interfaces.RpcClients;
 // spells) and the users' own spells and items.
 public interface IWorkshopRpcClient
 {
+    Task<RpcResult<ImagePage>> ListImages(ListImages request, string token);
+    Task<RpcResult<ImageContent>> ResolveImage(ResolveImage request, string token);
+    Task<RpcResult<Guid>> SetImageTags(SetImageTags request, string token);
+    Task<RpcResult<Guid>> AddImage(AddImage request, string token);
+
     // Catalog reads (the character creator, the management screens)
     Task<RpcResult<PaginationResponse<RaceListRow>>> ListRaces(int page, int pageSize, string token);
     Task<RpcResult<RaceDetail>> GetRaceById(Guid id, string token);

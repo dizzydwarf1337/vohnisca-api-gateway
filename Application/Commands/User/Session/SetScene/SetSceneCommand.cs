@@ -14,4 +14,5 @@ public class SetSceneCommand : UserRequest<SessionSceneData>
     // The background; kept from the current scene when not sent.
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
+    public string? LibraryImageUrl { get; set; }
 }

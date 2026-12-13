@@ -49,6 +49,7 @@ public record UpdateUserDataRequest(
 {
     public byte[]? ProfilePicture { get; set; }
     public string? ProfilePictureContentType { get; set; }
+    public string? LibraryImageUrl { get; set; }
 }
 
 public record MeData(

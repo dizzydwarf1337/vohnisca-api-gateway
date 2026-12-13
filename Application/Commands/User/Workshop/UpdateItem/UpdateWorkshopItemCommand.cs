@@ -29,5 +29,6 @@ public class UpdateWorkshopItemCommand : UserRequest<bool>
     public System.Text.Json.JsonElement? Spellcasting { get; set; }
     public bool RemoveImage { get; set; }
     public byte[]? Image { get; set; }
+    public string? LibraryImageUrl { get; set; }
     public string? ImageContentType { get; set; }
 }

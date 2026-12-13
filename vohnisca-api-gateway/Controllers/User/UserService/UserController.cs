@@ -3,7 +3,6 @@ using Application.Commands.User.User.UpdateUserData;
 using Application.Queries.User.User.GetUser;
 using Application.Queries.User.User.Me.GetMe;
 using Microsoft.AspNetCore.Mvc;
-using vohnisca_api_gateway.Core.Requests;
 
 namespace vohnisca_api_gateway.Controllers.User.UserService;
 
@@ -36,9 +35,8 @@ public class UserController : BaseController
         if (command == null)
             return BadRequest();
 
-        var (bytes, contentType) =
-            await GetFileContent.GetAsync(file,
-                [FileType.ImageJpeg, FileType.ImagePng, FileType.ImageSvg, FileType.ImageWebp]);
+        var (bytes, contentType, url) = await PictureAsync(file, "reference");
+        command.UserData.LibraryImageUrl = url;
 
         command.UserData.ProfilePicture = bytes;
         command.UserData.ProfilePictureContentType = contentType;

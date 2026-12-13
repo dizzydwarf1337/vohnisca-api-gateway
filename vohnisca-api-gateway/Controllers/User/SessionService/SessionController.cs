@@ -95,7 +95,6 @@ using Application.Queries.User.Session.ListMySessions;
 using Application.Queries.User.Session.GetSessionDashboard;
 using Application.Queries.User.Session.GetCampaignHistory;
 using Microsoft.AspNetCore.Mvc;
-using vohnisca_api_gateway.Core.Requests;
 
 namespace vohnisca_api_gateway.Controllers.User.SessionService;
 
@@ -263,8 +262,7 @@ public class SessionController : BaseController
     public async Task<IActionResult> SetScene(Guid id, [FromForm] string? name, [FromForm] int cols, [FromForm] int rows,
         [FromForm] bool fog, [FromForm] IFormFile? file)
     {
-        var (bytes, contentType) = await GetFileContent.GetAsync(
-            file, [FileType.ImageJpeg, FileType.ImagePng, FileType.ImageWebp, FileType.ImageGif]);
+        var (bytes, contentType, url) = await PictureAsync(file, "reference");
 
         return await HandleResponse(new SetSceneCommand
         {
@@ -275,6 +273,7 @@ public class SessionController : BaseController
             Fog = fog,
             Image = bytes,
             ImageContentType = contentType,
+            LibraryImageUrl = url,
         });
     }
 
