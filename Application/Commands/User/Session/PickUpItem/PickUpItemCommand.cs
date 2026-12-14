@@ -12,4 +12,6 @@ public class PickUpItemCommand : UserRequest<SessionData>
     // I-06: a weapon picked up straight into that free hand ("main" | "off"; none: into the pack), as part of the Attack action or not.
     public string? Wield { get; set; }
     public bool AsAttack { get; set; }
+    public Guid? ServantTokenId { get; set; }
+    public bool PutDown { get; set; }
 }

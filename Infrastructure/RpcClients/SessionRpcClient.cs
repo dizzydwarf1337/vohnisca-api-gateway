@@ -226,7 +226,7 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
         => SendData<SessionData>("ResolveLastCharge", request, token);
 
     public Task<RpcResult<SessionData>> PickUpItem(PickUpItemCommand request, string token)
-        => SendData<SessionData>("PickUpItem", request, token);
+        => SendData<SessionData>(request.ServantTokenId.HasValue ? "CarryServantItem" : "PickUpItem", request, token);
 
     public Task<RpcResult<SessionSceneData>> SetSceneVision(SetSceneVisionCommand request, string token)
         => SendData<SessionSceneData>("SetSceneVision", request, token);

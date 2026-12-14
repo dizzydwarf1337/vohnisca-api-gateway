@@ -21,6 +21,8 @@ public class ActivateItemCapabilityCommand : UserRequest<CombatResultData>
     public string? Choice { get; set; }
     public double? AimCol { get; set; }
     public double? AimRow { get; set; }
+    public double? CompanionCol { get; set; }
+    public double? CompanionRow { get; set; }
     // The player agrees the GM plays the part the table doesn't (refused without it, nothing spent).
     public bool ConfirmManual { get; set; }
     // A Sorcerer's Metamagic on a spell it casts: "quickened", "distant", "careful"...

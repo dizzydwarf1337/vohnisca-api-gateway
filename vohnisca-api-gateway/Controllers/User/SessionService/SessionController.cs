@@ -437,6 +437,16 @@ public class SessionController : BaseController
     }
 
     [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/servants/{servantId:guid}/carry")]
+    public Task<IActionResult> CarryServantItem(Guid id, Guid characterId, Guid servantId, PickUpItemCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.ServantTokenId = servantId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
     [Route("sessions/{id:guid}/characters/{characterId:guid}/gear/pick-up")]
     public Task<IActionResult> PickUpItem(Guid id, Guid characterId, PickUpItemCommand command)
     {

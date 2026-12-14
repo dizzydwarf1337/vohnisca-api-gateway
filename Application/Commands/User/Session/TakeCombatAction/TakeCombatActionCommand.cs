@@ -19,4 +19,6 @@ public class TakeCombatActionCommand : UserRequest<CombatResultData>
     public int? Dc { get; set; }
     // Font of Magic: the spell slot's level (into points, or made of them).
     public int? Level { get; set; }
+    // Pact of the Blade: the weapon chosen for the pact weapon (null: not sent).
+    public string? Choice { get; set; }
 }

@@ -354,7 +354,11 @@ public record SessionCharacterData(
     // F-07: the concentration saves it owes, first to roll first; Waiting: the damage of that one's hit isn't all in.
     List<ConcentrationRowData>? ConcentrationChecks = null,
     // F-12: Heroic Inspiration.
-    bool HasInspiration = false);
+    bool HasInspiration = false,
+    // Pact of the Blade: the weapons it may make its pact weapon (null: not a Pact of the Blade warlock).
+    List<string>? PactBladeChoices = null, PactBladeData? PactBlade = null);
+
+public record PactBladeData(string Name, bool Conjured);
 
 public record ConcentrationRowData(int Dc, bool Waiting);
 
@@ -414,7 +418,8 @@ public record AttackOptionData(
     // A Strength attack (Rage, Reckless Attack, Brutal Strike).
     bool UsesStrength = false,
     // I-10: the weapon thrown (Ranged: the attack is a ranged one; a melee weapon with Thrown has both).
-    bool Thrown = false);
+    bool Thrown = false,
+    bool Pact = false, bool MagicAction = false, string? Hand = null);
 
 public record SessionSpellRef(Guid Id, string Name);
 
@@ -478,7 +483,9 @@ public record SpellEffectData(
     string? Teleport = null,
     int? TeleportRangeFeet = null,
     int GroupLimit = 0, bool RequiresFamiliarity = false, int? PortalRadiusFeet = null,
-    int CompanionRangeFeet = 5, string? CollisionDamage = null);
+    int CompanionRangeFeet = 5, string? CollisionDamage = null,
+    // It brings a creature onto the map (Find Familiar, Pact of the Chain).
+    bool Summon = false, int SummonSize = 1);
 
 // The area a spell fills: Shape "sphere" | "cylinder" | "cone" | "cube" | "line" |
 // "emanation"; Size: radius, length or side in feet; Width: a line's; FromCaster: it
@@ -559,7 +566,7 @@ public record SceneTerrainData(
 public record ZoneEffectData(
     bool OnEnter = false, bool OnStartTurn = false, bool OnEndTurn = false, string? Save = null, int? Dc = null, string? Damage = null,
     string? DamageType = null, bool HalfOnSave = false, string? Condition = null, bool Difficult = false, bool Stops = false,
-    bool PerFiveFeet = false, bool Silence = false);
+    bool PerFiveFeet = false, bool Silence = false, int? MovementCost = null, bool? MagicalDarkness = null);
 
 // A spell's area that stays on the map (everyone sees it): Origin is where the caster
 // stood when it was cast; an emanation follows CasterTokenId.
@@ -577,7 +584,7 @@ public record SceneAreaData(
     int OriginSize,
     string Color,
     Guid? CasterTokenId,
-    ZoneEffectData? Effect, bool Silence = false);
+    ZoneEffectData? Effect, bool Silence = false, bool SolidWall = false, bool MagicalDarkness = false);
 
 // Kind: "character" | "npc" | "item" | "marker" | "container"; OwnerUserId: the player of a character token.
 // An NPC's numbers (MaxHp, Hp, Ac, Speed, InitiativeBonus) come to the GM; its Health and
@@ -614,7 +621,10 @@ public record SceneTokenData(
     // The GM's cover mark: "half" or "threeQuarters".
     string? Cover = null,
     // An NPC's sources of fear on the map (F-06), to the GM.
-    List<Guid>? FrightenedOf = null);
+    List<Guid>? FrightenedOf = null, List<int>? PersonalSight = null,
+    // A summoned creature's: the character who summoned it.
+    Guid? SummonerCharacterId = null, bool CommandedForce = false, int MagicalSightFeet = 0,
+    Guid? CarriedTokenId = null, string? CarriedName = null);
 
 // An NPC's sheet: saving throw bonuses, damage resistances / immunities /
 // vulnerabilities, condition immunities, and what lasts on it (spells, the GM's notes).
@@ -719,7 +729,9 @@ public record CombatantData(
     // A readied move under way: the feet left of its one move (the GM's and its player's).
     int? ReadyMoveLeft = null,
     // I-06, on its own turn: what handling a weapon, an object and a shield costs now — the service's word.
-    GearCostData? Gear = null);
+    GearCostData? Gear = null,
+    // Pact of the Blade: attacks left this turn with the pact weapon.
+    int PactAttacksLeft = 0, Guid? ServantInteraction = null);
 
 // "attack" (a handling of the Attack action under way) | "free" (the turn's free interaction) | "utilize" | "none".
 public record GearCostData(string Weapon, string Object, string Shield, bool AttackCanBegin, int WeaponHandlingsLeft);
