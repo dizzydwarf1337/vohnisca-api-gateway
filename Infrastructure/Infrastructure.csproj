@@ -6,6 +6,7 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
     <ItemGroup>
+        <PackageReference Include="System.Net.Security" Version="4.3.2" />
         <PackageReference Include="EdjCase.JsonRpc.Client" Version="6.1.0" />
         <PackageReference Include="Microsoft.AspNetCore.Http.Abstractions" Version="2.3.9" />
     </ItemGroup>

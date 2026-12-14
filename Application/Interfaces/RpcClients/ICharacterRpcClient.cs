@@ -251,7 +251,7 @@ public record CharacterSheetData(
     // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
     SheetExperienceRow? Experience = null,
     CharacterCampaignMembership[]? CampaignMemberships = null,
-    long Version = 0)
+    long Version = 0, int TemporaryHitPoints = 0, bool IncompleteFeatHistory = false)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&

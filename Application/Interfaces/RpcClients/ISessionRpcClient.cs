@@ -731,7 +731,8 @@ public record CombatantData(
     // I-06, on its own turn: what handling a weapon, an object and a shield costs now — the service's word.
     GearCostData? Gear = null,
     // Pact of the Blade: attacks left this turn with the pact weapon.
-    int PactAttacksLeft = 0, Guid? ServantInteraction = null);
+    int PactAttacksLeft = 0, Guid? ServantInteraction = null,
+        List<Guid>? InitiativeAllies = null, Guid? InitiativeOfferedTo = null);
 
 // "attack" (a handling of the Attack action under way) | "free" (the turn's free interaction) | "utilize" | "none".
 public record GearCostData(string Weapon, string Object, string Shield, bool AttackCanBegin, int WeaponHandlingsLeft);

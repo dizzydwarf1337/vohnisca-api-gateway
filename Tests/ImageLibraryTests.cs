@@ -6,11 +6,7 @@ using Application.Queries.User.Workshop;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Primitives;
-using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Metadata.Profiles.Exif;
-using SixLabors.ImageSharp.Metadata.Profiles.Icc;
-using SixLabors.ImageSharp.Formats.Jpeg;
-using SixLabors.ImageSharp.PixelFormats;
+using ImageMagick;
 using vohnisca_api_gateway.Controllers;
 using vohnisca_api_gateway.Core.Requests;
 
@@ -18,53 +14,88 @@ namespace Tests;
 
 public class ImageLibraryTests
 {
+    private static MagickImage Solid(uint width, uint height, byte r, byte g, byte b, byte a = 255)
+        => new(MagickColor.FromRgba(r, g, b, a), width, height);
+
+    private static MemoryStream Saved(IMagickImage<byte> image, MagickFormat format)
+    {
+        var stream = new MemoryStream();
+        image.Write(stream, format);
+        stream.Position = 0;
+        return stream;
+    }
+
+    // Add a minimal, independent EXIF IFD: the JPEG writer otherwise normalizes orientation.
+    private static MemoryStream OrientedJpeg(IMagickImage<byte> sample, byte orientation)
+    {
+        using var jpeg = Saved(sample, MagickFormat.Jpeg);
+        byte[] app1 = [0xff, 0xe1, 0, 34, 69, 120, 105, 102, 0, 0,
+            73, 73, 42, 0, 8, 0, 0, 0, 1, 0, 18, 1, 3, 0, 1, 0, 0, 0,
+            orientation, 0, 0, 0, 0, 0, 0, 0];
+        return new MemoryStream([0xff, 0xd8, .. app1, .. jpeg.ToArray().Skip(2)]);
+    }
+
+    private static IMagickColor<byte> At(IMagickImage<byte> image, int x, int y)
+    {
+        using var pixels = image.GetPixels();
+        return pixels.GetPixel(x, y).ToColor()!;
+    }
+
     [Fact]
     public async Task ResizesStripsMetadataAndRetainsAlpha()
     {
-        using var image = new Image<Rgba32>(2400, 1200, new Rgba32(12, 14, 53, 105));
-        image.Metadata.ExifProfile = new ExifProfile();
-        image.Metadata.ExifProfile.SetValue(ExifTag.Artist, "private");
-        using var input = new MemoryStream();
-        image.SaveAsPng(input);
-        input.Position = 0;
+        using var image = Solid(2400, 1200, 12, 14, 53, 105);
+        var exif = new ExifProfile();
+        exif.SetValue(ExifTag.Artist, "private");
+        image.SetProfile(exif);
+        using var input = Saved(image, MagickFormat.Png);
         var result = await GetFileContent.CompressAsync(input, "image/png", default);
         Assert.InRange(result.Length, 1, 150 * 1024);
-        using var decoded = Image.Load<Rgba32>(result);
-        Assert.Equal("image/webp", decoded.Metadata.DecodedImageFormat!.DefaultMimeType);
-        Assert.Null(decoded.Metadata.ExifProfile);
-        Assert.Equal(1600, decoded.Width);
-        Assert.Equal(800, decoded.Height);
-        Assert.Equal(105, decoded[50, 50].A);
+        using var decoded = new MagickImage(result);
+        Assert.Equal(MagickFormat.WebP, decoded.Format);
+        Assert.Null(decoded.GetExifProfile());
+        Assert.Equal(1600u, decoded.Width);
+        Assert.Equal(800u, decoded.Height);
+        Assert.Equal(105, At(decoded, 50, 50).A);
     }
 
     [Fact]
     public async Task RejectsMimeMismatchAnimationAndExcessiveDimensions()
     {
-        using var image = new Image<Rgba32>(32, 32);
-        using var input = new MemoryStream();
-        image.SaveAsPng(input);
-        input.Position = 0;
-        await Reject(input, "image/jpeg");
-        image.Frames.AddFrame(image.Frames.RootFrame);
-        input.SetLength(0);
-        image.SaveAsGif(input);
-        input.Position = 0;
-        await Reject(input, "image/gif");
-        using var wide = new Image<Rgba32>(8193, 10);
-        input.SetLength(0);
-        wide.SaveAsPng(input);
-        input.Position = 0;
-        await Reject(input, "image/png");
+        using var image = Solid(32, 32, 0, 0, 0, 0);
+        await Reject(Saved(image, MagickFormat.Png), "image/jpeg");
+        using var animation = new MagickImageCollection();
+        animation.Add(Solid(32, 32, 250, 10, 10));
+        animation.Add(Solid(32, 32, 10, 10, 250));
+        var gif = new MemoryStream();
+        animation.Write(gif, MagickFormat.Gif);
+        gif.Position = 0;
+        await Reject(gif, "image/gif");
+        using var wide = Solid(8193, 10, 0, 0, 0);
+        await Reject(Saved(wide, MagickFormat.Png), "image/png");
         await Reject(new MemoryStream([0, 1, 2]), "image/png");
         await Reject(new MemoryStream(new byte[10 * 1024 * 1024 + 1]), "image/jpeg");
     }
 
     [Fact]
+    public async Task RejectsFormatsOutsideTheFourBeforeDecoding()
+    {
+        // Untrusted formats ImageMagick could otherwise pick by content never reach it, whatever the declared type.
+        var svg = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"10\" height=\"10\"><rect width=\"10\" height=\"10\"/></svg>"u8.ToArray();
+        await Reject(new MemoryStream(svg), "image/png");
+        var mvg = "push graphic-context\nviewbox 0 0 10 10\nimage over 0,0 0,0 'https://example.invalid/x.png'\npop graphic-context\n"u8.ToArray();
+        await Reject(new MemoryStream(mvg), "image/jpeg");
+        using var bmp = Solid(16, 16, 10, 20, 30);
+        await Reject(Saved(bmp, MagickFormat.Bmp), "image/png");
+        using var tiff = Solid(16, 16, 10, 20, 30);
+        await Reject(Saved(tiff, MagickFormat.Tiff), "image/jpeg");
+    }
+
+    [Fact]
     public async Task CompressesTenMiBAndRejectsBrokenImage()
     {
-        using var sample = new Image<Rgba32>(400, 400, new Rgba32(100, 120, 132, 96));
-        using var stream = new MemoryStream();
-        sample.SaveAsPng(stream);
+        using var sample = Solid(400, 400, 100, 120, 132, 96);
+        using var stream = Saved(sample, MagickFormat.Png);
         stream.SetLength(10 * 1024 * 1024);
         using var multipart = new MultipartFormDataContent();
         multipart.Add(new ByteArrayContent(stream.ToArray()), "file", "portrait.png");
@@ -74,8 +105,8 @@ public class ImageLibraryTests
         stream.Position = 0;
         var bytes = await GetFileContent.CompressAsync(stream, "image/png", default);
         Assert.InRange(bytes.Length, 1, 300 * 1024);
-        using var decoded = Image.Load<Rgba32>(bytes);
-        Assert.Equal(96, decoded[2, 2].A);
+        using var decoded = new MagickImage(bytes);
+        Assert.Equal(96, At(decoded, 2, 2).A);
         await Reject(new MemoryStream(stream.ToArray()[..20]), "image/png");
     }
 
@@ -85,7 +116,7 @@ public class ImageLibraryTests
     [InlineData("image/png")]
     public async Task MultipartWithColorProfileProducesMetadataFreeLibraryPicture(string mime)
     {
-        using var sample = new Image<Rgba32>(160, 90, new Rgba32(100, 120, 132, 96));
+        using var sample = Solid(160, 90, 100, 120, 132, 96);
         // ICCP chunk from a solid-color Chromium canvas.toDataURL("image/webp").
         const string srgb =
             "AAAByAAAAAAEMAAAbW50clJHQiBYWVogB+AAAQABAAAAAAAAYWNzcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA" +
@@ -95,70 +126,60 @@ public class ImageLibraryTests
             "AAAAHABzAFIARwBCWFlaIAAAAAAAAG+iAAA49QAAA5BYWVogAAAAAAAAYpkAALeFAAAY2lhZWiAAAAAAAAAkoAAA" +
             "D4QAALbPWFlaIAAAAAAAAPbWAAEAAAAA0y1wYXJhAAAAAAAEAAAAAmZmAADypwAADVkAABPQAAAKWwAAAAAAAAAA" +
             "bWx1YwAAAAAAAAABAAAADGVuVVMAAAAgAAAAHABHAG8AbwBnAGwAZQAgAEkAbgBjAC4AIAAyADAAMQA2";
-        sample.Metadata.IccProfile = new IccProfile(Convert.FromBase64String(srgb));
-        using var input = new MemoryStream();
-        if (mime == "image/webp") sample.SaveAsWebp(input);
-        else if (mime == "image/png") sample.SaveAsPng(input);
-        else sample.SaveAsJpeg(input);
+        sample.SetProfile(new ColorProfile(Convert.FromBase64String(srgb)));
+        var format = mime switch { "image/webp" => MagickFormat.WebP, "image/png" => MagickFormat.Png, _ => MagickFormat.Jpeg };
+        using var input = Saved(sample, format);
         var original = input.ToArray();
-        using var source = Image.Load(original);
-        Assert.NotNull(source.Metadata.IccProfile);
-        input.Position = 0;
+        using (var source = new MagickImage(original))
+            Assert.NotNull(source.GetColorProfile());
         var file = new FormFile(input, 0, input.Length, "file", "portrait")
             { Headers = new HeaderDictionary(), ContentType = mime };
         var bytes = await GetFileContent.CompressAsync(file, default);
         Assert.InRange(bytes.Length, 1, 300 * 1024);
-        var metadata = Image.Identify(bytes).Metadata;
-        Assert.Equal("image/webp", metadata.DecodedImageFormat!.DefaultMimeType);
-        Assert.Null(metadata.IccProfile);
-        Assert.Null(metadata.ExifProfile);
-        Assert.Null(metadata.XmpProfile);
-        Assert.Null(metadata.IptcProfile);
-        using var decoded = Image.Load<Rgba32>(bytes);
-        Assert.Single(decoded.Frames);
-        if (mime != "image/jpeg") Assert.Equal(96, decoded[2, 2].A);
+        using var frames = new MagickImageCollection(bytes);
+        Assert.Single(frames);
+        var decoded = frames[0];
+        Assert.Equal(MagickFormat.WebP, decoded.Format);
+        Assert.Null(decoded.GetColorProfile());
+        Assert.Null(decoded.GetExifProfile());
+        Assert.Null(decoded.GetXmpProfile());
+        Assert.Null(decoded.GetIptcProfile());
+        if (mime != "image/jpeg") Assert.Equal(96, At(decoded, 2, 2).A);
     }
 
+    // The three JPEG colour encodings ImageSharp's test covered: 4:2:0 YCbCr, luminance only, plain RGB.
     [Theory]
-    [InlineData(JpegEncodingColor.YCbCrRatio420)]
-    [InlineData(JpegEncodingColor.Luminance)]
-    [InlineData(JpegEncodingColor.Rgb)]
-    public async Task JpegOrientationAppliedBeforeMetadataRemoval(JpegEncodingColor color)
+    [InlineData("YCbCr420")]
+    [InlineData("Luminance")]
+    [InlineData("Rgb")]
+    public async Task JpegOrientationAppliedBeforeMetadataRemoval(string color)
     {
-        using var sample = new Image<Rgba32>(600, 400, new Rgba32(20, 40, 100));
-        sample.Metadata.ExifProfile = new ExifProfile();
-        sample.Metadata.ExifProfile.SetValue(ExifTag.Orientation, (ushort)6);
-        using var input = new MemoryStream();
-        sample.SaveAsJpeg(input, new JpegEncoder { ColorType = color });
-        input.Position = 0;
+        using var sample = Solid(600, 400, 20, 40, 100);
+        if (color == "YCbCr420") sample.Settings.SetDefine(MagickFormat.Jpeg, "sampling-factor", "2x2,1x1,1x1");
+        if (color == "Luminance") sample.ColorType = ColorType.Grayscale;
+        if (color == "Rgb") sample.Settings.SetDefine(MagickFormat.Jpeg, "colorspace", "2");
+        using var input = OrientedJpeg(sample, 6);
         var bytes = await GetFileContent.CompressAsync(input, "image/jpeg", default);
-        var info = Image.Identify(bytes);
-        Assert.Equal((400, 600), (info.Width, info.Height));
-        Assert.Null(info.Metadata.ExifProfile);
+        using var info = new MagickImage(bytes);
+        Assert.Equal((400u, 600u), (info.Width, info.Height));
+        Assert.Null(info.GetExifProfile());
     }
 
     [Fact]
     public async Task LargeMirroredJpegIsOrientedOnceAndFitsTheLibrary()
     {
-        using var sample = new Image<Rgba32>(6000, 4000, new Rgba32(250, 12, 12));
-        sample.ProcessPixelRows(rows =>
-        {
-            for (var y = 0; y < rows.Height; y++)
-                rows.GetRowSpan(y)[3000..].Fill(new Rgba32(10, 10, 240));
-        });
-        sample.Metadata.ExifProfile = new ExifProfile();
-        sample.Metadata.ExifProfile.SetValue(ExifTag.Orientation, (ushort)2);
-        using var stream = new MemoryStream();
-        sample.SaveAsJpeg(stream);
-        stream.Position = 0;
+        using var sample = Solid(6000, 4000, 250, 12, 12);
+        using (var right = Solid(3000, 4000, 10, 10, 240))
+            sample.Composite(right, 3000, 0, CompositeOperator.Over);
+        using var stream = OrientedJpeg(sample, 2);
         var output = await GetFileContent.CompressAsync(stream, "image/jpeg", default);
         Assert.InRange(output.Length, 1, 300 * 1024);
-        using var decoded = Image.Load<Rgba32>(output);
-        Assert.Equal(1600, decoded.Width);
-        Assert.InRange(decoded.Height, 1066, 1067);
-        Assert.True(decoded[50, 20].B > 200);
-        Assert.True(decoded[1550, 20].R > 200);
-        Assert.Null(decoded.Metadata.ExifProfile);
+        using var decoded = new MagickImage(output);
+        Assert.Equal(1600u, decoded.Width);
+        Assert.InRange(decoded.Height, 1066u, 1067u);
+        Assert.True(At(decoded, 50, 20).B > 200);
+        Assert.True(At(decoded, 1550, 20).R > 200);
+        Assert.Null(decoded.GetExifProfile());
     }
 
     private static Task<PictureException> Reject(Stream stream, string mime)
