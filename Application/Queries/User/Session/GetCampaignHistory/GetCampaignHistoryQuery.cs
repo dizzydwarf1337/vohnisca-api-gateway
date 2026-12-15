@@ -7,4 +7,6 @@ namespace Application.Queries.User.Session.GetCampaignHistory;
 public class GetCampaignHistoryQuery : UserRequest<CampaignHistoryData>
 {
     public Guid CampaignId { get; set; }
+    // How many sessions, newest first (none: the session service's default).
+    public int? Take { get; set; }
 }

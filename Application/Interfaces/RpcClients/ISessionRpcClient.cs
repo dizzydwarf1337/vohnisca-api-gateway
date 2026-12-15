@@ -290,7 +290,8 @@ public record SessionMemberData(
     List<string> Effects,
     Dictionary<string, string>? EffectChoices = null,
     // F-12: the table sees who holds Heroic Inspiration — whom a spare one may go to.
-    bool HasInspiration = false);
+    bool HasInspiration = false,
+    int? PassivePerception = null);
 
 // Kind "combat": what an attack or a spell did (Text may run over several lines).
 public record SessionLogData(DateTime At, Guid UserId, Guid? CharacterId, string Text, string? Kind);
@@ -298,7 +299,7 @@ public record SessionLogData(DateTime At, Guid UserId, Guid? CharacterId, string
 // The dashboard: Open — sessions in the user's campaigns now; Recent — the latest ones over
 // that they ran or played in, newest first; PlaytimeMinutes — played in sessions over.
 // A campaign's sessions over (newest first) and its totals.
-public record CampaignHistoryData(List<SessionSummaryData> Sessions, int SessionsPlayed, int PlaytimeMinutes);
+public record CampaignHistoryData(List<SessionSummaryData> Sessions, int SessionsPlayed, int PlaytimeMinutes, int Total);
 
 public record SessionDashboardData(List<SessionSummaryData> Open, List<SessionSummaryData> Recent, int SessionsPlayed, int PlaytimeMinutes);
 
@@ -356,7 +357,8 @@ public record SessionCharacterData(
     // F-12: Heroic Inspiration.
     bool HasInspiration = false,
     // Pact of the Blade: the weapons it may make its pact weapon (null: not a Pact of the Blade warlock).
-    List<string>? PactBladeChoices = null, PactBladeData? PactBlade = null);
+    List<string>? PactBladeChoices = null, PactBladeData? PactBlade = null,
+    int? PassivePerception = null);
 
 public record PactBladeData(string Name, bool Conjured);
 
