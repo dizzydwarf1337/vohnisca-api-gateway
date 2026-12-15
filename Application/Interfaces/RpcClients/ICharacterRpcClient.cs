@@ -421,7 +421,8 @@ public record ItemListRow(
     // made as (stage 02 adds it to the row, the character service leaves it null).
     string? ItemType = null,
     // Pieces a pack of ammunition holds (its price and weight are the pack's); 1 otherwise.
-    int PackSize = 1);
+    int PackSize = 1,
+    LibraryStateRef? Library = null);
 public record ItemSpellRef(Guid Id, string Name, int Level, string School, string? ImagePath);
 public record ItemDetail(
     Guid Id,
@@ -460,7 +461,8 @@ public record SpellListRow(
     string School,
     string Visibility,
     OwnerRef? Owner,
-    string? ImagePath);
+    string? ImagePath,
+    LibraryStateRef? Library = null);
 public record SpellDetail(
     Guid Id,
     string Name,

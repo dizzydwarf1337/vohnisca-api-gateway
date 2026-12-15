@@ -10,4 +10,5 @@ public class ListSpellsQuery : UserRequest<PaginationResponse<SpellListRow>>
     public int PageSize { get; set; } = 100;
     public int? Level { get; set; }
     public string? Search { get; set; }
+    public string? Scope { get; set; }
 }

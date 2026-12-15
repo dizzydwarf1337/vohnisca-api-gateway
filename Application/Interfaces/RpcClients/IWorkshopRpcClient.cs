@@ -56,7 +56,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
     Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string token);
+    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string? scope, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
 
     // The users' own spells and items
@@ -107,14 +107,19 @@ public record NpcActionAdded(Guid ActionId);
 public record NpcTraitAdded(Guid TraitId);
 
 // A map with its levels (Visibility by name; IsMine: the viewer's own).
-public record WorkshopMapRow(Guid Id, string Name, string Description, string Visibility, OwnerRef? Owner, bool IsMine, List<WorkshopMapLevel> Levels);
+// Where the viewer stands with a spell, item, NPC or map: theirs, in their library, on or off.
+public record LibraryStateRef(bool IsMine, bool InLibrary, bool Enabled);
+
+public record WorkshopMapRow(Guid Id, string Name, string Description, string Visibility, OwnerRef? Owner, bool IsMine, List<WorkshopMapLevel> Levels,
+    LibraryStateRef? Library = null);
 
 public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Rows, string ImageUrl, DateTime SavedAt);
 
 // A level with its scene (the session's own scene JSON, as saved). IsMine: the caller may save it back.
 public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, string Name, string Scene, int Cols, int Rows, string ImageUrl, bool IsMine);
 
-public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null);
+public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
+    LibraryStateRef? Library = null);
 
 public record WorkshopNpcTrait(Guid Id, string Name, string Description);
 

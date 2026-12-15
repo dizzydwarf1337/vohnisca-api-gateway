@@ -93,10 +93,10 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token)
         => SendData<ItemDetail>("GetItemById", new { Id = id }, token);
 
-    public Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string token)
+    public Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string? scope, string token)
         => SendData<PaginationResponse<SpellListRow>>(
             "ListSpells",
-            new { Pagination = new { Page = page, PageSize = pageSize }, Level = level, Search = search },
+            new { Pagination = new { Page = page, PageSize = pageSize }, Level = level, Search = search, Scope = scope },
             token);
 
     public Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token)
