@@ -134,6 +134,33 @@ public interface ICampaignRpcClient
     Task<RpcResult<CampaignResponse>> SetProgressionMode(Guid campaignId, string mode, string token);
     Task<RpcResult<ExperienceAwardResponse>> AwardExperience(Guid campaignId, Guid awardId, int amount, string? reason, List<Guid> characterIds, bool all, string token);
     Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token);
+
+    // Adventure plans (stage 08): the plan travels as campaign-service wrote it.
+    Task<RpcResult<JsonElement>> ListPlans(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> UpdatePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> DeletePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> CompletePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ArchivePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> RestorePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> AddPlanStep(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> UpdatePlanStep(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> RemovePlanStep(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ReorderPlanSteps(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> SetPlanStepState(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> SetPlanCurrentStep(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> AddPlanMaterial(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> UpdatePlanMaterial(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> RemovePlanMaterial(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ReorderPlanMaterials(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> WrapPlanEpisode(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> UpdatePlanEpisode(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> PublishPlanEpisodeRecap(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> GetSessionPlans(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> SetSessionActivePlan(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ClosePlanEpisodesForSession(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ListCardPlanUsages(PlanCall call, string token);
 }
 
 public record CampaignResponse(CampaignData Campaign);

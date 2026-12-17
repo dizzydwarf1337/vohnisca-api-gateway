@@ -687,4 +687,30 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     public Task<RpcResult<CampaignImageContentResponse>> GetCampaignImage(Guid imageId, string token)
         => Send<CampaignImageContentResponse>("GetCampaignImage", new() { { "imageId", imageId } }, token);
+
+    public Task<RpcResult<JsonElement>> ListPlans(PlanCall call, string token) => Send<JsonElement>("ListPlans", call.Params, token);
+    public Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token) => Send<JsonElement>("GetPlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token) => Send<JsonElement>("CreatePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> UpdatePlan(PlanCall call, string token) => Send<JsonElement>("UpdatePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> DeletePlan(PlanCall call, string token) => Send<JsonElement>("DeletePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> CompletePlan(PlanCall call, string token) => Send<JsonElement>("CompletePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> ArchivePlan(PlanCall call, string token) => Send<JsonElement>("ArchivePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> RestorePlan(PlanCall call, string token) => Send<JsonElement>("RestorePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> AddPlanStep(PlanCall call, string token) => Send<JsonElement>("AddPlanStep", call.Params, token);
+    public Task<RpcResult<JsonElement>> UpdatePlanStep(PlanCall call, string token) => Send<JsonElement>("UpdatePlanStep", call.Params, token);
+    public Task<RpcResult<JsonElement>> RemovePlanStep(PlanCall call, string token) => Send<JsonElement>("RemovePlanStep", call.Params, token);
+    public Task<RpcResult<JsonElement>> ReorderPlanSteps(PlanCall call, string token) => Send<JsonElement>("ReorderPlanSteps", call.Params, token);
+    public Task<RpcResult<JsonElement>> SetPlanStepState(PlanCall call, string token) => Send<JsonElement>("SetPlanStepState", call.Params, token);
+    public Task<RpcResult<JsonElement>> SetPlanCurrentStep(PlanCall call, string token) => Send<JsonElement>("SetPlanCurrentStep", call.Params, token);
+    public Task<RpcResult<JsonElement>> AddPlanMaterial(PlanCall call, string token) => Send<JsonElement>("AddPlanMaterial", call.Params, token);
+    public Task<RpcResult<JsonElement>> UpdatePlanMaterial(PlanCall call, string token) => Send<JsonElement>("UpdatePlanMaterial", call.Params, token);
+    public Task<RpcResult<JsonElement>> RemovePlanMaterial(PlanCall call, string token) => Send<JsonElement>("RemovePlanMaterial", call.Params, token);
+    public Task<RpcResult<JsonElement>> ReorderPlanMaterials(PlanCall call, string token) => Send<JsonElement>("ReorderPlanMaterials", call.Params, token);
+    public Task<RpcResult<JsonElement>> WrapPlanEpisode(PlanCall call, string token) => Send<JsonElement>("WrapPlanEpisode", call.Params, token);
+    public Task<RpcResult<JsonElement>> UpdatePlanEpisode(PlanCall call, string token) => Send<JsonElement>("UpdatePlanEpisode", call.Params, token);
+    public Task<RpcResult<JsonElement>> PublishPlanEpisodeRecap(PlanCall call, string token) => Send<JsonElement>("PublishPlanEpisodeRecap", call.Params, token);
+    public Task<RpcResult<JsonElement>> GetSessionPlans(PlanCall call, string token) => Send<JsonElement>("GetSessionPlans", call.Params, token);
+    public Task<RpcResult<JsonElement>> SetSessionActivePlan(PlanCall call, string token) => Send<JsonElement>("SetSessionActivePlan", call.Params, token);
+    public Task<RpcResult<JsonElement>> ClosePlanEpisodesForSession(PlanCall call, string token) => Send<JsonElement>("ClosePlanEpisodesForSession", call.Params, token);
+    public Task<RpcResult<JsonElement>> ListCardPlanUsages(PlanCall call, string token) => Send<JsonElement>("ListCardPlanUsages", call.Params, token);
 }
