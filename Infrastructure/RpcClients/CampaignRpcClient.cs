@@ -2,18 +2,36 @@ using System.Text.Json;
 using Application.Core.Requests;
 using Application.Core.Responses;
 using Application.Interfaces.RpcClients;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 
 namespace Infrastructure.RpcClients;
 
 public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 {
-    public CampaignRpcClient(IConfiguration configuration)
-        : base(configuration["RpcServices:CampaignService"] ?? throw new Exception("CampaignService URI not set")) { }
+    private readonly IHttpContextAccessor _http;
+
+    public CampaignRpcClient(IConfiguration configuration, IHttpContextAccessor http)
+        : base(configuration["RpcServices:CampaignService"] ?? throw new Exception("CampaignService URI not set"))
+    {
+        _http = http;
+    }
+
+    // Stage 10.5: a browser's read in a preview goes on with whom it is read as; the campaign service decides
+    // whether the caller may. Only a GET carries it (Program refuses the header on any other method).
+    private Dictionary<string, string>? PreviewHeaders()
+    {
+        var request = _http.HttpContext?.Request;
+        if (request is null || !HttpMethods.IsGet(request.Method)) return null;
+        var headers = new Dictionary<string, string>();
+        foreach (var name in new[] { "X-Preview-As", "X-Preview-Campaign" })
+            if (request.Headers.TryGetValue(name, out var value) && value.Count == 1) headers[name] = value.ToString();
+        return headers.Count == 0 ? null : headers;
+    }
 
     private async Task<RpcResult<T>> Send<T>(string method, Dictionary<string, object>? parameters, string token)
     {
-        var result = await SendRpcRequest<T>(method, parameters, token: token);
+        var result = await SendRpcRequest<T>(method, parameters, token: token, headers: PreviewHeaders());
         if (!result.IsSuccess)
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
         return result;

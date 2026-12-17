@@ -29,7 +29,8 @@ public abstract class BaseRpcClient
         string? route = null,
         Func<T, string?>? getErrorMessage = null,
         Func<T, int>? getStatusCode = null,
-        string? idempotencyKey = null)
+        string? idempotencyKey = null,
+        IReadOnlyDictionary<string, string>? headers = null)
     {
         try
         {
@@ -39,6 +40,7 @@ public abstract class BaseRpcClient
             if (!string.IsNullOrEmpty(token)) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             // The client's key for a command it may send again: the service tells a repeat by it.
             if (!string.IsNullOrEmpty(idempotencyKey)) request.Headers.Add("Idempotency-Key", idempotencyKey);
+            foreach (var (name, value) in headers ?? new Dictionary<string, string>()) request.Headers.Add(name, value);
 
             using var answer = await Http.SendAsync(request);
             var text = await answer.Content.ReadAsStringAsync();
