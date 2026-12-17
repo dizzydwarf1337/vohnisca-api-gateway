@@ -1,3 +1,4 @@
+using Application.Commands.User.Campaign.Studio.BulkCards;
 using Application.Commands.User.Campaign.Studio.Pin;
 using Application.Commands.User.Campaign.Studio.Unpin;
 using Application.Queries.User.Campaign.Studio.ListBacklinks;
@@ -7,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.CampaignService;
 
-// Stage 10.1–10.3 (10-contract.md). What the reader may see is the campaign service's decision.
+// Stage 10.1–10.4 (10-contract.md). What the reader may see is the campaign service's decision.
 public class StudioController : BaseController
 {
     [HttpGet("/campaigns/{campaignId:guid}/search")]
@@ -38,4 +39,11 @@ public class StudioController : BaseController
     [HttpDelete("/campaigns/{campaignId:guid}/pins/{pinId:long}")]
     public Task<IActionResult> Unpin(Guid campaignId, long pinId)
         => HandleResponse(new UnpinCommand { CampaignId = campaignId, PinId = pinId });
+
+    [HttpPost("/campaigns/{campaignId:guid}/cards/bulk")]
+    public Task<IActionResult> BulkCards(Guid campaignId, BulkCardsCommand command)
+    {
+        command.CampaignId = campaignId;
+        return HandleResponse(command);
+    }
 }

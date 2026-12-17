@@ -699,6 +699,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<JsonElement>> ListPins(PlanCall call, string token) => Send<JsonElement>("ListPins", call.Params, token);
     public Task<RpcResult<JsonElement>> Pin(PlanCall call, string token) => Send<JsonElement>("Pin", call.Params, token);
     public Task<RpcResult<JsonElement>> Unpin(PlanCall call, string token) => Send<JsonElement>("Unpin", call.Params, token);
+    public Task<RpcResult<JsonElement>> BulkCards(PlanCall call, string token) => Send<JsonElement>("BulkCards", call.Params, token);
     public Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token) => Send<JsonElement>("GetPlan", call.Params, token);
     public Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token) => Send<JsonElement>("CreatePlan", call.Params, token);
     public Task<RpcResult<JsonElement>> UpdatePlan(PlanCall call, string token) => Send<JsonElement>("UpdatePlan", call.Params, token);

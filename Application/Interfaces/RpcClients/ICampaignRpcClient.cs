@@ -147,6 +147,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<JsonElement>> ListPins(PlanCall call, string token);
     Task<RpcResult<JsonElement>> Pin(PlanCall call, string token);
     Task<RpcResult<JsonElement>> Unpin(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> BulkCards(PlanCall call, string token);
     Task<RpcResult<JsonElement>> ListPlans(PlanCall call, string token);
     Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token);
     Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token);
