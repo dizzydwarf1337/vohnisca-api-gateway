@@ -1,0 +1,12 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Application.Core.Mediatr.Requests.UserRequest;
+
+namespace Application.Queries.User.Campaign.Studio.SearchCampaign;
+
+public class SearchCampaignQuery : UserRequest<JsonElement?>
+{
+    [JsonIgnore] public Guid CampaignId { get; set; }
+    public string? Q { get; set; }
+    public int? Limit { get; set; }
+}

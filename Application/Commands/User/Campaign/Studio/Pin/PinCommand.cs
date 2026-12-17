@@ -1,0 +1,12 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Application.Core.Mediatr.Requests.UserRequest;
+
+namespace Application.Commands.User.Campaign.Studio.Pin;
+
+public class PinCommand : UserRequest<JsonElement?>
+{
+    [JsonIgnore] public Guid CampaignId { get; set; }
+    public string? TargetType { get; set; }
+    public Guid TargetId { get; set; }
+}
