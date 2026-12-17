@@ -91,10 +91,9 @@ public class StashSharingTests
             return Task.FromResult(RpcResult<StashDepositResponse>.Success(new(saved)));
         });
         var characters = Proxy<ICharacterRpcClient>((_, _) => throw new Exception("No character lookup on return replay"));
-        var users = Proxy<IUserRpcClient>((_, _) => throw new Exception("No profile lookup on return replay"));
         var request = new Application.Commands.User.Campaign.Card.ReturnItemCardToStash.ReturnItemCardToStashCommand
         { CardId = Guid.NewGuid(), IdempotencyKey = Guid.NewGuid().ToString(), Token = "test-token" };
-        var handler = new Application.Commands.User.Campaign.Card.ReturnItemCardToStash.ReturnItemCardToStashCommandHandler(campaigns, characters, users);
+        var handler = new Application.Commands.User.Campaign.Card.ReturnItemCardToStash.ReturnItemCardToStashCommandHandler(campaigns, characters);
         var result = await handler.Handle(request, default);
         Assert.True(result.IsSuccess); Assert.Equal(saved, result.Value);
     }

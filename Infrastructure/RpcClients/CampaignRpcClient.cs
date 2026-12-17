@@ -689,6 +689,11 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         => Send<CampaignImageContentResponse>("GetCampaignImage", new() { { "imageId", imageId } }, token);
 
     public Task<RpcResult<JsonElement>> ListPlans(PlanCall call, string token) => Send<JsonElement>("ListPlans", call.Params, token);
+    public Task<RpcResult<JsonElement>> GetMyPermissions(PlanCall call, string token) => Send<JsonElement>("GetMyPermissions", call.Params, token);
+    public Task<RpcResult<JsonElement>> GetPermissionRegistry(string token) => Send<JsonElement>("GetPermissionRegistry", new(), token);
+    public Task<RpcResult<JsonElement>> ListCoMasters(PlanCall call, string token) => Send<JsonElement>("ListCoMasters", call.Params, token);
+    public Task<RpcResult<JsonElement>> SetMemberPermissions(PlanCall call, string token) => Send<JsonElement>("SetMemberPermissions", call.Params, token);
+    public Task<RpcResult<JsonElement>> ListPermissionChanges(PlanCall call, string token) => Send<JsonElement>("ListPermissionChanges", call.Params, token);
     public Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token) => Send<JsonElement>("GetPlan", call.Params, token);
     public Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token) => Send<JsonElement>("CreatePlan", call.Params, token);
     public Task<RpcResult<JsonElement>> UpdatePlan(PlanCall call, string token) => Send<JsonElement>("UpdatePlan", call.Params, token);

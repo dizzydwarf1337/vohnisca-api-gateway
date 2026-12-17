@@ -136,6 +136,12 @@ public interface ICampaignRpcClient
     Task<RpcResult<ExperienceAwardsResponse>> ListExperienceAwards(Guid campaignId, string token);
 
     // Adventure plans (stage 08): the plan travels as campaign-service wrote it.
+    // Stage 09 (09-contract.md §5): permissions. The membership snapshot stays the session service's.
+    Task<RpcResult<JsonElement>> GetMyPermissions(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> GetPermissionRegistry(string token);
+    Task<RpcResult<JsonElement>> ListCoMasters(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> SetMemberPermissions(PlanCall call, string token);
+    Task<RpcResult<JsonElement>> ListPermissionChanges(PlanCall call, string token);
     Task<RpcResult<JsonElement>> ListPlans(PlanCall call, string token);
     Task<RpcResult<JsonElement>> GetPlan(PlanCall call, string token);
     Task<RpcResult<JsonElement>> CreatePlan(PlanCall call, string token);
