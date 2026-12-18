@@ -110,8 +110,8 @@ public class SessionController : BaseController
 
     [HttpGet]
     [Route("campaigns/{campaignId:guid}/sessions")]
-    public Task<IActionResult> GetCampaignHistory(Guid campaignId, [FromQuery] int? take)
-        => HandleResponse(new GetCampaignHistoryQuery { CampaignId = campaignId, Take = take });
+    public Task<IActionResult> GetCampaignHistory(Guid campaignId, [FromQuery] int? take, [FromQuery] int? skip)
+        => HandleResponse(new GetCampaignHistoryQuery { CampaignId = campaignId, Take = take, Skip = skip });
 
     [HttpPost]
     [Route("campaigns/{campaignId:guid}/session")]

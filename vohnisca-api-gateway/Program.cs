@@ -30,6 +30,19 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseCors("CorsPolicy");
 
+// Stage 10.5: a preview only reads; a call that would write may not carry one.
+app.Use(async (context, next) =>
+{
+    if (context.Request.Headers.ContainsKey("X-Preview-As")
+        && !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsOptions(context.Request.Method))
+    {
+        context.Response.StatusCode = 403;
+        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure("preview.denied: a preview is read-only", 403));
+        return;
+    }
+    await next(context);
+});
+
 app.Use(async (context, next) =>
 {
     try

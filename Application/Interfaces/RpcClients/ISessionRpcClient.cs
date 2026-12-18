@@ -240,7 +240,11 @@ public record SessionData(
     // F-02: spells' Material components are required (the GM's setting).
     bool RequireSpellComponents = false,
     // F-12: a command waits on a Heroic Inspiration decision.
-    SessionHeldData? Held = null);
+    SessionHeldData? Held = null,
+    // Stage 09.4: what the viewer may do here — the GM everything, a helping co-master the table keys of their set.
+    SessionViewerData? Viewer = null);
+
+public record SessionViewerData(bool Gm, List<string> Table);
 
 // F-12: the roll a held command waits on — to its player and the GM as rolled (no DC, AC or outcome); to anyone else
 // Waiting alone. Step: which roll of the command (a decision names it); CanReroll: the viewer is its player; Reserved: the
