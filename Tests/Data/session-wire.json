@@ -2093,6 +2093,7 @@
     "keepsCondition": "",
     "keepsIn": "",
     "lays": "ZoneLasting",
+    "lift": "LiftSpec",
     "lightBeyond": "",
     "lightDim": "",
     "magicalDarkness": "",
