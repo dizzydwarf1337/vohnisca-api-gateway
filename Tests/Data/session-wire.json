@@ -102,6 +102,7 @@
   "BurstSpec": {
     "effect": "EffectSpec",
     "feet": "",
+    "sparesAllies": "",
     "sparesCentre": ""
   },
   "CampaignSession": {
@@ -1860,12 +1861,14 @@
     "stat": ""
   },
   "StoredSpellSpec": {
+    "affects": "Predicate",
     "anySpell": "",
     "atTarget": "",
     "attack": "Amount",
     "components": "",
     "damageSpares": "",
     "dc": "DcSpec",
+    "effectOnly": "",
     "endsUnheld": "",
     "key": "",
     "keyChoice": "",
