@@ -448,7 +448,7 @@ public record OngoingActionData(Guid CastId, Guid ActionId, string Effect, strin
     Guid? SpellId = null, List<Guid>? ReAsks = null);
 
 // Cost: what one use spends (null: free); Stacks: it may go with another on the same cast (Empowered, Seeking).
-public record CastModifierData(Guid Id, string Label, CastModifierCostData? Cost, bool Stacks);
+public record CastModifierData(Guid Id, string Label, CastModifierCostData? Cost, bool Stacks, bool Spares = false);
 public record CastModifierCostData(string Resource, int Amount);
 
 // What an effect makes the creature do toward or away from its source (flee, approach); no source the viewer can't see.
