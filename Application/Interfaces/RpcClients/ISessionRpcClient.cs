@@ -831,6 +831,8 @@ public record SceneAreaData(
 
 public record ZoneSectionData(Guid Id, int Col, int Row, int Hp, int MaxHp);
 
+public record SpellStoreData(Guid Id, string Name, int Most, int Space);
+
 // Kind: "character" | "npc" | "item" | "marker" | "container"; OwnerUserId: the player of a character token.
 // An NPC's numbers (MaxHp, Hp, Ac, Speed, InitiativeBonus) come to the GM; its Health and
 // Conditions to everyone; its Sheet to the GM, and to players while SheetShown.
@@ -892,6 +894,8 @@ public record SceneTokenData(
     bool Touchable = false, int? ThrowFeet = null, TokenDefensesData? Defenses = null,
     // The creature from whose space it may cast now (CastInputCommand.FromLinked: Gaze of Two Minds).
     Guid? CastsFrom = null,
+    // What of its a spell can be cast into by whoever touches it (CastSpellCommand.StoreIn).
+    List<SpellStoreData>? Stores = null,
     // The GM's alone: what the statblock leaves to them once (Draconic Origin); Value null: not picked yet.
     List<TokenChoiceData>? Choices = null);
 
