@@ -14,5 +14,10 @@ public class UseNpcActionCommand : UserRequest<CombatResultData>
     public double? AimCol { get; set; }
     public double? AimRow { get; set; }
     public List<Guid>? SparedTokenIds { get; set; }
+    // A wall's other end, or the space of the one it takes along.
+    public double? CompanionCol { get; set; }
+    public double? CompanionRow { get; set; }
+    // How well it knows where it teleports.
+    public string? Choice { get; set; }
     public string Mode { get; set; } = "normal";
 }
