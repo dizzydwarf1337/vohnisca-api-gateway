@@ -306,7 +306,8 @@ public record SessionHeldData(
     bool Waiting, Guid? Id = null, int? Step = null, Guid? CharacterId = null, string? CharacterName = null, string? Purpose = null,
     string? Expression = null, int? Total = null, List<DiceTermData>? Terms = null, bool CanReroll = false, List<Guid>? Reserved = null,
     // What a feature offers on the whole roll instead (its name and price): taken with Reroll and no die.
-    string? Offer = null);
+    // About: what is happening at the table as it is offered.
+    string? Offer = null, string? About = null);
 
 // I-12: what a character carries (SRD 5.2.1): Weight, Capacity and DragLimit in pounds; State "within" | "overCarry" | "overDrag".
 public record LoadData(double Weight, double Capacity, double DragLimit, string State);
