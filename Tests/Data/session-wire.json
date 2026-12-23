@@ -757,6 +757,7 @@
     "stoppedBy": ""
   },
   "HeldOngoing": {
+    "answers": "StoredAnswer",
     "attack": "",
     "casterLevel": "",
     "choices": "ChoiceSpec",
@@ -1957,6 +1958,13 @@
     "size": "",
     "stat": ""
   },
+  "StoredAnswer": {
+    "entityId": "",
+    "key": "",
+    "optionId": "",
+    "text": "",
+    "value": ""
+  },
   "StoredSpellSpec": {
     "affects": "Predicate",
     "anySpell": "",
@@ -2127,6 +2135,7 @@
     "stops": "",
     "stopsMissiles": "",
     "sunlight": "",
+    "triggerAnswers": "StoredAnswer",
     "triggerBurst": "",
     "triggerSpell": "",
     "undispellable": "",
