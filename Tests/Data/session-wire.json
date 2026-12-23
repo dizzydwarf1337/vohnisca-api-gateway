@@ -57,6 +57,7 @@
   },
   "Auras.TokenAura": {
     "buff": "ItemBuff",
+    "difficult": "",
     "feet": "",
     "name": "",
     "relation": "",
@@ -640,6 +641,7 @@
   },
   "EntitySpec": {
     "againAfter": "SpellDuration",
+    "atMost": "",
     "cannotAttack": "",
     "cannotCast": "",
     "commandCost": "",
@@ -676,7 +678,8 @@
     "template": "",
     "templateChoice": "",
     "turn": "",
-    "untilDawn": ""
+    "untilDawn": "",
+    "without": ""
   },
   "EventOperationSpec": {
     "advantage": "",
@@ -741,7 +744,8 @@
     "dc": "",
     "hardToEscape": "",
     "limb": "LimbSpec",
-    "limbs": ""
+    "limbs": "",
+    "wholeFrom": ""
   },
   "HeadsSpec": {
     "count": "",
@@ -803,6 +807,7 @@
     "armorBase": "",
     "armorFormula": "Amount",
     "armorMinimum": "",
+    "attackAdvantage": "",
     "attackDie": "",
     "attackersAdvantage": "",
     "attackersBonus": "",
@@ -846,6 +851,7 @@
     "halfCover": "",
     "hardToEscape": "",
     "hardToPerceive": "",
+    "healsInWater": "",
     "hiddenFromDivination": "",
     "hitDiceMaximized": "",
     "ignoresDifficultTerrain": "",
@@ -1199,9 +1205,11 @@
     "lock": "LockSpec",
     "markerFollows": "",
     "moves": "",
+    "nearTargetFeet": "",
     "ongoing": "OngoingSpec",
     "opens": "",
     "pactMagic": "",
+    "pastResistance": "",
     "plane": "PlaneSpec",
     "possess": "PossessSpec",
     "provokes": "",
@@ -1210,6 +1218,7 @@
     "reveal": "RevealSpec",
     "spell": "StoredSpellSpec",
     "split": "SplitSpec",
+    "statBlock": "",
     "tags": "",
     "teleport": "TeleportSpec",
     "terrain": "TerrainOperationSpec",
@@ -1936,6 +1945,7 @@
     "width": ""
   },
   "StatOverride": {
+    "ability": "",
     "amount": "Amount",
     "attackId": "",
     "creatureType": "",
