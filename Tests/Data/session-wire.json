@@ -1044,6 +1044,7 @@
     "name": "",
     "recharge": "NpcActions.RechargeView",
     "spell": "NpcActions.SpellView",
+    "steers": "",
     "uses": "NpcActions.UsesView",
     "why": ""
   },
@@ -1121,6 +1122,7 @@
     "bond": "BondSpec",
     "casterAdvantage": "",
     "casterRides": "",
+    "casterSharesDamageFeet": "",
     "casterStrikes": "",
     "counters": "CounterSpec",
     "dispelSlot": "",
@@ -1425,6 +1427,7 @@
   "SceneView.AreaView": {
     "aimCol": "",
     "aimRow": "",
+    "castId": "",
     "casterTokenId": "",
     "color": "",
     "dispellable": "",
@@ -1884,6 +1887,7 @@
     "now": "SpellSwapRow.Named",
     "offered": "SpellSwapRow.Named",
     "pending": "CharacterView.RestDecision",
+    "sameLevel": "",
     "sourceId": ""
   },
   "SpellSwapRow.Named": {

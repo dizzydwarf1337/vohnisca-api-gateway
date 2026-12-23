@@ -463,7 +463,7 @@ public record RestChoiceData(Guid SourceId, string SourceName, CastChoiceData Ch
 
 // One of Now let go for one of Offered: Pending, picked in this rest (EntityId for Replaces), is taken as the rest ends.
 public record SpellSwapData(Guid SourceId, Guid Key, string Label, List<SwappedSpellData> Now, List<SwappedSpellData> Offered,
-    RestDecisionData? Pending = null);
+    RestDecisionData? Pending = null, bool SameLevel = false);
 public record SwappedSpellData(Guid Id, string Name, int Level);
 
 // Exactly one of the two: OptionId for an Option choice, Value for the others; known-forms: EntityId, and Replaces.
@@ -827,7 +827,7 @@ public record SceneAreaData(
     // zone-holes (Plant Growth): the squares [col, row] inside it it leaves out.
     List<int[]>? Excluded = null,
     // zone-object: its standing sections, each a target; the layers already destroyed.
-    List<ZoneSectionData>? Sections = null, int LayersGone = 0);
+    List<ZoneSectionData>? Sections = null, int LayersGone = 0, Guid? CastId = null);
 
 public record ZoneSectionData(Guid Id, int Col, int Row, int Hp, int MaxHp);
 
@@ -935,7 +935,7 @@ public record ActionNumbersData(string Name, int? SaveDc = null, string? Amount 
 public record NpcActionData(Guid Id, string Name, string Description, string Kind, string Cost, AimData Aim,
     CastChoiceData[] Choices, NpcActionAttackData? Attack, NpcRechargeData? Recharge, NpcUsesData? Uses,
     int? LegendaryCost, bool CanUseNow, string? Why, List<string> Manual, NpcSpellData? Spell = null,
-    bool GmPlays = false, bool Moves = false, SpellEffectData? Effect = null);
+    bool GmPlays = false, bool Moves = false, SpellEffectData? Effect = null, Guid? Steers = null);
 // The spell an action casts, with its stat block's numbers; Problem: why the GM plays it (null: the table casts it).
 public record NpcSpellData(Guid SpellId, int Level, int Dc, int Attack, bool Concentration, string? Problem,
     SpellEffectData? Effect = null);
