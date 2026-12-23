@@ -1,3 +1,4 @@
+using Application.Queries.User.Catalog.ListSpells;
 using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
@@ -56,7 +57,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
     Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string? scope, string token);
+    Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
 
     // The users' own spells and items
@@ -124,7 +125,7 @@ public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double C
 public record WorkshopNpcTrait(Guid Id, string Name, string Description);
 
 public record WorkshopNpcAction(Guid Id, string Name, string Description, int? AttackBonus, int? DamageDiceCount, string? DamageDiceType,
-    string? DamageType, int? DamageBonus, string? Range);
+    string? DamageType, int? DamageBonus, int? ReachFeet, int? RangeFeet, int? RangeLongFeet);
 
 public record WorkshopNpcDetail(
     Guid Id, string Name, string Description, string Source, string CreatureType, string Size, string Alignment,
@@ -176,4 +177,5 @@ public record WorkshopNpcDraftProfile(
     List<WorkshopNpcAttack>? Actions = null);
 
 public record WorkshopNpcAttack(string Name, string? Description, int? AttackBonus, int? DamageDiceCount,
-    string? DamageDiceType, string? DamageType, int? DamageBonus, string? Range);
+    string? DamageDiceType, string? DamageType, int? DamageBonus, int? ReachFeet = null, int? RangeFeet = null,
+    int? RangeLongFeet = null);

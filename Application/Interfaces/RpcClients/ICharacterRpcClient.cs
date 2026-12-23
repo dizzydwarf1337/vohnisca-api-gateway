@@ -125,6 +125,11 @@ public record CharacterShareRow(Guid UserId, string UserName, string ProfilePict
 
 // ---- Character sheet ----
 public record SheetSubClassRef(Guid Id, string Name);
+// Contract 15, step 10: a weapon proficiency — a category, one weapon by its catalog key (the item's Id), or a category
+// with properties, any of them (Martial weapons with Finesse or Light); the client builds its label.
+public record WeaponProficiencyData(string? Category, WeaponRefData? Weapon, List<string>? Properties);
+public record WeaponRefData(string Key, string Name);
+
 public record SheetClassRow(Guid ClassId, string Name, string IconUrl, int Level, SheetSubClassRef? SubClass);
 public record SheetHitDiceRow(string DiceType, int Total, int Used);
 public record SheetSkillRow(string Skill, string Proficiency, int Modifier);
@@ -220,7 +225,7 @@ public record CharacterSheetData(
     SheetAbilityRow[] Abilities,
     List<string> Languages,
     List<string> ToolProficiencies,
-    List<string> WeaponProficiencies,
+    List<WeaponProficiencyData> WeaponProficiencies,
     List<string> ArmorProficiencies,
     Dictionary<string, int> Senses,
     int MaxHitPoints,
@@ -280,7 +285,7 @@ public record SheetCampaignRow(Guid? CampaignId, bool NeedsAdmission, SheetLevel
 public record SheetLevelGrantRow(int FromLevel, int ToLevel, string HitPoints, string Source = "milestone");
 
 // ---- Creation options (level 1 choices, SRD 5.2) ----
-public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null);
+public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null, int? Most = null);
 public record CreationChoiceRow(
     string Key,
     string Step,
@@ -290,7 +295,9 @@ public record CreationChoiceRow(
     string Kind,
     string? Hint,
     string[]? Defaults,
-    bool Optional);
+    bool Optional,
+    // Whose pick it is at creation ("class", "background", "species"): a change there resets it (contract 15).
+    string? Owner = null);
 
 // ---- Learnable spells (per spellcasting class; Max* of 0 = no limit) ----
 public record LearnableSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath);
@@ -317,7 +324,7 @@ public record SubRaceDetail(
     Dictionary<string, int> AbilityScoreIncreases,
     int? SpeedOverride,
     List<string> BonusLanguages,
-    List<string> BonusWeaponProficiencies,
+    List<WeaponProficiencyData> BonusWeaponProficiencies,
     List<string> BonusToolProficiencies,
     Dictionary<string, int> BonusSenses,
     List<CatalogFeatureRef> Features);
@@ -360,7 +367,7 @@ public record ClassDetail(
     string PrimaryStat,
     List<string> SavingThrowProficiencies,
     List<string> StartingArmorProficiencies,
-    List<string> StartingWeaponProficiencies,
+    List<WeaponProficiencyData> StartingWeaponProficiencies,
     List<string> StartingToolProficiencies,
     int SkillChoiceCount,
     List<string> AvailableSkills,
@@ -483,7 +490,8 @@ public record SpellDetail(
     string MaterialComponents,
     List<MaterialRequirementData> Materials,
     bool IsRitual,
-    bool IsConcentration);
+    bool IsConcentration,
+    System.Text.Json.JsonElement? Automation = null);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.

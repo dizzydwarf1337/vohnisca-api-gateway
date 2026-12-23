@@ -8,9 +8,9 @@ public class TakeCombatActionCommand : UserRequest<CombatResultData>
 {
     public Guid SessionId { get; set; }
     public Guid TokenId { get; set; }
-    // "dodge" | "disengage" | "help" | "hide" | "stabilize" | "grapple" | "shoveProne" | "shoveAway" | "release" | "rage" | ... | "breathWeapon" (the session service's names).
+    // "dodge" | "disengage" | "help" | "hide" | "stabilize" | "grapple" | "shoveProne" | "shoveAway" | "release" | "cunningDash" | ... (the session service's names).
     public string Action { get; set; } = string.Empty;
-    // Help: the enemy helped against; Lay On Hands, Divine Spark, Grapple, Shove: who it goes to.
+    // Help: the enemy helped against; Grapple, Shove: who it goes to; "command" (1.17): the entity its owner commands.
     public Guid? TargetTokenId { get; set; }
     // Breath Weapon: where the cone points, in cells.
     public double? AimCol { get; set; }

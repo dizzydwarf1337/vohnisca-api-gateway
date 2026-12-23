@@ -200,7 +200,8 @@ public class NpcController : BaseController
                 npcId = id, actionId, name = command.Name, description = command.Description,
                 attackBonus = command.AttackBonus, damageDiceCount = command.DamageDiceCount,
                 damageDiceType = command.DamageDiceType, damageType = command.DamageType,
-                damageBonus = command.DamageBonus, range = command.Range,
+                damageBonus = command.DamageBonus, reachFeet = command.ReachFeet, rangeFeet = command.RangeFeet,
+                rangeLongFeet = command.RangeLongFeet,
             }),
         });
 

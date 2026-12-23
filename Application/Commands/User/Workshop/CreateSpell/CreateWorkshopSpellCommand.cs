@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Application.Core.Mediatr.Requests.UserRequest;
 using Application.Interfaces.RpcClients;
 
@@ -24,6 +25,8 @@ public class CreateWorkshopSpellCommand : UserRequest<CreatedContent>
     public List<MaterialRequirementData>? Materials { get; set; }
     public bool? IsRitual { get; set; }
     public bool? IsConcentration { get; set; }
+    // The workshop owns and validates the automation contract; the gateway only carries it.
+    public JsonElement? Automation { get; set; }
     public string Visibility { get; set; } = "Private";
     public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }

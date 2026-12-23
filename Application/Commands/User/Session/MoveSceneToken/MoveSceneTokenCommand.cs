@@ -10,4 +10,6 @@ public class MoveSceneTokenCommand : UserRequest<SessionSceneData>
     public Guid TokenId { get; set; }
     public int Col { get; set; }
     public int Row { get; set; }
+    // Step 12 (2): how it moves — "walk", "fly", "swim", "climb", "burrow" (null: as it is, in the air or on foot).
+    public string? Mode { get; set; }
 }

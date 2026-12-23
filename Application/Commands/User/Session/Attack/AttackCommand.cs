@@ -19,6 +19,12 @@ public class AttackCommand : UserRequest<CombatResultData>
     public bool Reaction { get; set; }
     // The GM's custom attack is kept on the NPC for the next time.
     public bool Remember { get; set; }
-    // Brutal Strike (a Barbarian's, with Reckless Attack): "forceful" | "hamstring" | "staggering" | "sundering".
-    public List<string>? Brutal { get; set; }
+    // The features declared with it (UsableFeatureData.WithAttack), and what each asks answered.
+    public List<DeclaredStrikeData>? Strikes { get; set; }
+    // near-hit-damage (Conjure Minor Elementals): the damage type picked of the few its effect offers ("Acid" | "Cold"...).
+    public string? Element { get; set; }
+    // Tactical Master: the mastery property used in place of the weapon's own (one of AttackOptionData.Masteries).
+    public string? Mastery { get; set; }
+    // What its owner gives for the attack of a creature that attacks for it (SceneEntityData.AttackCosts); null: whichever is left.
+    public string? OwnerCost { get; set; }
 }

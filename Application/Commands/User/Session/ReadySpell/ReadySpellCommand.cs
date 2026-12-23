@@ -12,6 +12,7 @@ public class ReadySpellCommand : UserRequest<CombatResultData>
     public int? SlotLevel { get; set; }
     public string Trigger { get; set; } = string.Empty;
     public string? Source { get; set; }
-    public List<string>? Metamagic { get; set; }
+    // Contract 15: the CastModifiers applied when it goes off (Ids).
+    public List<Guid>? CastModifiers { get; set; }
     public int? TargetCount { get; set; }
 }

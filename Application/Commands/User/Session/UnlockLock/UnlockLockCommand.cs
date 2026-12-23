@@ -10,4 +10,6 @@ public class UnlockLockCommand : UserRequest<CombatResultData>
     public Guid CharacterId { get; set; }
     public Guid TargetId { get; set; }
     public string How { get; set; } = "pick";
+    // As a Bonus Action, where a feature lets it (Fast Hands); null: only once the action is spent.
+    public bool? AsBonusAction { get; set; }
 }

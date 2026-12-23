@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Application.Core.Mediatr.Requests.UserRequest;
 using Application.Interfaces.RpcClients;
 
@@ -22,6 +23,9 @@ public class UpdateWorkshopSpellCommand : UserRequest<bool>
     public List<MaterialRequirementData>? Materials { get; set; }
     public bool? IsRitual { get; set; }
     public bool? IsConcentration { get; set; }
+    // Absent keeps the stored automation; ClearAutomation removes it (the workshop validates both).
+    public JsonElement? Automation { get; set; }
+    public bool ClearAutomation { get; set; }
     public bool RemoveImage { get; set; }
     public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }

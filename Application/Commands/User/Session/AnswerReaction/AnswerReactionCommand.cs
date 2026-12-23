@@ -13,6 +13,7 @@ public class AnswerReactionCommand : UserRequest<CombatResultData>
     public string? Mode { get; set; }
     public string? DamageType { get; set; }
     public string? Choice { get; set; }
+    public List<CastDecisionData>? Decisions { get; set; }
     public double? AimCol { get; set; }
     public double? AimRow { get; set; }
     public double? CompanionCol { get; set; }
