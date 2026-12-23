@@ -20,11 +20,12 @@ builder.Services
     .AddCorsPolicy()
     .AddCoreServices()
     .AddApplicationServices()
-    .AddHubProxy(builder.Configuration);
+    .AddHubProxy(builder.Configuration)
+    .AddAnswerCompression();
 
 var app = builder.Build();
 
-
+app.UseAnswerCompression();
 app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
