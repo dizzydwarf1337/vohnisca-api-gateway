@@ -730,6 +730,14 @@
     "limb": "LimbSpec",
     "limbs": ""
   },
+  "HeadsSpec": {
+    "count": "",
+    "grows": "",
+    "heals": "",
+    "losesAt": "",
+    "reacts": "",
+    "stoppedBy": ""
+  },
   "HeldOngoing": {
     "attack": "",
     "casterLevel": "",
@@ -1120,6 +1128,7 @@
     "endsWith": "",
     "endsWithoutComponent": "",
     "extendedBy": "EventSpec",
+    "heads": "HeadsSpec",
     "holder": "",
     "hooks": "HookSpec",
     "inHand": "",
