@@ -1661,6 +1661,7 @@
     "sheetShown": "",
     "size": "",
     "speed": "",
+    "stores": "SpellStore",
     "summonerCharacterId": "",
     "team": "",
     "throwFeet": "",
@@ -1895,6 +1896,12 @@
     "saveDc": "",
     "school": "",
     "source": ""
+  },
+  "SpellStore": {
+    "id": "",
+    "most": "",
+    "name": "",
+    "space": ""
   },
   "SpellSwapRow": {
     "key": "",

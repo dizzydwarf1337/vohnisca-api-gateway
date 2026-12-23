@@ -16,4 +16,6 @@ public class CastSpellCommand : CastInputCommand
     public string? Source { get; set; }
     // Contract 15: the character's CastModifiers applied (Ids).
     public List<Guid>? CastModifiers { get; set; }
+    // What it is cast into instead of taking effect (SceneTokenData.Stores: Ring of Spell Storing).
+    public Guid? StoreIn { get; set; }
 }
