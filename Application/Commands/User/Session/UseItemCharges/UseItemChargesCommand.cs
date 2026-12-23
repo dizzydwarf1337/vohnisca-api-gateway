@@ -12,4 +12,6 @@ public class UseItemChargesCommand : UserRequest<SessionData>
     public Guid InstanceId { get; set; }
     public int Count { get; set; } = 1;
     public string? Use { get; set; }
+    // As a Bonus Action, where a feature lets it (Fast Hands); null: only once the action is spent.
+    public bool? AsBonusAction { get; set; }
 }

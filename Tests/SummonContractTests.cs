@@ -55,12 +55,10 @@ public class SummonContractTests
         var summoner = Guid.NewGuid();
 
         var character = Relayed<SessionCharacterData>($$"""{"id":"{{Guid.NewGuid()}}","pactBladeChoices":["Longsword","Shortbow"]}""");
-        var effect = Relayed<SpellEffectData>("""{"summon":true}""");
         var token = Relayed<SceneTokenData>($$"""{"id":"{{Guid.NewGuid()}}","summonerCharacterId":"{{summoner}}"}""");
         var combatant = Relayed<CombatantData>($$"""{"tokenId":"{{Guid.NewGuid()}}","pactAttacksLeft":2}""");
 
         Assert.Equal(new string?[] { "Longsword", "Shortbow" }, character.GetProperty("pactBladeChoices").EnumerateArray().Select(x => x.GetString()));
-        Assert.True(effect.GetProperty("summon").GetBoolean());
         Assert.Equal(summoner, token.GetProperty("summonerCharacterId").GetGuid());
         Assert.Equal(2, combatant.GetProperty("pactAttacksLeft").GetInt32());
     }
@@ -69,7 +67,6 @@ public class SummonContractTests
     public void Without_them_the_service_reply_keeps_their_defaults()
     {
         Assert.Equal(JsonValueKind.Null, Relayed<SessionCharacterData>("{}").GetProperty("pactBladeChoices").ValueKind);
-        Assert.False(Relayed<SpellEffectData>("{}").GetProperty("summon").GetBoolean());
         Assert.Equal(JsonValueKind.Null, Relayed<SceneTokenData>("{}").GetProperty("summonerCharacterId").ValueKind);
         Assert.Equal(0, Relayed<CombatantData>("{}").GetProperty("pactAttacksLeft").GetInt32());
     }

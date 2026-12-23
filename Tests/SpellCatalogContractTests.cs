@@ -51,6 +51,25 @@ public class SpellCatalogContractTests
     }
 
     [Fact]
+    public void Automation_travels_unchanged_and_its_removal_is_explicit()
+    {
+        const string automation = """{"duration":{"amount":1,"unit":"minute"},"rules":[{"when":"applied","steps":[{"operation":"damage","dice":{"count":2,"die":"d6"},"damageType":"fire"}]}]}""";
+        var update = JsonSerializer.Deserialize<UpdateWorkshopSpellCommand>($$"""{"automation":{{automation}}}""", Web)!;
+        var json = RpcPayload.Serialize(update);
+        using var sent = JsonDocument.Parse(json);
+        using var expected = JsonDocument.Parse(automation);
+        Assert.True(JsonElement.DeepEquals(expected.RootElement, sent.RootElement.GetProperty("automation")));
+        Assert.False(sent.RootElement.GetProperty("clearAutomation").GetBoolean());
+
+        var detail = JsonConvert.DeserializeObject<SpellDetail>(json, new JsonElementConverter())!;
+        Assert.True(JsonElement.DeepEquals(expected.RootElement, detail.Automation!.Value));
+
+        var keep = JsonSerializer.Deserialize<UpdateWorkshopSpellCommand>("{}", Web)!;
+        using var kept = JsonDocument.Parse(RpcPayload.Serialize(keep));
+        Assert.False(kept.RootElement.TryGetProperty("automation", out _));
+    }
+
+    [Fact]
     public void Item_scope_survives_both_serializers()
     {
         const string item = """

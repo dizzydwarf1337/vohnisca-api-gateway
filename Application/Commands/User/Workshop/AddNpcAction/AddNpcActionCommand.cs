@@ -14,5 +14,7 @@ public class AddNpcActionCommand : UserRequest<NpcActionAdded>
     public string? DamageDiceType { get; set; }
     public string? DamageType { get; set; }
     public int? DamageBonus { get; set; }
-    public string? Range { get; set; }
+    public int? ReachFeet { get; set; }
+    public int? RangeFeet { get; set; }
+    public int? RangeLongFeet { get; set; }
 }

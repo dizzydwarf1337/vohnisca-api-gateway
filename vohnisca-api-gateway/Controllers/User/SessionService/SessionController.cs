@@ -26,7 +26,6 @@ using Application.Commands.User.Session.EquipSessionItem;
 using Application.Commands.User.Session.UnequipSessionItem;
 using Application.Commands.User.Session.DropItem;
 using Application.Commands.User.Session.UseItemCharges;
-using Application.Commands.User.Session.ActivateItemCapability;
 using Application.Commands.User.Session.ResolveLastCharge;
 using Application.Commands.User.Session.PickUpItem;
 using Application.Commands.User.Session.UseItem;
@@ -43,7 +42,7 @@ using Application.Commands.User.Session.EndTurn;
 using Application.Commands.User.Session.EndCombat;
 using Application.Commands.User.Session.SetSpent;
 using Application.Commands.User.Session.Dash;
-using Application.Commands.User.Session.FrightenSceneToken;
+using Application.Commands.User.Session.GiveCondition;
 using Application.Commands.User.Session.SetHeroicInspiration;
 using Application.Commands.User.Session.GiveHeroicInspiration;
 using Application.Commands.User.Session.DecideHeroicInspiration;
@@ -62,6 +61,23 @@ using Application.Commands.User.Session.ResolveInfluence;
 using Application.Commands.User.Session.AnnounceSpell;
 using Application.Commands.User.Session.Attack;
 using Application.Commands.User.Session.CastSpell;
+using Application.Commands.User.Session.PreviewAim;
+using Application.Commands.User.Session.PreviewCast;
+using Application.Commands.User.Session.UseFeature;
+using Application.Commands.User.Session.UseOngoingAction;
+using Application.Commands.User.Session.EndNpcConcentration;
+using Application.Commands.User.Session.UseNpcAction;
+using Application.Commands.User.Session.UseItemCapability;
+using Application.Commands.User.Session.SetRestChoices;
+using Application.Commands.User.Session.DismissEntity;
+using Application.Commands.User.Session.TouchMarker;
+using Application.Commands.User.Session.UseRemedy;
+using Application.Commands.User.Session.UseAid;
+using Application.Commands.User.Session.AttackOdds;
+using Application.Queries.User.Session.ListConditions;
+using Application.Commands.User.Session.RevertForm;
+using Application.Queries.User.Session.ListActionTemplates;
+using Application.Queries.User.Session.ListTemplates;
 using Application.Commands.User.Session.SetShortRest;
 using Application.Commands.User.Session.TakeLongRest;
 using Application.Queries.User.Session.GetDiceRolls;
@@ -70,6 +86,9 @@ using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.SetSceneFog;
+using Application.Commands.User.Session.SetSceneFreePlacement;
+using Application.Commands.User.Session.AssignNpcController;
+using Application.Commands.User.Session.ResolveGmChoice;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
@@ -81,6 +100,7 @@ using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
+using Application.Commands.User.Session.PlaceReturn;
 using Application.Commands.User.Session.ApplySessionAction;
 using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
@@ -186,6 +206,15 @@ public class SessionController : BaseController
         return HandleResponse(command);
     }
 
+    // When legendary actions may be taken (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/legendary-by-gm")]
+    public Task<IActionResult> SetLegendaryByGm(Guid id, Application.Commands.User.Session.SetLegendaryByGm.SetLegendaryByGmCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
     [HttpPost]
     [Route("sessions/{id:guid}/characters/{characterId:guid}/actions")]
     public Task<IActionResult> ApplySessionAction(Guid id, Guid characterId, ApplySessionActionCommand command)
@@ -285,6 +314,14 @@ public class SessionController : BaseController
         return HandleResponse(command);
     }
 
+    [HttpPut]
+    [Route("sessions/{id:guid}/scene/free-placement")]
+    public Task<IActionResult> SetSceneFreePlacement(Guid id, SetSceneFreePlacementCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
     [HttpPost]
     [Route("sessions/{id:guid}/scene/reveal")]
     public Task<IActionResult> RevealSceneCells(Guid id, RevealSceneCellsCommand command)
@@ -304,6 +341,16 @@ public class SessionController : BaseController
     [HttpPut]
     [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}")]
     public Task<IActionResult> UpdateSceneToken(Guid id, Guid tokenId, UpdateSceneTokenCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    // Step 12 (1b): the GM gives an NPC to a character (characterId null: takes it back).
+    [HttpPut]
+    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/controller")]
+    public Task<IActionResult> AssignNpcController(Guid id, Guid tokenId, AssignNpcControllerCommand command)
     {
         command.SessionId = id;
         command.TokenId = tokenId;
@@ -335,6 +382,15 @@ public class SessionController : BaseController
         return HandleResponse(command);
     }
 
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/return")]
+    public Task<IActionResult> PlaceReturn(Guid id, Guid tokenId, PlaceReturnCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
     // ---- Dice ----
 
     [HttpGet]
@@ -358,6 +414,149 @@ public class SessionController : BaseController
         command.CharacterId = characterId;
         return HandleResponse(command);
     }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/features/{featureId:guid}/use")]
+    public Task<IActionResult> UseFeature(Guid id, Guid characterId, Guid featureId, UseFeatureCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.FeatureId = featureId;
+        return HandleResponse(command);
+    }
+
+    // Step 11: an action a lasting effect gives (Hunter's Mark: move the mark), by the effect's cast.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/ongoing/{castId:guid}/actions/{actionId:guid}/use")]
+    public Task<IActionResult> UseOngoingAction(Guid id, Guid characterId, Guid castId, Guid actionId, UseOngoingActionCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.CastId = castId;
+        command.ActionId = actionId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/actions/{actionId:guid}/use")]
+    public Task<IActionResult> UseNpcAction(Guid id, Guid tokenId, Guid actionId, UseNpcActionCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
+        command.ActionId = actionId;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/concentration")]
+    public Task<IActionResult> EndNpcConcentration(Guid id, Guid tokenId)
+        => HandleResponse(new EndNpcConcentrationCommand { SessionId = id, TokenId = tokenId });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/items/{instanceId:guid}/capabilities/{capabilityId:guid}/use")]
+    public Task<IActionResult> UseItemCapability(Guid id, Guid characterId, Guid instanceId, Guid capabilityId, UseItemCapabilityCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.InstanceId = instanceId;
+        command.CapabilityId = capabilityId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/aim-preview")]
+    public Task<IActionResult> PreviewAim(Guid id, Guid characterId, PreviewAimCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/cast-preview")]
+    public Task<IActionResult> PreviewCast(Guid id, Guid characterId, PreviewCastCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    [HttpPut]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/rest-choices")]
+    public Task<IActionResult> SetRestChoices(Guid id, Guid characterId, SetRestChoicesCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        return HandleResponse(command);
+    }
+
+    [HttpGet]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/templates")]
+    public Task<IActionResult> ListTemplates(Guid id, Guid characterId, [FromQuery] Guid sourceId, [FromQuery] Guid key,
+        [FromQuery] Guid? targetTokenId, [FromQuery] string? search)
+        => HandleResponse(new ListTemplatesQuery
+        {
+            SessionId = id, CharacterId = characterId, SourceId = sourceId, Key = key,
+            TargetTokenId = targetTokenId, Search = search,
+        });
+
+    [HttpGet]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/actions/{actionId:guid}/templates")]
+    public Task<IActionResult> ListActionTemplates(Guid id, Guid tokenId, Guid actionId, [FromQuery] Guid key,
+        [FromQuery] Guid? targetTokenId, [FromQuery] string? search)
+        => HandleResponse(new ListActionTemplatesQuery
+        {
+            SessionId = id, TokenId = tokenId, ActionId = actionId, Key = key, TargetTokenId = targetTokenId, Search = search,
+        });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/dismiss")]
+    public Task<IActionResult> DismissEntity(Guid id, Guid tokenId)
+        => HandleResponse(new DismissEntityCommand { SessionId = id, TokenId = tokenId });
+
+    // bead-touch: a character touches a marker (Delayed Blast Fireball's bead), throwing it at the aim on a success.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/tokens/{tokenId:guid}/touch")]
+    public Task<IActionResult> TouchMarker(Guid id, Guid characterId, Guid tokenId, TouchMarkerCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.MarkerTokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    [HttpGet]
+    [Route("sessions/{id:guid}/conditions")]
+    public Task<IActionResult> ListConditions(Guid id) => HandleResponse(new ListConditionsQuery { SessionId = id });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{tokenId:guid}/remedies/{remedyId}")]
+    public Task<IActionResult> UseRemedy(Guid id, Guid tokenId, string remedyId)
+        => HandleResponse(new UseRemedyCommand { SessionId = id, TokenId = tokenId, RemedyId = remedyId });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{actorTokenId:guid}/aid/{aidId}")]
+    public Task<IActionResult> UseAid(Guid id, Guid actorTokenId, string aidId, UseAidCommand command)
+    {
+        command.SessionId = id;
+        command.ActorTokenId = actorTokenId;
+        command.AidId = aidId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/tokens/{attackerTokenId:guid}/odds")]
+    public Task<IActionResult> AttackOdds(Guid id, Guid attackerTokenId, AttackOddsCommand command)
+    {
+        command.SessionId = id;
+        command.AttackerTokenId = attackerTokenId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/form/revert")]
+    public Task<IActionResult> RevertForm(Guid id, Guid characterId)
+        => HandleResponse(new RevertFormCommand { SessionId = id, CharacterId = characterId });
 
     [HttpPut]
     [Route("sessions/{id:guid}/rest/short")]
@@ -411,18 +610,6 @@ public class SessionController : BaseController
     {
         command.SessionId = id;
         command.CharacterId = characterId;
-        return HandleResponse(command);
-    }
-
-    // I-09: an item's activated capability used at the table.
-    [HttpPost]
-    [Route("sessions/{id:guid}/characters/{characterId:guid}/items/{itemId:guid}/capabilities/{capabilityId:guid}/activate")]
-    public Task<IActionResult> ActivateItemCapability(Guid id, Guid characterId, Guid itemId, Guid capabilityId, ActivateItemCapabilityCommand command)
-    {
-        command.SessionId = id;
-        command.CharacterId = characterId;
-        command.ItemId = itemId;
-        command.CapabilityId = capabilityId;
         return HandleResponse(command);
     }
 
@@ -656,6 +843,16 @@ public class SessionController : BaseController
     }
 
     // The GM's answer to an Influence: "willing" | "unwilling" | "hesitant" (the check: DC 15 or the creature's Intelligence).
+    // Step 12 (1a): the GM's answer to a cast's choice (templateId null: declines).
+    [HttpPost]
+    [Route("sessions/{id:guid}/gm-choices/{choiceId:guid}")]
+    public Task<IActionResult> ResolveGmChoice(Guid id, Guid choiceId, ResolveGmChoiceCommand command)
+    {
+        command.SessionId = id;
+        command.ChoiceId = choiceId;
+        return HandleResponse(command);
+    }
+
     [HttpPost]
     [Route("sessions/{id:guid}/influences/{attemptId:guid}")]
     public Task<IActionResult> ResolveInfluence(Guid id, Guid attemptId, ResolveInfluenceCommand command)
@@ -715,10 +912,10 @@ public class SessionController : BaseController
     public Task<IActionResult> Dash(Guid id, Guid tokenId)
         => HandleResponse(new DashCommand { SessionId = id, TokenId = tokenId });
 
-    // F-06: the GM frightens a creature by hand, of a creature on the map or of no one known.
+    // F-06, 1.17: the GM gives a creature a condition by hand, by its definition's id; of whom, when it needs a source.
     [HttpPost]
-    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/frighten")]
-    public Task<IActionResult> FrightenSceneToken(Guid id, Guid tokenId, FrightenSceneTokenCommand command)
+    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/condition")]
+    public Task<IActionResult> GiveCondition(Guid id, Guid tokenId, GiveConditionCommand command)
     {
         command.SessionId = id;
         command.TokenId = tokenId;

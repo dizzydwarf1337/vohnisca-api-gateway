@@ -1,3 +1,4 @@
+using Application.Queries.User.Catalog.ListSpells;
 using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
@@ -93,10 +94,13 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token)
         => SendData<ItemDetail>("GetItemById", new { Id = id }, token);
 
-    public Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(int page, int pageSize, int? level, string? search, string? scope, string token)
+    public Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token)
         => SendData<PaginationResponse<SpellListRow>>(
             "ListSpells",
-            new { Pagination = new { Page = page, PageSize = pageSize }, Level = level, Search = search, Scope = scope },
+            new
+            {
+                Pagination = new { query.Page, query.PageSize }, query.Level, query.MaxLevel, query.ClassIds, query.NoReaction, query.Search, query.Scope
+            },
             token);
 
     public Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token)

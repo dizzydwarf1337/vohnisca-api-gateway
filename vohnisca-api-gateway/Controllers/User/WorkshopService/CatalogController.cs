@@ -177,10 +177,16 @@ public class SpellController : BaseController
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 100,
         [FromQuery] int? level = null,
+        [FromQuery] int? maxLevel = null,
+        [FromQuery] List<Guid>? classIds = null,
+        [FromQuery] bool noReaction = false,
         [FromQuery] string? search = null,
         [FromQuery] string? scope = null)
         => HandleResponse(new ListSpellsQuery
-            { Page = page, PageSize = pageSize, Level = level, Search = search, Scope = scope });
+        {
+            Page = page, PageSize = pageSize, Level = level, MaxLevel = maxLevel, ClassIds = classIds, NoReaction = noReaction,
+            Search = search, Scope = scope
+        });
 
     [HttpGet("{id:guid}")]
     public Task<IActionResult> GetSpell(Guid id)

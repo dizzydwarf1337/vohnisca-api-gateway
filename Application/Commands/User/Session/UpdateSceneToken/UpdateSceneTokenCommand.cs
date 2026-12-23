@@ -32,6 +32,7 @@ public class UpdateSceneTokenCommand : UserRequest<SessionSceneData>
     public List<string>? Effects { get; set; }
     // Players may look at its sheet.
     public bool? SheetShown { get; set; }
+    public string? RevealInvisible { get; set; }
     // All of an NPC's attacks (replacing the ones it had).
     public List<CustomAttackData>? Attacks { get; set; }
     // How many of them one Attack action makes (Multiattack), 1 to 10.
@@ -42,4 +43,11 @@ public class UpdateSceneTokenCommand : UserRequest<SessionSceneData>
     public string? CreatureType { get; set; }
     // The GM's cover mark: "none", "half" or "threeQuarters".
     public string? Cover { get; set; }
+    // Stage 8: it fights in its lair, so it has its legendary actions' lair count.
+    public bool? InLair { get; set; }
+    // The GM places and moves this one anywhere, as the scene's free placement does for all (null: unchanged).
+    public bool? FreePlacement { get; set; }
+    // What its statblock leaves to the GM (SceneTokenData.Choices): the choice by its key, and the value picked.
+    public Guid? Choice { get; set; }
+    public int? ChoiceValue { get; set; }
 }

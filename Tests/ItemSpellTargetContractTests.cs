@@ -2,35 +2,35 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text;
 using System.Text.Json;
-using Application.Commands.User.Session.ActivateItemCapability;
 using Application.Commands.User.Session.CastSpell;
+using Application.Commands.User.Session.UseItemCapability;
 using Application.Interfaces.RpcClients;
 using Infrastructure.RpcClients;
 using Microsoft.Extensions.Configuration;
 
 namespace Tests;
 
-// The points a spell is aimed at, as the session service receives them: a wall cast from an item sends its second
-// point (CompanionCol/Row) beside the first; Misty Step, cast or from an item, sends only where it lands (AimCol/Row).
+// The points a spell is aimed at, as the session service receives them (stage 9: an item's by UseItemCapability, by
+// the inventory row, aimed as a cast is): a wall cast from an item sends its second point (CompanionCol/Row) beside the
+// first; Misty Step, cast or from an item, sends only where it lands (AimCol/Row).
 public class ItemSpellTargetContractTests
 {
     [Fact]
     public async Task An_items_wall_sends_both_of_its_points()
     {
-        var command = new ActivateItemCapabilityCommand
+        var command = new UseItemCapabilityCommand
         {
-            SessionId = Guid.NewGuid(), CharacterId = Guid.NewGuid(), ItemId = Guid.NewGuid(), CapabilityId = Guid.NewGuid(),
-            AimCol = 4.5, AimRow = 7.5, CompanionCol = 9.5, CompanionRow = 7.5, Token = "verified-token",
+            SessionId = Guid.NewGuid(), CharacterId = Guid.NewGuid(), InstanceId = Guid.NewGuid(), CapabilityId = Guid.NewGuid(),
+            AimCol = 4.5, AimRow = 7.5, CompanionCol = 9.5, CompanionRow = 7.5, DamageType = "fire", Token = "verified-token",
         };
 
-        var (method, request, headers) = await Sent(client => client.ActivateItemCapability(command, "verified-token"));
+        var (method, request, _) = await Sent(client => client.UseItemCapability(command, "verified-token"));
 
-        Assert.Equal("ActivateItemCapability", method);
-        Assert.Contains("Authorization: Bearer verified-token", headers);
+        Assert.Equal("UseItemCapability", method);
         Assert.Equal(command.CapabilityId, request.GetProperty("capabilityId").GetGuid());
         Assert.Equal((4.5, 7.5), (request.GetProperty("aimCol").GetDouble(), request.GetProperty("aimRow").GetDouble()));
         Assert.Equal((9.5, 7.5), (request.GetProperty("companionCol").GetDouble(), request.GetProperty("companionRow").GetDouble()));
-        Assert.False(request.TryGetProperty("token", out _));
+        Assert.Equal("fire", request.GetProperty("damageType").GetString());
     }
 
     [Fact]
@@ -53,15 +53,18 @@ public class ItemSpellTargetContractTests
     [Fact]
     public async Task Misty_step_from_an_item_sends_only_where_it_lands()
     {
-        var command = new ActivateItemCapabilityCommand
+        var command = new UseItemCapabilityCommand
         {
-            SessionId = Guid.NewGuid(), CharacterId = Guid.NewGuid(), ItemId = Guid.NewGuid(), CapabilityId = Guid.NewGuid(),
+            SessionId = Guid.NewGuid(), CharacterId = Guid.NewGuid(), InstanceId = Guid.NewGuid(), CapabilityId = Guid.NewGuid(),
             AimCol = 10.5, AimRow = 2.5, Token = "verified-token",
         };
 
-        var (method, request, _) = await Sent(client => client.ActivateItemCapability(command, "verified-token"));
+        var (method, request, headers) = await Sent(client => client.UseItemCapability(command, "verified-token"));
 
-        Assert.Equal("ActivateItemCapability", method);
+        Assert.Equal("UseItemCapability", method);
+        Assert.Contains("Authorization: Bearer verified-token", headers);
+        Assert.Equal(command.InstanceId, request.GetProperty("instanceId").GetGuid());
+        Assert.False(request.TryGetProperty("token", out _));
         Assert.Equal((10.5, 2.5), (request.GetProperty("aimCol").GetDouble(), request.GetProperty("aimRow").GetDouble()));
         Assert.False(request.TryGetProperty("companionCol", out _));
         Assert.False(request.TryGetProperty("companionRow", out _));
