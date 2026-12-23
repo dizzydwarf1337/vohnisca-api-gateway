@@ -208,6 +208,7 @@
     "cost": "CharacterView.CastModifierCost",
     "id": "",
     "label": "",
+    "spares": "",
     "stacks": ""
   },
   "CharacterView.ChargeUseView": {
@@ -2192,6 +2193,7 @@
     "occupantHooks": "HookSpec",
     "occupants": "Modifier",
     "ofForce": "",
+    "opensWallFeet": "",
     "reachesEthereal": "",
     "sideOf": "",
     "spares": "",

@@ -47,7 +47,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token);
     Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
     Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
-    Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string token);
+    Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string? search, string token);
     Task<RpcResult<List<SharedCharacterRow>>> GetSharedCharactersList(string token);
     Task<RpcResult<List<CharacterShareRow>>> GetCharacterShares(Guid characterId, string token);
     Task<RpcResult<List<CreationChoiceRow>>> GetCreationOptions(GetCreationOptionsQuery request, string token);

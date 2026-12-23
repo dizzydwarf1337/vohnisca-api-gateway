@@ -12,7 +12,7 @@ public class ListCharactersQueryHandler : IRequestHandler<ListCharactersQuery, A
 
     public async Task<ApiResponse<PaginationResponse<CharacterListRow>>> Handle(ListCharactersQuery request, CancellationToken cancellationToken)
     {
-        var result = await _client.ListCharacters(request.Page, request.PageSize, request.Token!);
+        var result = await _client.ListCharacters(request.Page, request.PageSize, request.Search, request.Token!);
         return result.ToApiResponse(x => x, "Error listing characters");
     }
 }

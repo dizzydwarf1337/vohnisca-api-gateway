@@ -48,8 +48,8 @@ public class CharacterController : BaseController
     };
 
     [HttpGet("")]
-    public Task<IActionResult> ListCharacters([FromQuery] int page = 1, [FromQuery] int pageSize = 50)
-        => HandleResponse(new ListCharactersQuery { Page = page, PageSize = pageSize });
+    public Task<IActionResult> ListCharacters([FromQuery] int page = 1, [FromQuery] int pageSize = 50, [FromQuery] string? search = null)
+        => HandleResponse(new ListCharactersQuery { Page = page, PageSize = pageSize, Search = search });
 
     [HttpGet("shared")]
     public Task<IActionResult> GetSharedCharacters()
