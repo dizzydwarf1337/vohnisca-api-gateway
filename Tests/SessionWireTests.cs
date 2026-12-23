@@ -45,12 +45,12 @@ public class SessionWireTests
                 """,
         // What the zone does, which the table applies itself.
         ["ZoneEffect"] = """
-                alert alertTable antimagic antimagicImmune asks asksKey aura barrier barsGaseous becomes breaksConcentration burnsAway
-                conditionHeld costTowardCaster damagePool difficultForEnemiesOnly dispelsDarkness disperses enclosure endsOnLeaving entrySave
+                alert alertTable antimagic antimagicImmune asks asksKey aura barrier barsGaseous becomes blocksSight breaksConcentration burnsAway
+                conditionHeld costTowardCaster cover damagePool difficultForEnemiesOnly dispelsDarkness disperses enclosure endsCasterOutside endsOnLeaving entrySave
                 fog gas grows halfCoverForCaster harms hitsObjects hold carriesHeld holdsOne immobile inAir keepsCondition keepsIn lays lightBeyond
                 lightDim marksSaved maxSize near noRangedWeaponAttacks occupantHeld ofForce onCasterTurnEnd onCasterTurnStart onSpellEnd
-                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs sparesCaster spellLevel staticOccupants stopsMissiles sunlight
-                triggerBurst triggerSpell undispellable unless untilNextCommand wardsDoors wardsSpells wardsTeleport wardsTeleportOf
+                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs seesOut sparesCaster spellLevel staticOccupants stopsMissiles sunlight
+                triggerBurst triggerSpell undispellable unless untilNextCommand wardsBothWays wardsDoors wardsSpells wardsTeleport wardsTeleportOf
                 """,
         // The wall's numbers: each section comes with its own Hit Points.
         ["ZoneObject"] = """
