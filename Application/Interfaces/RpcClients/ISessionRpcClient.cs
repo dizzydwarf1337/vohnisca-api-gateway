@@ -1100,7 +1100,7 @@ public record ActionLimitsData(string? Act, string? BonusAct, string? React, str
 // Cost "action" | "bonusAction" | "movement" | "free"; Why: why not now (null: it can).
 public record RemedyData(string Id, string Label, string Cost, string? Why);
 
-public record AidData(string Id, string Label, string Cost, int ReachFeet, string? Why);
+public record AidData(string Id, string Label, string Cost, int ReachFeet, string? Why, Guid? By = null);
 
 // Closed, Slow: applied in a fight, to whoever moves it — the tokens whose spaces it can't enter, and those whose spaces are Difficult Terrain to it.
 // Shares: whose space it may stop in; Passage: how its own body goes (null: as any does).
