@@ -684,6 +684,7 @@
   "EventOperationSpec": {
     "advantage": "",
     "amount": "Amount",
+    "asOwn": "",
     "kind": "",
     "onMiss": "",
     "outcome": "",
@@ -926,6 +927,7 @@
     "weaponDamageTypes": "",
     "weaponDieCount": "",
     "weaponDieSides": "",
+    "weaponTypeReplaced": "",
     "wearsArmor": "",
     "wearsWeapon": ""
   },
