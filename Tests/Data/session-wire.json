@@ -625,6 +625,16 @@
     "text": "",
     "triggerTokenId": ""
   },
+  "EngulfSpec": {
+    "bars": "",
+    "crawlFeet": "",
+    "largest": "",
+    "most": "",
+    "outAfterDamage": "",
+    "outDc": "",
+    "prone": "",
+    "squares": ""
+  },
   "EntitySpec": {
     "againAfter": "SpellDuration",
     "cannotAttack": "",
@@ -916,6 +926,13 @@
     "brightFeet": "",
     "dimFeet": ""
   },
+  "LandingSpec": {
+    "choice": "",
+    "feet": "",
+    "hurts": "",
+    "movement": "",
+    "onUpTo": ""
+  },
   "LeapSpec": {
     "feet": ""
   },
@@ -1126,6 +1143,7 @@
     "controlFor": "SpellDuration",
     "counter": "",
     "damageType": "Ref\u00601",
+    "engulf": "EngulfSpec",
     "entity": "EntitySpec",
     "event": "EventOperationSpec",
     "forfeits": "",
@@ -1288,11 +1306,16 @@
     "dc": "",
     "skills": ""
   },
+  "RemedyHarm": {
+    "dice": "SpellDice",
+    "type": ""
+  },
   "RemedySpec": {
     "breaks": "BreakSpec",
     "check": "RemedyCheck",
     "cost": "",
     "feet": "",
+    "harms": "RemedyHarm",
     "id": "",
     "imposes": "",
     "label": "",
@@ -1494,7 +1517,8 @@
     "objects": "",
     "onIce": "",
     "rock": "",
-    "rockCost": ""
+    "rockCost": "",
+    "straight": ""
   },
   "SceneView.SectionView": {
     "col": "",
@@ -1896,6 +1920,7 @@
     "count": "Amount",
     "distinct": "",
     "filter": "Predicate",
+    "lands": "LandingSpec",
     "maxSeparationFeet": "",
     "minimum": "",
     "nearZone": "",

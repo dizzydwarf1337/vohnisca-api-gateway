@@ -1105,7 +1105,7 @@ public record AidData(string Id, string Label, string Cost, int ReachFeet, strin
 // Closed, Slow: applied in a fight, to whoever moves it — the tokens whose spaces it can't enter, and those whose spaces are Difficult Terrain to it.
 // Shares: whose space it may stop in; Passage: how its own body goes (null: as any does).
 public record TokenMovementData(bool IgnoresDifficultTerrain, List<Guid>? Closed = null, List<Guid>? Slow = null, List<Guid>? Shares = null, TokenPassageData? Passage = null);
-public record TokenPassageData(bool Narrow, bool Objects, bool Climbs, bool Rock, int RockCost, bool OnIce, bool InWebs);
+public record TokenPassageData(bool Narrow, bool Objects, bool Climbs, bool Rock, int RockCost, bool OnIce, bool InWebs, bool Straight = false);
 
 // An NPC's defenses a feature of the viewer's tells (Hunter's Lore), while its sheet isn't shown.
 public record TokenDefensesData(List<string> Resistances, List<string> Immunities, List<string> Vulnerabilities, List<string> ConditionImmunities);
