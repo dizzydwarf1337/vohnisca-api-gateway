@@ -144,7 +144,7 @@ public record SheetAbilityRow(
 public record SheetFeatureRow(Guid Id, string Name, string Type, string Source = "", string Description = "");
 
 // A class feature's uses or numbers (Rage 3 / 3 each long rest; the Martial Arts die).
-public record SheetResourceRow(string Type, string Name, int Current, int Max, string Recharge, string? Die);
+public record SheetResourceRow(string Type, string Name, int Current, int Max, string Recharge, string? Die, string? Back = null);
 public record SheetSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath);
 public record SheetSpellcastingRow(
     Guid ClassId,
