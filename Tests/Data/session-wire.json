@@ -91,6 +91,7 @@
   "BondSpec": {
     "casterDown": "",
     "feet": "",
+    "holderDead": "",
     "recast": ""
   },
   "BreakSpec": {
