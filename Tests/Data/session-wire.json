@@ -898,7 +898,8 @@
     "weaponDamageTypes": "",
     "weaponDieCount": "",
     "weaponDieSides": "",
-    "wearsArmor": ""
+    "wearsArmor": "",
+    "wearsWeapon": ""
   },
   "ItemGrantSpec": {
     "count": "Amount",
@@ -1100,6 +1101,7 @@
     "per": ""
   },
   "OngoingAction": {
+    "atTurnStart": "",
     "cost": "",
     "effects": "EffectSpec",
     "id": "",
@@ -1173,6 +1175,7 @@
     "opens": "",
     "pactMagic": "",
     "plane": "PlaneSpec",
+    "possess": "PossessSpec",
     "provokes": "",
     "recipient": "",
     "resource": "",
@@ -1242,6 +1245,9 @@
     "until": "",
     "withinFeet": ""
   },
+  "PossessSpec": {
+    "immuneFor": "SpellDuration"
+  },
   "Predicate": {
     "ability": "",
     "against": "",
@@ -1291,6 +1297,7 @@
     "value": ""
   },
   "Remedies.AidView": {
+    "by": "",
     "cost": "",
     "id": "",
     "label": "",
@@ -2000,6 +2007,7 @@
     "becomes": "ZoneBecoming",
     "breaksConcentration": "",
     "burnsAway": "",
+    "carriesHeld": "",
     "condition": "",
     "conditionHeld": "HeldOngoing",
     "costTowardCaster": "",
@@ -2150,6 +2158,7 @@
     "beside": "",
     "burnsAway": "Amount",
     "byOption": "ZoneOption",
+    "carriesHeld": "",
     "conditionHooks": "HookSpec",
     "costTowardCaster": "",
     "cover": "",
