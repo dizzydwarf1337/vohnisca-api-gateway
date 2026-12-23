@@ -49,7 +49,7 @@ public class SessionWireTests
                 conditionHeld costTowardCaster damagePool difficultForEnemiesOnly dispelsDarkness disperses enclosure endsOnLeaving entrySave
                 fog gas grows halfCoverForCaster harms hitsObjects hold carriesHeld holdsOne immobile inAir keepsCondition keepsIn lays lightBeyond
                 lightDim marksSaved maxSize near noRangedWeaponAttacks occupantHeld ofForce onCasterTurnEnd onCasterTurnStart onSpellEnd
-                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs sparesCaster staticOccupants stopsMissiles sunlight
+                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs sparesCaster spellLevel staticOccupants stopsMissiles sunlight
                 triggerBurst triggerSpell undispellable unless untilNextCommand wardsDoors wardsSpells wardsTeleport wardsTeleportOf
                 """,
         // The wall's numbers: each section comes with its own Hit Points.
