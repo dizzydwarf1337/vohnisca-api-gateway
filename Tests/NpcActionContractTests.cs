@@ -86,7 +86,7 @@ public class NpcActionContractTests
         {
             SessionId = Guid.NewGuid(), TokenId = Guid.NewGuid(), ActionId = Guid.NewGuid(), TargetTokenIds = [target],
             Decisions = [new CastDecisionData(key, OptionId: option)], Token = "verified-token", AimCol = 2.5, AimRow = 3.5, SparedTokenIds = [target],
-            Mode = "advantage",
+            Mode = "advantage", CompanionCol = 6, CompanionRow = 7, Choice = "seenOnce",
         };
 
         var (method, request, headers, result) = await Sent(client => client.UseNpcAction(command, "verified-token"), new { Log = new[] { "bit" } });
@@ -99,6 +99,8 @@ public class NpcActionContractTests
         Assert.Equal((2.5, 3.5), (request.GetProperty("aimCol").GetDouble(), request.GetProperty("aimRow").GetDouble()));
         Assert.Equal(1, request.GetProperty("decisions").GetArrayLength());
         Assert.Equal("advantage", request.GetProperty("mode").GetString());
+        Assert.Equal((6, 7, "seenOnce"),
+            (request.GetProperty("companionCol").GetDouble(), request.GetProperty("companionRow").GetDouble(), request.GetProperty("choice").GetString()));
         Assert.False(request.TryGetProperty("token", out _));
     }
 
