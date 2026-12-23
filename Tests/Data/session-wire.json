@@ -545,6 +545,7 @@
     "autoFail": "Predicate",
     "autoSuccess": "Predicate",
     "hitsObjects": "",
+    "movesObjects": "",
     "objectsFull": "",
     "origin": "",
     "outcomes": "Outcome",
@@ -650,10 +651,12 @@
     "controller": "",
     "count": "Amount",
     "countsAs": "",
+    "deathDestroysItem": "",
     "dismissCost": "",
     "endsOnDamage": "",
     "endsWithOwner": "",
     "hostile": "",
+    "immuneTo": "",
     "interactions": "",
     "keepMentalScores": "",
     "kind": "",
@@ -668,10 +671,12 @@
     "revertCost": "",
     "risesAfterHours": "Amount",
     "risesFromFelled": "",
+    "sharesHealing": "",
     "tempHpFromForm": "",
     "template": "",
     "templateChoice": "",
-    "turn": ""
+    "turn": "",
+    "untilDawn": ""
   },
   "EventOperationSpec": {
     "advantage": "",
@@ -714,6 +719,11 @@
     "pay": "PaySpec",
     "targeting": "TargetSpec",
     "when": "Predicate"
+  },
+  "FreeSlots": {
+    "classes": "",
+    "feet": "",
+    "level": ""
   },
   "GearCosts.Preview": {
     "attackCanBegin": "",
@@ -830,6 +840,7 @@
     "extraAction": "",
     "failedTestDie": "",
     "fallsGently": "",
+    "freeSlots": "FreeSlots",
     "gives": "",
     "givesToo": "",
     "halfCover": "",
@@ -1015,6 +1026,7 @@
     "key": "",
     "kind": "",
     "level": "",
+    "lists": "",
     "longFeet": "",
     "masteries": "",
     "materials": "",
@@ -1346,6 +1358,8 @@
     "breaks": "BreakSpec",
     "check": "RemedyCheck",
     "cost": "",
+    "destroysItem": "",
+    "failedFor": "SpellDuration",
     "feet": "",
     "harms": "RemedyHarm",
     "id": "",
