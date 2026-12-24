@@ -408,11 +408,13 @@
   },
   "CharacterView.SpellSourceRow": {
     "ability": "",
+    "atWill": "",
     "attackBonus": "",
     "classId": "",
     "className": "",
     "freeUsesLeft": "",
     "label": "",
+    "noSlot": "",
     "saveDc": "",
     "source": ""
   },
@@ -707,6 +709,7 @@
     "choices": "CastChoice",
     "cost": "",
     "formsLacking": "",
+    "heals": "",
     "id": "",
     "left": "",
     "manual": "",
