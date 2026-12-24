@@ -505,7 +505,9 @@ public record UsableFeatureData(Guid Id, string Name, string Cost, List<Resource
     // Declared with an attack (AttackCommand.Strikes), never used by itself.
     bool WithAttack = false,
     // Only as a Short Rest ends.
-    bool AfterShortRest = false);
+    bool AfterShortRest = false,
+    // It heals and harms nobody: an area of it spares the foes at first.
+    bool Heals = false);
 
 public record DeclaredStrikeData(Guid FeatureId, List<CastDecisionData>? Decisions = null);
 
@@ -629,9 +631,9 @@ public record SessionSpellData(
 
 public record SpellWayData(string Cost, bool Triggered);
 
-// Label: what to show for the source (its class, or the feature that grants it).
+// Label: what to show for the source (its class, or the feature that grants it). AtWill: cast without a slot, as often as it likes; NoSlot: never with one.
 public record SpellSourceData(string Source, string Ability, int? FreeUsesLeft,
-    Guid? ClassId = null, int? SaveDc = null, int? AttackBonus = null, string? ClassName = null, string? Label = null);
+    Guid? ClassId = null, int? SaveDc = null, int? AttackBonus = null, string? ClassName = null, string? Label = null, bool AtWill = false, bool NoSlot = false);
 
 // A spell's mechanics at its own level for the character (a cantrip grown with its level):
 // Attack "melee" | "ranged"; Save: the ability; Damage / Healing in dice notation (+ the
