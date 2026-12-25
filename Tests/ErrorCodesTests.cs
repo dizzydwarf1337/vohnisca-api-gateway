@@ -1,8 +1,11 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using Application.Core.ApiResponse;
+using Application.Core.Mediatr.Behaviors;
+using FluentValidation;
 using Microsoft.Extensions.Logging;
 
 namespace Tests;
@@ -245,5 +248,67 @@ public class ErrorCodesTests
 
         Assert.All(own, e => Assert.Matches(new Regex("^[a-z0-9-]+\\.[a-z0-9_-]+$"), e.Code!));
         Assert.All(own, e => Assert.True(e.Code!.Length <= 60 && e.Text.Length > 0));
+    }
+
+    // The campaign service answers without the plan the handler reads.
+    [Fact]
+    public async Task An_exception_in_a_handler_stays_in_the_journal()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("GetPlan", "{}");
+
+        var (status, text, body) = await host.Send(HttpMethod.Get, $"/campaigns/{Id}/plans/{Id}");
+
+        Assert.Equal((500, "An unexpected error occurred", "common.unexpected"), (status, body.GetProperty("error").GetString(), Code(body)));
+        Assert.DoesNotContain("KeyNotFound", text);
+        Assert.DoesNotContain("dictionary", text);
+        var line = Assert.Single(host.Log, l => l.Level == LogLevel.Error).Text;
+        Assert.Contains("GetPlanQuery", line);
+        Assert.Contains("dictionary", line);
+    }
+
+    private static Task<T> Guarded<T>(Exception thrown, CancellationToken ct, ConcurrentQueue<(LogLevel, string)> log)
+        => new ExceptionHandlingBehavior<string, T>(new Logger<ExceptionHandlingBehavior<string, T>>(new LoggerFactory([new Journal(log)])))
+            .Handle("request", _ => throw thrown, ct);
+
+    [Fact]
+    public async Task A_client_that_went_away_is_no_failure_but_a_timeout_is()
+    {
+        var log = new ConcurrentQueue<(LogLevel, string)>();
+        var gone = new CancellationToken(true);
+
+        await Assert.ThrowsAsync<OperationCanceledException>(() => Guarded<ApiResponse<int>>(new OperationCanceledException(), gone, log));
+        await Assert.ThrowsAsync<OperationCanceledException>(() => Guarded<ApiResponse<object>>(new OperationCanceledException(), gone, log));
+        Assert.Empty(log);
+
+        var timeout = await Guarded<ApiResponse<int>>(new TaskCanceledException("slow"), default, log);
+        Assert.Equal((500, "common.unexpected"), (timeout.StatusCode, timeout.ErrorCode));
+        Assert.Single(log);
+    }
+
+    [Fact]
+    public async Task An_answer_that_is_not_the_envelope_still_throws()
+    {
+        var log = new ConcurrentQueue<(LogLevel, string)>();
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Guarded<string>(new InvalidOperationException("x"), default, log));
+        Assert.Single(log);
+    }
+
+    private sealed class Never : AbstractValidator<string>
+    {
+        public Never() => RuleFor(x => x).Must(_ => false).WithMessage("No");
+    }
+
+    // Known: only ApiResponse<object> is refused, every other request goes on past its failed rules.
+    [Fact]
+    public async Task Validation_refuses_only_where_it_did()
+    {
+        var refused = await new ValidationBehavior<string, ApiResponse<object>>([new Never()])
+            .Handle("request", _ => throw new InvalidOperationException("must not run"), default);
+        var passed = await new ValidationBehavior<string, ApiResponse<int>>([new Never()])
+            .Handle("request", _ => Task.FromResult(ApiResponse<int>.Success(5)), default);
+
+        Assert.Equal((400, "No", "validation.failed"), (refused.StatusCode, refused.Error, refused.ErrorCode));
+        Assert.Equal((true, 5), (passed.IsSuccess, passed.Value));
     }
 }
