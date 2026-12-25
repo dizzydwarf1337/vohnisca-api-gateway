@@ -429,7 +429,7 @@ public record PostData(
     DateTime UpdatedAt);
 
 // One attempt to buy from (or sell to) a shop and where it stands: pending, completed or failed with the
-// reason the player sees.
+// reason the player sees. ErrorData: its code and args; null for the master's own words.
 public record ShopPurchaseData(
     string Id,
     string CampaignId,
@@ -454,7 +454,8 @@ public record ShopPurchaseData(
     string Phase = "awaiting",
     JsonElement? Snapshot = null,
     string? DecisionActorId = null,
-    DateTime? DecisionAt = null);
+    DateTime? DecisionAt = null,
+    JsonElement? ErrorData = null);
 
 public record StashDepositIntent(Guid CharacterId, Guid ItemRefId, Guid? InstanceId, int Quantity);
 public record StashDepositResponse(StashDepositData? StashDeposit);
@@ -463,8 +464,9 @@ public record StashDepositData(string Id, string CampaignId, string StashId, str
     string CharacterId, string? ItemRefId, string? InstanceId, int Quantity, string ItemName,
     string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
     string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit",
-    string? ItemCatalogKey = null);
+    string? ItemCatalogKey = null, JsonElement? ErrorData = null);
 
 
-public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason);
+public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason,
+    JsonElement? UnavailableReasonData = null);
 public record ShopSaleQuoteResponse(ShopSaleQuoteData SaleQuote);

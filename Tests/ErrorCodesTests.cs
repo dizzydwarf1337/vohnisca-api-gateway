@@ -95,6 +95,39 @@ public class ErrorCodesTests
         Assert.Equal(JsonValueKind.Null, body.GetProperty("fieldErrors").ValueKind);
     }
 
+    // A deal and a transfer are asked for later, and a quote is no refusal: the reason is in the data of a successful answer.
+    [Fact]
+    public async Task Why_a_deal_a_transfer_and_a_sale_were_refused_reaches_the_browser_with_the_data()
+    {
+        // No string that looks like a date: in the data of an answer (unlike in a refusal) the client reads one as a date. No arg is one.
+        const string reason = """
+            {"code":"shop.not-enough-to-sell","text":"Not enough coin to cover the cost","args":{"item":{"name":"Стрелы","catalogKey":"item.arrows"},"needed":45,"half":2.5,
+             "reason":{"code":"item.broken","args":{"by":[{"term":"damageType.fire"},"Лира"]},"text":"It is broken"},"Kept_Case":null}}
+            """;
+        const string own = """{"id":"33333333-3333-4333-8333-333333333333","status":"failed","error":"Not enough coin to cover the cost","errorData":""" + reason + "}";
+        const string old = """{"id":"33333333-3333-4333-8333-333333333333","status":"failed","error":"In the master's words"}""";
+        await using var host = await GatewayHost.Start();
+        host.Answer("GetShopPurchase", $$"""{"shopPurchase":{{own}}}""");
+        host.Answer("ListStashDeposits", $$"""{"stashDeposits":[{{own}},{{old}}]}""");
+        host.AnswerData("GetCharacterById", $$"""
+            {"id":"{{Id}}","access":"owner","campaign":{"campaignId":"{{Id}}"},"campaignMemberships":[{"campaignId":"{{Id}}","status":"member"}],"items":[{"itemId":"{{Id}}"}]}
+            """);
+        host.Answer("GetCampaignCard", $$"""{"card":{"id":"{{Id}}","campaignId":"{{Id}}"} }""");
+        host.Answer("GetShopSaleQuote", $$"""{"saleQuote":{"basePrice":null,"price":null,"packSize":1,"priceSource":null,"unavailableReason":"No price","unavailableReasonData":{{reason}} } }""");
+
+        var deal = await host.Get($"/shop-purchases/{Id}");
+        var transfers = await host.Get($"/stashes/{Id}/deposits");
+        var quote = await host.Send(HttpMethod.Post, $"/campaign-shop-cards/{Id}/sale-quote", new { characterId = Id, itemRefId = Id });
+
+        Assert.Equal("Not enough coin to cover the cost", deal.GetProperty("error").GetString());
+        Same(reason, deal.GetProperty("errorData"));
+        Same(reason, transfers[0].GetProperty("errorData"));
+        // The master's own words, and what an older service answers, have none.
+        Assert.Equal(("In the master's words", JsonValueKind.Null), (transfers[1].GetProperty("error").GetString(), transfers[1].GetProperty("errorData").ValueKind));
+        Assert.Equal((200, "No price"), (quote.Status, quote.Body.GetProperty("value").GetProperty("unavailableReason").GetString()));
+        Same(reason, quote.Body.GetProperty("value").GetProperty("unavailableReasonData"));
+    }
+
     [Theory]
     // PHP writes no args as an empty list.
     [InlineData("""{"title":["The title is required."],"errorCode":"validation.failed","args":[],"fieldErrors":[{"field":"title","code":"validation.required","args":[],"text":"The title is required."}]}""", "validation.failed", "validation.required")]
