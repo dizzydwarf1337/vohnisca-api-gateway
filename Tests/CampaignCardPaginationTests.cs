@@ -2,11 +2,22 @@ using System.Reflection;
 using System.Text.Json;
 using Application.Interfaces.RpcClients;
 using Application.Queries.User.Campaign.Card.ListCampaignCards;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Tests;
 
 public class CampaignCardPaginationTests
 {
+    // Without a language the search is the campaign's own.
+    private static readonly IWorkshopRpcClient NoWorkshop = Unasked();
+
+    private static IWorkshopRpcClient Unasked()
+    {
+        var client = DispatchProxy.Create<IWorkshopRpcClient, ShopReplayTests.RpcProxy>();
+        ((ShopReplayTests.RpcProxy)(object)client).Call = (method, _) => throw new InvalidOperationException($"{method!.Name} must not be called");
+        return client;
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -48,7 +59,7 @@ public class CampaignCardPaginationTests
             Assert.Null(filters["containerId"]);
             return Task.FromResult(RpcResult<CardsResponse>.Success(payload));
         };
-        var response = await new ListCampaignCardsQueryHandler(client).Handle(request, default);
+        var response = await new ListCampaignCardsQueryHandler(client, NoWorkshop, NullLogger<ListCampaignCardsQueryHandler>.Instance).Handle(request, default);
         Assert.True(response.IsSuccess);
         Assert.Equal(1, calls);
         var http = JsonSerializer.SerializeToElement(response.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
@@ -80,7 +91,7 @@ public class CampaignCardPaginationTests
             if (specified) Assert.Equal(parent, filters["containerId"]);
             return Task.FromResult(RpcResult<CardsResponse>.Success(new([])));
         };
-        await new ListCampaignCardsQueryHandler(client).Handle(request, default);
+        await new ListCampaignCardsQueryHandler(client, NoWorkshop, NullLogger<ListCampaignCardsQueryHandler>.Instance).Handle(request, default);
     }
 
     [Fact]

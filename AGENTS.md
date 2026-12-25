@@ -54,6 +54,10 @@
   Character service — персонажи и `/info` (как заклинание у персонажа); его копия каталога
   обновляется из воркшопа сама (RabbitMQ). Сервисы между собой говорят только через RabbitMQ —
   gateway в эти связи не вмешивается.
+- **Язык каталога** — параметр `?locale=ru|en` (`BaseController.Locale`; любое другое значение — как без него):
+  словарь `GET /workshop/catalog/names`, поиск и копии каталога, поиск карточек кампании. Названия сервисы отдают
+  по-английски с ключом рядом (`catalogKey`), переводит клиент. Id совпадений (`CatalogMatches`) уходят только в сервис
+  кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
 

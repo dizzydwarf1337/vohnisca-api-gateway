@@ -1,4 +1,5 @@
 using Application.Queries.User.Catalog.GetBackgroundById;
+using Application.Queries.User.Catalog.GetCatalogNames;
 using Application.Queries.User.Catalog.GetClassById;
 using Application.Queries.User.Catalog.GetFeatureById;
 using Application.Queries.User.Catalog.GetItemById;
@@ -12,6 +13,8 @@ using Application.Queries.User.Catalog.ListFeatures;
 using Application.Queries.User.Catalog.ListItems;
 using Application.Queries.User.Catalog.ListRaces;
 using Application.Queries.User.Catalog.ListSpells;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using Application.Commands.User.Workshop.CreateItem;
 using Application.Commands.User.Workshop.CreateSpell;
@@ -22,6 +25,7 @@ using Application.Commands.User.Workshop.SetSpellVisibility;
 using Application.Commands.User.Workshop.UpdateItem;
 using Application.Commands.User.Workshop.UpdateSpell;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Net.Http.Headers;
 
 namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
 
@@ -29,6 +33,31 @@ namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
 // management screens; the users' own spells and items are made and changed here too.
 // Spell and item details windows (/info) come from the character service (how a character
 // has the spell).
+
+[Route("workshop/catalog")]
+public class CatalogNamesController : BaseController
+{
+    // The names change only with the workshop's release: the client keeps them and asks each time whether they are still the
+    // same (a release may come any day), which costs it a 304. Kept nowhere here: only the workshop checks the token.
+    [HttpGet("names")]
+    public async Task<IActionResult> GetNames()
+    {
+        var result = await Send(new GetCatalogNamesQuery { Locale = Locale });
+        if (!result.IsSuccess) return StatusCode(result.StatusCode, result);
+
+        var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        foreach (var (key, name) in result.Value.Names.OrderBy(n => n.Key, StringComparer.Ordinal))
+            hash.AppendData(Encoding.UTF8.GetBytes($"{key}\n{name}\n"));
+        // Weak: compressed or not, it is the same answer.
+        var tag = new EntityTagHeaderValue($"\"{result.Value.Locale}-{Convert.ToHexString(hash.GetHashAndReset(), 0, 16)}\"", isWeak: true);
+        var headers = Response.GetTypedHeaders();
+        headers.ETag = tag;
+        headers.CacheControl = new CacheControlHeaderValue { Private = true, NoCache = true };
+        return Request.GetTypedHeaders().IfNoneMatch.Any(t => t.Compare(tag, useStrongComparison: false))
+            ? StatusCode(StatusCodes.Status304NotModified)
+            : Ok(result);
+    }
+}
 
 [Route("races")]
 public class RaceController : BaseController
@@ -123,7 +152,7 @@ public class ItemController : BaseController
     [HttpGet("/workshop/items")]
     public Task<IActionResult> ListItems([FromQuery] int page = 1, [FromQuery] int pageSize = 100,
         [FromQuery] string? scope = null, [FromQuery] string? search = null)
-        => HandleResponse(new ListItemsQuery { Page = page, PageSize = pageSize, Scope = scope, Search = search });
+        => HandleResponse(new ListItemsQuery { Page = page, PageSize = pageSize, Scope = scope, Search = search, Locale = Locale });
 
     [HttpGet("{id:guid}")]
     [HttpGet("/workshop/items/{id:guid}")]
@@ -185,7 +214,7 @@ public class SpellController : BaseController
         => HandleResponse(new ListSpellsQuery
         {
             Page = page, PageSize = pageSize, Level = level, MaxLevel = maxLevel, ClassIds = classIds, NoReaction = noReaction,
-            Search = search, Scope = scope
+            Search = search, Scope = scope, Locale = Locale
         });
 
     [HttpGet("{id:guid}")]

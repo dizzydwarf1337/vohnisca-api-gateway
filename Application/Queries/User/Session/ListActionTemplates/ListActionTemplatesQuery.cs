@@ -13,4 +13,6 @@ public class ListActionTemplatesQuery : UserRequest<List<CreatureTemplateData>>
     public Guid Key { get; set; }
     public Guid? TargetTokenId { get; set; }
     public string? Search { get; set; }
+    // The language Search is written in.
+    public string? Locale { get; set; }
 }

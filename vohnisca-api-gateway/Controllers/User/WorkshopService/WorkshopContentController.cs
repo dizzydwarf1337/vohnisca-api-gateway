@@ -123,14 +123,14 @@ public class NpcController : BaseController
         [FromQuery] string[]? roles = null, [FromQuery] string[]? creatureTypes = null,
         [FromQuery] double[]? challengeRatings = null)
         => HandleResponse(new ListWorkshopNpcsQuery
-        { Page = page, PageSize = pageSize, Mine = mine, Scope = scope, Search = search,
+        { Page = page, PageSize = pageSize, Mine = mine, Scope = scope, Search = search, Locale = Locale,
             Role = role, CreatureType = creatureType, ChallengeRating = challengeRating,
             Roles = roles, CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings });
 
     [HttpPost("{id:guid}/copy")]
     public Task<IActionResult> CopyNpc(Guid id)
         => HandleResponse(new WorkshopBuilderRequest
-        { Method = "CopyNpc", Body = JsonSerializer.SerializeToElement(new { npcId = id }) });
+        { Method = "CopyNpc", Body = JsonSerializer.SerializeToElement(new { npcId = id, locale = Locale }) });
 
     // The NPC builder, two halves of one record: the bestiary stat block, or "as a character"
     // (race + class + level). The payload is the workshop's draft and the workshop validates it.

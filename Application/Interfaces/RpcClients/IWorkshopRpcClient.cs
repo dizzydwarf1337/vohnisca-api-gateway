@@ -1,3 +1,4 @@
+using Application.Queries.User.Catalog.ListItems;
 using Application.Queries.User.Catalog.ListSpells;
 using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
@@ -55,10 +56,14 @@ public interface IWorkshopRpcClient
     Task<RpcResult<BackgroundDetail>> GetBackgroundById(Guid id, string token);
     Task<RpcResult<PaginationResponse<FeatureListRow>>> ListFeatures(int page, int pageSize, bool onlySelectableAsFeat, string token);
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token);
+    Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(ListItemsQuery query, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
     Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
+
+    // The catalog's names in a language, by CatalogKey (none in English), and the entries a search by them finds.
+    Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token);
+    Task<RpcResult<CatalogNameMatches>> MatchCatalogNames(string? locale, string search, string token, CancellationToken ct);
 
     // The users' own spells and items
     Task<RpcResult<CreatedContent>> CreateSpell(CreateWorkshopSpellCommand request, string token);
@@ -100,6 +105,10 @@ public interface IWorkshopRpcClient
     // The class builder (WorkshopBuilderRequest): JSON in, JSON out.
     Task<RpcResult<System.Text.Json.JsonElement>> Builder(string method, System.Text.Json.JsonElement request, string token);
 }
+
+public record CatalogNamesData(string Locale, Dictionary<string, string> Names);
+
+public record CatalogNameMatches(List<Guid> EntryIds);
 
 public record CreatedContent(Guid Id);
 

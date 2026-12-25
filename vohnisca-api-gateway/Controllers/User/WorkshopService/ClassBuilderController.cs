@@ -28,7 +28,7 @@ public class ClassBuilderController : BaseController
 
     [HttpGet("classes")]
     public Task<IActionResult> ListClasses([FromQuery] string? scope, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-        => Call("ListClasses", new { scope, search, pagination = Page(page, pageSize) });
+        => Call("ListClasses", new { scope, search, locale = Locale, pagination = Page(page, pageSize) });
 
     [HttpGet("classes/{id:guid}")]
     public Task<IActionResult> GetClass(Guid id) => Call("GetClassById", new { id });
@@ -50,7 +50,7 @@ public class ClassBuilderController : BaseController
     [HttpGet("subclasses")]
     public Task<IActionResult> ListSubclasses([FromQuery] Guid? classId, [FromQuery] string? scope, [FromQuery] string? search,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-        => Call("ListSubclasses", new { classId, scope, search, pagination = Page(page, pageSize) });
+        => Call("ListSubclasses", new { classId, scope, search, locale = Locale, pagination = Page(page, pageSize) });
 
     [HttpGet("subclasses/{id:guid}")]
     public Task<IActionResult> GetSubclass(Guid id) => Call("GetSubclassById", new { id });

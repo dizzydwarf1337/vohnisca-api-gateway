@@ -45,7 +45,7 @@ public class CampaignCardController : BaseController
         {
             CampaignId = id, Kind = kind, ChapterId = chapterId,
             AllChapters = !Request.Query.ContainsKey("chapterId"), Page = page, PageSize = pageSize,
-            Paged = paged, Search = search, Visibility = visibility, Roles = roles,
+            Paged = paged, Search = search, Locale = Locale, Visibility = visibility, Roles = roles,
             CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings, ItemMode = itemMode,
             ContainerId = containerId, FilterContainer = Request.Query.ContainsKey("containerId")
         });

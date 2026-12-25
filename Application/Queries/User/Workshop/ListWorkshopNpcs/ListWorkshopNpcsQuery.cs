@@ -12,6 +12,8 @@ public class ListWorkshopNpcsQuery : UserRequest<PaginationResponse<WorkshopNpcR
     // "all" by default (what the viewer can see); also "mine", "system", "global" — the workshop decides.
     public string? Scope { get; set; }
     public string? Search { get; set; }
+    // The language Search is written in.
+    public string? Locale { get; set; }
     public string? Role { get; set; }
     public string? CreatureType { get; set; }
     public double? ChallengeRating { get; set; }

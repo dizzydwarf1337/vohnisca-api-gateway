@@ -8,5 +8,7 @@ public class SearchCampaignQuery : UserRequest<JsonElement?>
 {
     [JsonIgnore] public Guid CampaignId { get; set; }
     public string? Q { get; set; }
+    // The language Q is written in.
+    public string? Locale { get; set; }
     public int? Limit { get; set; }
 }

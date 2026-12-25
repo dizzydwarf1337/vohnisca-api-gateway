@@ -1,3 +1,4 @@
+using Application.Queries.User.Catalog.ListItems;
 using Application.Queries.User.Catalog.ListSpells;
 using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
@@ -83,12 +84,13 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token)
         => SendData<FeatureDetail>("GetFeatureById", new { Id = id }, token);
 
-    public Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token)
+    public Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(ListItemsQuery query, string token)
         => SendData<PaginationResponse<ItemListRow>>("ListItems", new
         {
-            Pagination = new { Page = page, PageSize = pageSize },
-            Scope = scope,
-            Search = search,
+            Pagination = new { query.Page, query.PageSize },
+            query.Scope,
+            query.Search,
+            query.Locale,
         }, token);
 
     public Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token)
@@ -99,12 +101,18 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             "ListSpells",
             new
             {
-                Pagination = new { query.Page, query.PageSize }, query.Level, query.MaxLevel, query.ClassIds, query.NoReaction, query.Search, query.Scope
+                Pagination = new { query.Page, query.PageSize }, query.Level, query.MaxLevel, query.ClassIds, query.NoReaction, query.Search, query.Scope, query.Locale
             },
             token);
 
     public Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token)
         => SendData<SpellDetail>("GetSpellById", new { Id = id }, token);
+
+    public Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token)
+        => SendData<CatalogNamesData>("GetCatalogNames", new { Locale = locale }, token);
+
+    public Task<RpcResult<CatalogNameMatches>> MatchCatalogNames(string? locale, string search, string token, CancellationToken ct)
+        => SendData<CatalogNameMatches>("MatchCatalogNames", new { Locale = locale, Search = search }, token, ct: ct);
 
 
     // --- The users' own spells and items ---
@@ -212,6 +220,7 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             Mine = request.Mine,
             Scope = request.Scope,
             Search = request.Search,
+            Locale = request.Locale,
             Role = request.Role,
             CreatureType = request.CreatureType,
             ChallengeRating = request.ChallengeRating,

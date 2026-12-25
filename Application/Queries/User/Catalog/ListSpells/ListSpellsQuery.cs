@@ -13,5 +13,7 @@ public class ListSpellsQuery : UserRequest<PaginationResponse<SpellListRow>>
     public List<Guid>? ClassIds { get; set; }
     public bool NoReaction { get; set; }
     public string? Search { get; set; }
+    // The language Search is written in.
+    public string? Locale { get; set; }
     public string? Scope { get; set; }
 }

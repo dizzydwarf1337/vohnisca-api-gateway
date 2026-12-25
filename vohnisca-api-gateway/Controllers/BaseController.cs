@@ -1,6 +1,7 @@
 using Application.Queries.User.Workshop;
 using vohnisca_api_gateway.Core.Requests;
 using Application.Core.ApiResponse;
+using Application.Core.Localization;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,6 +13,10 @@ public class BaseController : Controller
 {
     private IMediator? _mediator;
     private IMediator Mediator => _mediator ??= HttpContext.RequestServices.GetRequiredService<IMediator>();
+
+    // The language the client asks in (?locale=): the names of the catalog, its search and its copies. Anything but one
+    // supported value is none.
+    protected string? Locale => Request.Query["locale"] is [var locale] ? SupportedLocale.Of(locale) : null;
 
     protected async Task<IActionResult> HandleResponse<T>(IRequest<ApiResponse<T>> command)
     {

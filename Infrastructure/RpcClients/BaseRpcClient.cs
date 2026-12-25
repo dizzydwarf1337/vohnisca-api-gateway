@@ -30,7 +30,8 @@ public abstract class BaseRpcClient
         Func<T, string?>? getErrorMessage = null,
         Func<T, int>? getStatusCode = null,
         string? idempotencyKey = null,
-        IReadOnlyDictionary<string, string>? headers = null)
+        IReadOnlyDictionary<string, string>? headers = null,
+        CancellationToken ct = default)
     {
         try
         {
@@ -42,8 +43,8 @@ public abstract class BaseRpcClient
             if (!string.IsNullOrEmpty(idempotencyKey)) request.Headers.Add("Idempotency-Key", idempotencyKey);
             foreach (var (name, value) in headers ?? new Dictionary<string, string>()) request.Headers.Add(name, value);
 
-            using var answer = await Http.SendAsync(request);
-            var text = await answer.Content.ReadAsStringAsync();
+            using var answer = await Http.SendAsync(request, ct);
+            var text = await answer.Content.ReadAsStringAsync(ct);
             if (!answer.IsSuccessStatusCode && !text.TrimStart().StartsWith('{'))
                 throw new HttpRequestException($"The service answered {(int)answer.StatusCode} {answer.ReasonPhrase}");
             var reply = JObject.Parse(text);
