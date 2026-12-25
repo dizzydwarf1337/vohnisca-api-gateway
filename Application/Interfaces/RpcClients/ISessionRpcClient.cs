@@ -44,6 +44,7 @@ using Application.Commands.User.Session.UseNpcAction;
 using Application.Commands.User.Session.UseItemCapability;
 using Application.Commands.User.Session.SetRestChoices;
 using Application.Commands.User.Session.DismissEntity;
+using Application.Commands.User.Session.SubmergeSceneToken;
 using Application.Commands.User.Session.TouchMarker;
 using Application.Commands.User.Session.UseRemedy;
 using Application.Commands.User.Session.UseAid;
@@ -155,6 +156,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionSceneData>> SetSceneLock(SetSceneLockCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetObjectToughness(SetObjectToughnessCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetBreakableWalls(SetBreakableWallsCommand request, string token);
+    Task<RpcResult<SessionSceneData>> SubmergeSceneToken(SubmergeSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetWallPiece(SetWallPieceCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetContainerContents(SetContainerContentsCommand request, string token);
     Task<RpcResult<SessionData>> UseDoor(UseDoorCommand request, string token);
@@ -767,12 +769,16 @@ public record SceneLockData(bool Locked, int? Dc, int? BreakDc, Guid? KeyItemId,
 // As an object: Ac (the GM's to know), Hp of MaxHp (what it takes to break).
 // Side: set in that side of its square ("n", "e", "s", "w" — a thin door); Material: its look.
 public record SceneDoorData(Guid Id, int Col, int Row, bool Open, bool Broken, SceneLockData? Lock, int? Ac = null, int Hp = 0, int MaxHp = 0,
-    string? Side = null, string Material = "wood");
+    string? Side = null, string Material = "wood",
+    // "double" | "portcullis" (barred, seen through) | "secret"; Hidden: a secret door only the GM knows of.
+    string? Kind = null, bool Hidden = false);
 
 // A container (a chest, a pile): what's in it (for players once someone opened it).
 public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null);
 
-public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0);
+public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0,
+    // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest).
+    string? Look = null);
 
 // What the GM sets on a lock, and in a container.
 public record LockSettingsData(bool Locked, int Dc, int? BreakDc, Guid? KeyItemId);
@@ -785,10 +791,12 @@ public record ContentRowData(Guid ItemId, int Quantity);
 // burns for a few rounds.
 public record SceneTerrainData(
     Guid Id, string Name, string Color, List<int[]> Cells, ZoneEffectData Effect, bool Hidden, bool FromItem, bool Fuel, bool Gatherable, bool BurnsOut,
-    // "water" | "ice" | "brush" | "fire": what fire, cold and water do to it.
+    // "water" | "ice" | "brush" | "fire" | "lava" | "swamp" | "rubble": what fire, cold and water do to it.
     string? Material = null,
     // Water that runs (a river).
-    bool Running = false);
+    bool Running = false,
+    // Water one swims in, and may go under (SubmergeSceneToken).
+    bool Deep = false);
 
 // What a zone does to a creature in it: when (entering, the start or the end of its turn
 // there), its save and DC, damage (dice and type; half on a save if HalfOnSave), a
@@ -900,7 +908,9 @@ public record SceneTokenData(
     // What of its a spell can be cast into by whoever touches it (CastSpellCommand.StoreIn).
     List<SpellStoreData>? Stores = null,
     // The GM's alone: what the statblock leaves to them once (Draconic Origin); Value null: not picked yet.
-    List<TokenChoiceData>? Choices = null);
+    List<TokenChoiceData>? Choices = null,
+    // Under deep water; AirSeconds: how long its breath lasts yet (null: it needs none, or it isn't the viewer's).
+    bool Submerged = false, int? AirSeconds = null);
 
 public record TokenChoiceData(Guid Key, string Label, List<TokenChoiceAnswerData> Answers, int? Value = null);
 public record TokenChoiceAnswerData(int Value, string Name);
@@ -1111,7 +1121,9 @@ public record AidData(string Id, string Label, string Cost, int ReachFeet, strin
 
 // Closed, Slow: applied in a fight, to whoever moves it — the tokens whose spaces it can't enter, and those whose spaces are Difficult Terrain to it.
 // Shares: whose space it may stop in; Passage: how its own body goes (null: as any does).
-public record TokenMovementData(bool IgnoresDifficultTerrain, List<Guid>? Closed = null, List<Guid>? Slow = null, List<Guid>? Shares = null, TokenPassageData? Passage = null);
+public record TokenMovementData(bool IgnoresDifficultTerrain, List<Guid>? Closed = null, List<Guid>? Slow = null, List<Guid>? Shares = null, TokenPassageData? Passage = null,
+    // Water costs it no foot more (a Swim Speed, walking on water).
+    bool Swims = false);
 public record TokenPassageData(bool Narrow, bool Objects, bool Climbs, bool Rock, int RockCost, bool OnIce, bool InWebs, bool Straight = false);
 
 // An NPC's defenses a feature of the viewer's tells (Hunter's Lore), while its sheet isn't shown.

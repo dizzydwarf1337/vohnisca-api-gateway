@@ -25,4 +25,6 @@ public class AddSceneTokenCommand : UserRequest<SessionSceneData>
     public string? Team { get; set; }
     // Saving throw bonuses by ability ("dexterity": 2).
     public Dictionary<string, int>? Saves { get; set; }
+    // What a container is (SceneContainerData.Look).
+    public string? Look { get; set; }
 }

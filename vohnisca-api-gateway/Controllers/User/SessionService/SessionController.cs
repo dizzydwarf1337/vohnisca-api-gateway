@@ -70,6 +70,7 @@ using Application.Commands.User.Session.UseNpcAction;
 using Application.Commands.User.Session.UseItemCapability;
 using Application.Commands.User.Session.SetRestChoices;
 using Application.Commands.User.Session.DismissEntity;
+using Application.Commands.User.Session.SubmergeSceneToken;
 using Application.Commands.User.Session.TouchMarker;
 using Application.Commands.User.Session.UseRemedy;
 using Application.Commands.User.Session.UseAid;
@@ -1104,6 +1105,16 @@ public class SessionController : BaseController
     public Task<IActionResult> SetBreakableWalls(Guid id, SetBreakableWallsCommand command)
     {
         command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // Under deep water, or up to its surface (its player, or the GM).
+    [HttpPut]
+    [Route("sessions/{id:guid}/scene/tokens/{tokenId:guid}/submerged")]
+    public Task<IActionResult> SubmergeSceneToken(Guid id, Guid tokenId, SubmergeSceneTokenCommand command)
+    {
+        command.SessionId = id;
+        command.TokenId = tokenId;
         return HandleResponse(command);
     }
 

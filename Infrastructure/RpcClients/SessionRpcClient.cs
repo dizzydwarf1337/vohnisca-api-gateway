@@ -70,6 +70,7 @@ using Application.Commands.User.Session.UseNpcAction;
 using Application.Commands.User.Session.UseItemCapability;
 using Application.Commands.User.Session.SetRestChoices;
 using Application.Commands.User.Session.DismissEntity;
+using Application.Commands.User.Session.SubmergeSceneToken;
 using Application.Commands.User.Session.TouchMarker;
 using Application.Commands.User.Session.UseRemedy;
 using Application.Commands.User.Session.UseAid;
@@ -282,6 +283,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> SetBreakableWalls(SetBreakableWallsCommand request, string token)
         => SendData<SessionSceneData>("SetBreakableWalls", request, token);
+
+    public Task<RpcResult<SessionSceneData>> SubmergeSceneToken(SubmergeSceneTokenCommand request, string token)
+        => SendData<SessionSceneData>("SubmergeSceneToken", request, token);
 
     public Task<RpcResult<SessionSceneData>> SetWallPiece(SetWallPieceCommand request, string token)
         => SendData<SessionSceneData>("SetWallPiece", request, token);
