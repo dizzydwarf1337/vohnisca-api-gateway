@@ -45,7 +45,11 @@
 - **Раскладка по сервисам:** `Commands|Queries/<Public|User|Admin>/<Сервис>/<Действие>/`,
   контроллеры пользователя — `Controllers/User/<Сервис>Service/` (`Public/Auth`, `Admin/Mail` — свои).
 - Поле массива в RPC-DTO называется `Data`. `RpcResult<T>` → `ApiResponse<T>` только через `.ToApiResponse(...)`.
-- **`ApiResponse<T>` (isSuccess/value/error/statusCode) не менять без синхронизации с фронтом.**
+- **`ApiResponse<T>` (isSuccess/value/error/statusCode/errorCode/args/fieldErrors) не менять без синхронизации с фронтом.**
+- **Коды ошибок.** Код, args и ошибки полей сервиса едут одним значением `ApiError` (`RpcResult.Error`): отказ сервиса
+  отдавать через `.ToApiResponse(...)` или `ApiResponse<T>.From(result)`, не собирать заново из текста. Свои отказы
+  gateway - только из `Application/Core/ApiResponse/Errors.cs`; выпущенный код и имена args не меняются. Текст исключения и
+  адрес сервиса в ответ не попадают, они в журнале (`BaseRpcClient`).
 - Порты downstream — в `appsettings.Development.json` (`RpcServices`): Mail 5001, Auth 8876, User 8877,
   Campaign 8878, Character 5040, Session 5060, Workshop 5070. CORS — только `localhost`.
 - **Каталог правил — workshop service** (`WorkshopRpcClient`, `Controllers/User/WorkshopService`):

@@ -9,7 +9,7 @@ public class DecideDepositCommandHandler(ICampaignRpcClient campaigns)
 {
     public async Task<ApiResponse<StashDepositData>> Handle(DecideDepositCommand request, CancellationToken ct)
     {
-        if (request.DepositId == Guid.Empty) return ApiResponse<StashDepositData>.Failure("Deposit is required", 400);
+        if (request.DepositId == Guid.Empty) return ApiResponse<StashDepositData>.Failure(Errors.Required.Saying("Deposit is required"), 400);
         var result = await campaigns.DecideStashDeposit(request.DepositId, request.Approve, request.Token);
         return result.ToApiResponse(x => x.StashDeposit!, "Could not decide the deposit");
     }

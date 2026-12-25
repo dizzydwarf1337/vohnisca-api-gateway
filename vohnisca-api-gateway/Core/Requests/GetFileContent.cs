@@ -1,9 +1,11 @@
+using Application.Core.ApiResponse;
 using ImageMagick;
 
 namespace vohnisca_api_gateway.Core.Requests;
 
-public sealed class PictureException(string message, int status = 400) : Exception(message)
+public sealed class PictureException(ApiError error, int status = 400) : Exception(error.Text)
 {
+    public ApiError Error { get; } = error;
     public int Status { get; } = status;
 }
 
@@ -29,7 +31,7 @@ public static class GetFileContent
     public static async Task<byte[]> CompressAsync(IFormFile file, CancellationToken ct)
     {
         if (file.Length is <= 0 or > InputLimit)
-            throw new PictureException("Choose a non-empty image up to 10 MiB.");
+            throw new PictureException(file.Length <= 0 ? Errors.ImageEmpty : Errors.ImageTooLarge.Saying(Errors.ImageEmpty.Text));
         await using var stream = file.OpenReadStream();
         return await CompressAsync(stream, file.ContentType, ct);
     }
@@ -37,11 +39,11 @@ public static class GetFileContent
     public static async Task<byte[]> CompressAsync(Stream stream, string mime, CancellationToken ct)
     {
         if (!stream.CanSeek || stream.Length is <= 0 or > InputLimit)
-            throw new PictureException("Choose an image up to 10 MiB.");
+            throw new PictureException(Errors.ImageTooLarge.Saying("Choose an image up to 10 MiB."));
         if (mime is not ("image/jpeg" or "image/png" or "image/webp" or "image/gif"))
-            throw new PictureException("Choose a JPEG, PNG, GIF or WebP.");
+            throw new PictureException(Errors.ImageFormat);
         if (!await Slots.WaitAsync(0, ct))
-            throw new PictureException("Image processing is busy. Please retry.", 429);
+            throw new PictureException(Errors.ImageBusy, 429);
         var largeSlot = false;
         try
         {
@@ -51,7 +53,7 @@ public static class GetFileContent
             // The format is settled by our own reading of the signature, before ImageMagick sees a byte: it is then told
             // that one coder, so it never picks one by content (SVG, MVG, MSL, PostScript... are never reached).
             if (Sniff(data) is not { } format || MimeOf(format) != mime)
-                throw new PictureException("Choose a JPEG, PNG, GIF or WebP matching its file type.");
+                throw new PictureException(Errors.ImageFormatMismatch);
             var settings = new MagickReadSettings { Format = format, FrameIndex = 0, FrameCount = 2 };
 
             uint width, height;
@@ -60,11 +62,11 @@ public static class GetFileContent
                 // Ping reads the headers, not the raster.
                 probe.Ping(data, settings);
                 if (probe.Count != 1)
-                    throw new PictureException("Choose a still image. Animated pictures are not supported.");
+                    throw new PictureException(Errors.ImageAnimated);
                 (width, height) = (probe[0].Width, probe[0].Height);
             }
             if ((long)width * height > MaxPixels || Math.Max(width, height) > MaxSide)
-                throw new PictureException("The image must be at most 32 MP and 8192 pixels per side.");
+                throw new PictureException(Errors.ImageDimensions);
 
             if ((long)width * height > 16_000_000)
             {
@@ -74,7 +76,7 @@ public static class GetFileContent
             using var images = new MagickImageCollection();
             images.Read(data, settings);
             if (images.Count != 1)
-                throw new PictureException("Choose a still image. Animated pictures are not supported.");
+                throw new PictureException(Errors.ImageAnimated);
             var image = images[0];
             // EXIF orientation first, then every profile (EXIF, ICC, XMP, IPTC) and comment goes: storage keeps none.
             image.AutoOrient();
@@ -91,12 +93,12 @@ public static class GetFileContent
                 if (buffer.Length <= Target)
                     return buffer.ToArray();
             }
-            throw new PictureException("Could not optimize this image safely. Choose another picture.");
+            throw new PictureException(Errors.ImageNotOptimized);
         }
         catch (Exception e) when (e is MagickException or NotSupportedException or ArgumentException
             or IOException or OverflowException)
         {
-            throw new PictureException("Could not decode this picture. Choose a valid JPEG, PNG, GIF or WebP.");
+            throw new PictureException(Errors.ImageUnreadable);
         }
         finally
         {

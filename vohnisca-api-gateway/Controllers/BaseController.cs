@@ -44,11 +44,11 @@ public class BaseController : Controller
                 : (await GetFileContent.CompressAsync(file, ct), "image/webp", null);
 
         if (file != null || !Guid.TryParse(value, out var id) || id == Guid.Empty)
-            throw new PictureException("Choose one picture from the library or upload a file.");
+            throw new PictureException(Errors.ImageSource);
 
         var result = await Send(new ResolveImage { ImageId = id, Purpose = purpose == "attachment" ? "reference" : purpose });
         if (!result.IsSuccess || result.Value is null)
-            throw new PictureException("Picture unavailable. Choose another picture.",
+            throw new PictureException(new ApiError("Picture unavailable. Choose another picture.", result.ErrorCode ?? Errors.ImageUnavailable.Code, result.Args),
                 result.IsSuccess ? 404 : result.StatusCode);
 
         var picture = result.Value;
@@ -57,7 +57,7 @@ public class BaseController : Controller
         if (purpose != "copy" && picture.Url is { Length: > 0 } url && picture.Data is null)
             return (null, null, url);
         if (picture.Data is not { Length: > 0 } data || picture.MimeType is null)
-            throw new PictureException("This picture is unavailable.", 404);
+            throw new PictureException(Errors.ImageUnavailable.Saying("This picture is unavailable."), 404);
 
         // A private campaign attachment needs its own ACL. Never re-upload the original to R2.
         if (picture.MimeType == "image/webp" && data.Length <= 300 * 1024)

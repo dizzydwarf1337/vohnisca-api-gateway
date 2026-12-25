@@ -7,14 +7,22 @@ public static class HttpRpcClients
 {
     public static IServiceCollection AddHttpRpcClients(this IServiceCollection services)
     {
-        services.AddScoped<IAuthRpcClient, AuthRpcClient>();
-        services.AddScoped<IMailRpcClient, MailRpcClient>();
-        services.AddScoped<IUserRpcClient, UserRpcClient>();
-        services.AddScoped<ICampaignRpcClient, CampaignRpcClient>();
-        services.AddScoped<ICharacterRpcClient, CharacterRpcClient>();
-        services.AddScoped<ISessionRpcClient, SessionRpcClient>();
-        services.AddScoped<IWorkshopRpcClient, WorkshopRpcClient>();
+        services.AddRpcClient<IAuthRpcClient, AuthRpcClient>();
+        services.AddRpcClient<IMailRpcClient, MailRpcClient>();
+        services.AddRpcClient<IUserRpcClient, UserRpcClient>();
+        services.AddRpcClient<ICampaignRpcClient, CampaignRpcClient>();
+        services.AddRpcClient<ICharacterRpcClient, CharacterRpcClient>();
+        services.AddRpcClient<ISessionRpcClient, SessionRpcClient>();
+        services.AddRpcClient<IWorkshopRpcClient, WorkshopRpcClient>();
 
         return services;
     }
+
+    private static void AddRpcClient<TService, TClient>(this IServiceCollection services) where TService : class where TClient : BaseRpcClient, TService
+        => services.AddScoped<TService>(provider =>
+        {
+            var client = ActivatorUtilities.CreateInstance<TClient>(provider);
+            client.Logger = provider.GetRequiredService<ILogger<TClient>>();
+            return client;
+        });
 }

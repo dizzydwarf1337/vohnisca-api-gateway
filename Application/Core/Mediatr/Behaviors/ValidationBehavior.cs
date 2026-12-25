@@ -1,4 +1,5 @@
 using Application.Core.ApiResponse;
+using Application.Core.Validation;
 using FluentValidation;
 using MediatR;
 
@@ -28,7 +29,7 @@ public class ValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TReques
 
         var error = string.Join("; ", failures.Select(f => f.ErrorMessage));
 
-        if (ApiResponse<object>.Failure(error) is TResponse r)
+        if (ApiResponse<object>.Failure(ValidationErrors.Of(failures, error)) is TResponse r)
             return r;
 
         return await next(cancellationToken);

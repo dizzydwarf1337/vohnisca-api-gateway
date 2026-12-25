@@ -23,10 +23,10 @@ public class PickItemCardCommandHandler : IRequestHandler<PickItemCardCommand, A
     {
         var character = await _characterRpcClient.GetCharacterById(request.CharacterId, request.Token);
         if (!character.IsSuccess || character.Data is null)
-            return ApiResponse<CampaignCardData>.Failure(character.Error ?? "Character not found", 404);
+            return ApiResponse<CampaignCardData>.From(character, Errors.CharacterNotFound, 404);
 
         if (!string.Equals(character.Data.Access, OwnerAccess, StringComparison.OrdinalIgnoreCase))
-            return ApiResponse<CampaignCardData>.Failure("The character belongs to another user", 403);
+            return ApiResponse<CampaignCardData>.Failure(Errors.CharacterNotYours, 403);
 
         var result = await _campaignRpcClient.PickItemCard(request.CardId, request.CharacterId, request.Token);
         return result.ToApiResponse(x => x.Card, "Error picking item card");

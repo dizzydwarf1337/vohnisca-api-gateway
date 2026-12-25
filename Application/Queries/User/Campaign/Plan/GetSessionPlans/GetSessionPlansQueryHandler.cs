@@ -18,9 +18,9 @@ public class GetSessionPlansQueryHandler : IRequestHandler<GetSessionPlansQuery,
         var call = new PlanCall(request.CampaignId, null)
             .With("sessionId", request.SessionId);
         var table = await PlanTable.Read(_sessions, request.CampaignId, request.Token!);
-        if (!table.IsSuccess) return ApiResponse<JsonElement?>.Failure(table.Error!, table.StatusCode);
+        if (!table.IsSuccess) return ApiResponse<JsonElement?>.From(table);
         if (table.Data is not { } open || open.SessionId != request.SessionId)
-            return ApiResponse<JsonElement?>.Failure(PlanTable.NotOpen, 409);
+            return ApiResponse<JsonElement?>.Failure(Errors.SessionNotOpen, 409);
         call.With("table", table.Data?.Param());
         return (await _campaign.GetSessionPlans(call, request.Token!)).ToApiResponse(r => (JsonElement?)r.GetProperty("sessionPlans"), "Error in GetSessionPlans");
     }

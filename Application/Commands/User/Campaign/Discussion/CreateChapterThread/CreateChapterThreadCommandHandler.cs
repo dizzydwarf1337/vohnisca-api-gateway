@@ -15,11 +15,11 @@ public class CreateChapterThreadCommandHandler : IRequestHandler<CreateChapterTh
     {
         var chapter = await _campaignRpcClient.GetChapter(request.ChapterId, request.Token);
         if (!chapter.IsSuccess || chapter.Data is null)
-            return ApiResponse<ThreadData>.Failure(chapter.Error ?? "Chapter not found", 404);
+            return ApiResponse<ThreadData>.From(chapter, Errors.ChapterNotFound, 404);
 
         var campaignId = Guid.TryParse(chapter.Data.Chapter.CampaignId, out var parsed) ? parsed : Guid.Empty;
         if (campaignId == Guid.Empty)
-            return ApiResponse<ThreadData>.Failure("Chapter has no campaign", 404);
+            return ApiResponse<ThreadData>.Failure(Errors.ChapterNotFound.Saying("Chapter has no campaign"), 404);
 
         var result = await _campaignRpcClient.CreateThread(
             campaignId, request.ChapterId, request.Title, request.Visibility, request.Token);

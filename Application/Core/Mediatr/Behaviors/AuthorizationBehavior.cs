@@ -36,7 +36,7 @@ public class AuthorizationBehavior<TRequest, TResponse> : IPipelineBehavior<TReq
     // only a request that answers with exactly that, and every other one ended as a 500).
     private static readonly Func<TResponse>? Refuse = typeof(TResponse) is { IsGenericType: true } type
         && type.GetGenericTypeDefinition() == typeof(ApiResponse<>)
-        ? () => (TResponse)type.GetMethod(nameof(ApiResponse<object>.Failure))!.Invoke(null, ["Unauthorized", 401])!
+        ? () => (TResponse)type.GetMethod(nameof(ApiResponse<object>.Failure))!.Invoke(null, [Errors.Unauthorized, 401])!
         : null;
 
     private static TResponse Unauthorized()

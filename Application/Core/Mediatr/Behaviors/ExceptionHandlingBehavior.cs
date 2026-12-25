@@ -22,7 +22,7 @@ public class ExceptionHandlingBehavior<TRequest, TResponse> : IPipelineBehavior<
         {
             _logger.LogError(ex, "Unhandled exception for {RequestType}", typeof(TRequest).Name);
 
-            if (ApiResponse<object>.Failure("An unexpected error occurred", 500) is TResponse r)
+            if (ApiResponse<object>.Failure(Errors.Unexpected, 500) is TResponse r)
                 return r;
 
             throw;

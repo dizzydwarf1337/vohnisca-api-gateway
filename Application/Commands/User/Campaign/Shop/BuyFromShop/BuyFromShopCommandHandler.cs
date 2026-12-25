@@ -23,17 +23,17 @@ public class BuyFromShopCommandHandler : IRequestHandler<BuyFromShopCommand, Api
         var replay = await ShopReplay.Find(_campaignRpcClient, request.CardId, "purchase", input, request.IdempotencyKey, request.Token);
         if (replay is not null) return replay;
         if (request.CharacterId.HasValue == request.StashId.HasValue)
-            return ApiResponse<ShopPurchaseData>.Failure("Choose one character or stash", 400);
+            return ApiResponse<ShopPurchaseData>.Failure(Errors.ShopRecipient, 400);
         if (request.CharacterId is { } characterId)
         {
             var own = await ShopCharacterGuard.Own(_characters, characterId, request.Token);
             if (!own.IsSuccess || own.Data is null)
-                return ApiResponse<ShopPurchaseData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+                return ApiResponse<ShopPurchaseData>.From(own, Errors.ServiceUnavailable.Saying("Character unavailable"));
             var shop = await _campaignRpcClient.GetCampaignCard(request.CardId, request.Token);
             if (!shop.IsSuccess || shop.Data is null)
-                return ApiResponse<ShopPurchaseData>.Failure(shop.Error ?? "Shop unavailable", shop.StatusCode);
+                return ApiResponse<ShopPurchaseData>.From(shop, Errors.ServiceUnavailable.Saying("Shop unavailable"));
             if (!own.Data.IsMemberOf(shop.Data.Card.CampaignId))
-                return ApiResponse<ShopPurchaseData>.Failure("The character must belong to this campaign", 403);
+                return ApiResponse<ShopPurchaseData>.Failure(Errors.CharacterNotInCampaign, 403);
         }
         var result = await _campaignRpcClient.BuyFromShop(
             request.CardId, request.GoodId, request.Quantity, request.CharacterId, request.Token, request.StashId, request.IdempotencyKey);

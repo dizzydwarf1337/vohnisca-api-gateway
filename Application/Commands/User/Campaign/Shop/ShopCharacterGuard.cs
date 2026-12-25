@@ -1,3 +1,4 @@
+using Application.Core.ApiResponse;
 using Application.Interfaces.RpcClients;
 
 namespace Application.Commands.User.Campaign.Shop;
@@ -9,6 +10,6 @@ internal static class ShopCharacterGuard
         var result = await characters.GetCharacterById(id, token);
         if (!result.IsSuccess || result.Data is null) return result;
         return string.Equals(result.Data.Access, "owner", StringComparison.OrdinalIgnoreCase)
-            ? result : RpcResult<CharacterSheetData>.Failure("The character belongs to another user", 403);
+            ? result : RpcResult<CharacterSheetData>.Failure(Errors.CharacterNotYours, 403);
     }
 }

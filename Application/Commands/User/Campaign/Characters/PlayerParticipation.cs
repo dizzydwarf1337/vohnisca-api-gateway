@@ -33,15 +33,15 @@ public class PlayerParticipationHandlers(ICampaignRpcClient campaigns, ICharacte
         // Campaign resolves the actor from the authenticated token. Never trust a client-supplied user id.
         var participation = await campaigns.RequirePlayerParticipation(request.CampaignId, request.Token);
         if (!participation.IsSuccess)
-            return ApiResponse<CharacterCampaignMembership>.Failure(
-                participation.Error ?? "Join this campaign as a player first", participation.StatusCode);
+            return ApiResponse<CharacterCampaignMembership>.From(participation,
+                Errors.PlayerRequired.Saying("Join this campaign as a player first"));
 
         if (participation.Data?.IsSuccess != true)
-            return ApiResponse<CharacterCampaignMembership>.Failure("Player participation required", 403);
+            return ApiResponse<CharacterCampaignMembership>.Failure(Errors.PlayerRequired, 403);
 
         var own = await ShopCharacterGuard.Own(characters, request.CharacterId, request.Token);
         if (!own.IsSuccess || own.Data is null)
-            return ApiResponse<CharacterCampaignMembership>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+            return ApiResponse<CharacterCampaignMembership>.From(own, Errors.ServiceUnavailable.Saying("Character unavailable"));
 
         return (await characters.RequestCharacterCampaignMembership(request.CharacterId, request.CampaignId,
             request.OperationId, request.ExpectedEpoch, request.Token))

@@ -9,7 +9,7 @@ public class SetApprovalCommandHandler(ICampaignRpcClient campaigns) : IRequestH
     public async Task<ApiResponse<StashData>> Handle(SetApprovalCommand request, CancellationToken ct)
     {
         if (request.StashId == Guid.Empty || request.RequireApproval is null)
-            return ApiResponse<StashData>.Failure("Choose whether master approval is required", 400);
+            return ApiResponse<StashData>.Failure(Errors.Required.Saying("Choose whether master approval is required"), 400);
         var result = await campaigns.SetStashApproval(request.StashId, request.RequireApproval.Value, request.Token);
         return result.ToApiResponse(x => x.Stash, "Could not save stash approval");
     }
