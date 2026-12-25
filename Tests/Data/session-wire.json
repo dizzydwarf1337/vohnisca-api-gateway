@@ -820,6 +820,8 @@
     "autoEscape": "",
     "becomesAtZero": "BecomesOther",
     "bonusActions": "",
+    "breathMinutes": "",
+    "breathesWater": "",
     "cannotSpeak": "",
     "cannotTeleport": "",
     "castDelayedAtLeast": "",
@@ -1526,6 +1528,7 @@
     "contents": "ContainedItem",
     "hp": "",
     "lock": "SceneView.LockView",
+    "look": "",
     "maxHp": "",
     "opened": "",
     "pile": ""
@@ -1540,8 +1543,10 @@
     "ac": "",
     "broken": "",
     "col": "",
+    "hidden": "",
     "hp": "",
     "id": "",
+    "kind": "",
     "lock": "SceneView.LockView",
     "material": "",
     "maxHp": "",
@@ -1572,7 +1577,8 @@
     "ignoresDifficultTerrain": "",
     "passage": "SceneView.PassageView",
     "shares": "",
-    "slow": ""
+    "slow": "",
+    "swims": ""
   },
   "SceneView.PassageView": {
     "climbs": "",
@@ -1595,6 +1601,7 @@
     "burnsOut": "",
     "cells": "",
     "color": "",
+    "deep": "",
     "effect": "ZoneEffect",
     "fromItem": "",
     "fuel": "",
@@ -1643,6 +1650,7 @@
   "SceneView.TokenView": {
     "ac": "",
     "aid": "Remedies.AidView",
+    "airSeconds": "",
     "airborne": "",
     "aloftFeet": "",
     "carriedName": "",
@@ -1691,6 +1699,7 @@
     "size": "",
     "speed": "",
     "stores": "SpellStore",
+    "submerged": "",
     "summonerCharacterId": "",
     "team": "",
     "throwFeet": "",

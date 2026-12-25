@@ -15,4 +15,6 @@ public class PlaceSceneDoorCommand : UserRequest<SessionSceneData>
     public string? Side { get; set; }
     // How it looks: "wood" | "iron" | "stone".
     public string? Material { get; set; }
+    // "double" | "portcullis" | "secret" (none: a plain door).
+    public string? Kind { get; set; }
 }
