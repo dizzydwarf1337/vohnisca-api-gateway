@@ -529,7 +529,9 @@ public record LevelResourceChange(string Name, LevelChange Max, string? Die, str
 public record LevelUpPreviewData(
     string ClassName, LevelChange ClassLevel, LevelChange HitPoints, LevelChange ProficiencyBonus, LevelChange AttacksPerAction,
     LevelChange WeaponMasteries, List<LevelFeatureGain> Features, List<LevelCastingChange> Spellcasting, List<LevelResourceChange> Resources, string? Error,
-    string? ClassCatalogKey = null);
+    string? ClassCatalogKey = null,
+    // Error with its code and args.
+    System.Text.Json.JsonElement? ErrorData = null);
 
 // A spell's and an item's details for a window (the sheet, choosing spells, creation).
 public record CatalogSpellInfo(

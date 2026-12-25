@@ -128,6 +128,41 @@ public class ErrorCodesTests
         Same(reason, quote.Body.GetProperty("value").GetProperty("unavailableReasonData"));
     }
 
+    // A level that can't be tried is no refusal either: the window shows why beside what it could work out.
+    [Fact]
+    public async Task Why_a_level_cannot_be_previewed_reaches_the_browser_with_the_data()
+    {
+        const string reason = """{"code":"level-up.choices-missing","text":"Choose a feat","args":{"class":{"name":"Fighter","catalogKey":"class.fighter"},"missing":["feat",{"term":"ability.strength"}]}}""";
+        const string change = """{"before":3,"after":4}""";
+        static string Preview(string more) => $$"""
+            {"className":"Fighter","classLevel":{{change}},"hitPoints":{{change}},"proficiencyBonus":{{change}},"attacksPerAction":{{change}},"weaponMasteries":{{change}},
+             "features":[],"spellcasting":[],"resources":[],"error":"Choose a feat","classCatalogKey":"class.fighter"{{more}}}
+            """;
+        await using var host = await GatewayHost.Start();
+
+        host.AnswerData("GetLevelUpPreview", Preview(",\"errorData\":" + reason));
+        var told = (await host.Send(HttpMethod.Post, $"/characters/{Id}/level-up-preview", new { classId = Id })).Body.GetProperty("value");
+        host.AnswerData("GetLevelUpPreview", Preview(""));
+        var old = (await host.Send(HttpMethod.Post, $"/characters/{Id}/level-up-preview", new { classId = Id })).Body.GetProperty("value");
+
+        Assert.Equal("Choose a feat", told.GetProperty("error").GetString());
+        Same(reason, told.GetProperty("errorData"));
+        Assert.Equal(("Choose a feat", JsonValueKind.Null), (old.GetProperty("error").GetString(), old.GetProperty("errorData").ValueKind));
+    }
+
+    // A command held for Heroic Inspiration is answered 202 and not done.
+    [Fact]
+    public async Task What_the_table_holds_keeps_its_code_under_202()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("GetSession", Envelope("Waiting", 202, ",\"ErrorCode\":\"table.waiting-for-inspiration\""));
+
+        var (status, _, body) = await host.Send(HttpMethod.Get, $"/sessions/{Id}");
+
+        Assert.Equal((202, false, "Waiting", "table.waiting-for-inspiration"),
+            (status, body.GetProperty("isSuccess").GetBoolean(), body.GetProperty("error").GetString(), Code(body)));
+    }
+
     [Theory]
     // PHP writes no args as an empty list.
     [InlineData("""{"title":["The title is required."],"errorCode":"validation.failed","args":[],"fieldErrors":[{"field":"title","code":"validation.required","args":[],"text":"The title is required."}]}""", "validation.failed", "validation.required")]
