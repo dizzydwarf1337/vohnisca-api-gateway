@@ -1,6 +1,7 @@
 {
   "ActionNumbers": {
     "amount": "",
+    "catalogKey": "",
     "damageType": "",
     "name": "",
     "saveDc": ""
@@ -57,6 +58,7 @@
   },
   "Auras.TokenAura": {
     "buff": "ItemBuff",
+    "catalogKey": "",
     "difficult": "",
     "feet": "",
     "name": "",
@@ -137,6 +139,7 @@
     "targets": ""
   },
   "CastManager.TemplateRow": {
+    "catalogKey": "",
     "challenge": "",
     "creatureType": "",
     "fly": "",
@@ -144,6 +147,10 @@
     "name": "",
     "size": "",
     "swim": ""
+  },
+  "CatalogRef": {
+    "catalogKey": "",
+    "name": ""
   },
   "CharacterView": {
     "armorClass": "",
@@ -154,6 +161,7 @@
     "bonds": "CharacterView.BondRow",
     "castModifiers": "CharacterView.CastModifierRow",
     "classActions": "",
+    "classRows": "CharacterView.ClassRow",
     "classes": "",
     "compelled": "SceneView.CompelledView",
     "concentration": "CharacterView.SpellRef",
@@ -181,6 +189,7 @@
     "ongoingActions": "CharacterView.OngoingActionRow",
     "pactBlade": "WeaponMagic.Blade",
     "pactBladeChoices": "",
+    "pactBladeRows": "CatalogRef",
     "passivePerception": "",
     "preparation": "CharacterView.PrepClass",
     "remedies": "Remedies.View",
@@ -196,6 +205,7 @@
     "usableFeatures": "FeatureAutomation.Usable"
   },
   "CharacterView.BondRow": {
+    "catalogKey": "",
     "cursed": "",
     "inInventory": "",
     "instanceId": "",
@@ -207,6 +217,7 @@
     "resource": ""
   },
   "CharacterView.CastModifierRow": {
+    "catalogKey": "",
     "cost": "CharacterView.CastModifierCost",
     "id": "",
     "label": "",
@@ -229,6 +240,11 @@
     "rechargeOn": "",
     "uses": "CharacterView.ChargeUseView"
   },
+  "CharacterView.ClassRow": {
+    "catalogKey": "",
+    "level": "",
+    "name": ""
+  },
   "CharacterView.ConcentrationRow": {
     "dc": "",
     "waiting": ""
@@ -247,6 +263,7 @@
   "CharacterView.InventoryRow": {
     "attuned": "",
     "catalogItemId": "",
+    "catalogKey": "",
     "charges": "CharacterView.ChargesView",
     "effectsActive": "",
     "features": "CharacterView.ItemFeature",
@@ -269,6 +286,7 @@
     "aim": "Aim",
     "attunement": "",
     "canUseNow": "",
+    "catalogKey": "",
     "choices": "CastChoice",
     "cost": "",
     "id": "",
@@ -298,6 +316,7 @@
     "castId": "",
     "cost": "",
     "effect": "",
+    "effectCatalogKey": "",
     "label": "",
     "movesFeet": "",
     "nearZone": "",
@@ -307,6 +326,7 @@
     "spellId": ""
   },
   "CharacterView.PrepClass": {
+    "classCatalogKey": "",
     "classId": "",
     "className": "",
     "max": "",
@@ -315,6 +335,7 @@
     "spells": "CharacterView.PrepSpell"
   },
   "CharacterView.PrepSpell": {
+    "catalogKey": "",
     "concentration": "",
     "id": "",
     "level": "",
@@ -329,6 +350,7 @@
     "on": ""
   },
   "CharacterView.ResourceRow": {
+    "catalogKey": "",
     "current": "",
     "label": "",
     "max": "",
@@ -344,6 +366,7 @@
     "most": "",
     "pending": "CharacterView.RestDecision",
     "pendingMany": "CharacterView.RestDecision",
+    "sourceCatalogKey": "",
     "sourceId": "",
     "sourceName": ""
   },
@@ -388,6 +411,7 @@
     "teleportRangeFeet": ""
   },
   "CharacterView.SpellRef": {
+    "catalogKey": "",
     "id": "",
     "name": ""
   },
@@ -395,6 +419,7 @@
     "activations": "CharacterView.WayRow",
     "castModifiers": "",
     "castingTime": "",
+    "catalogKey": "",
     "concentration": "",
     "effect": "CharacterView.SpellEffect",
     "freeUsesLeft": "",
@@ -410,10 +435,13 @@
     "ability": "",
     "atWill": "",
     "attackBonus": "",
+    "classCatalogKey": "",
     "classId": "",
     "className": "",
     "freeUsesLeft": "",
     "label": "",
+    "labelCatalogKey": "",
+    "labelQualified": "QualifiedName",
     "noSlot": "",
     "saveDc": "",
     "source": ""
@@ -472,6 +500,7 @@
     "attackBonus": "",
     "bonusAction": "",
     "byItem": "",
+    "catalogKey": "",
     "damageBonus": "",
     "damageMin": "",
     "damageType": "",
@@ -485,6 +514,7 @@
     "mastery": "",
     "name": "",
     "pact": "",
+    "qualified": "QualifiedName",
     "rangeLong": "",
     "rangeNormal": "",
     "ranged": "",
@@ -497,13 +527,6 @@
   "ConditionWard": {
     "conditions": "",
     "from": ""
-  },
-  "ContainedItem": {
-    "instanceId": "",
-    "itemId": "",
-    "name": "",
-    "quantity": "",
-    "templateKey": ""
   },
   "CounterSpec": {
     "key": "",
@@ -583,6 +606,7 @@
     "assisted": "",
     "attacksLeft": "",
     "bonusActionUsed": "",
+    "catalogKey": "",
     "characterId": "",
     "disengaged": "",
     "dodging": "",
@@ -599,12 +623,14 @@
     "kind": "",
     "movementLeft": "",
     "name": "",
+    "nameNumber": "",
     "offHandReady": "",
     "ownerUserId": "",
     "pactAttacksLeft": "",
     "reactionUsed": "",
     "readiedKind": "",
     "readiedTrigger": "",
+    "readyMoveCatalogKey": "",
     "readyMoveLeft": "",
     "readyMoveName": "",
     "secondTurnAt": "",
@@ -616,6 +642,7 @@
     "choices": "CastChoice",
     "cost": "",
     "expiresAtUtc": "",
+    "featureCatalogKey": "",
     "featureId": "",
     "featureName": "",
     "heldSpellId": "",
@@ -624,7 +651,9 @@
     "label": "",
     "moment": "",
     "options": "ReactionOption",
+    "reactorCatalogKey": "",
     "reactorName": "",
+    "reactorNameNumber": "",
     "reactorTokenId": "",
     "resources": "FeatureResources.Key",
     "spellId": "",
@@ -706,6 +735,7 @@
   "FeatureAutomation.Usable": {
     "afterShortRest": "",
     "aim": "Aim",
+    "catalogKey": "",
     "choices": "CastChoice",
     "cost": "",
     "formsLacking": "",
@@ -740,6 +770,7 @@
     "weaponHandlingsLeft": ""
   },
   "GmOffer": {
+    "catalogKey": "",
     "cr": "",
     "name": "",
     "templateId": ""
@@ -782,6 +813,7 @@
     "spellLevel": ""
   },
   "HitElements": {
+    "catalogKey": "",
     "label": "",
     "types": ""
   },
@@ -944,6 +976,7 @@
   },
   "ItemInfo": {
     "armorClass": "",
+    "catalogKey": "",
     "category": "",
     "damage": "",
     "description": "",
@@ -1065,6 +1098,7 @@
     "aim": "Aim",
     "attack": "NpcActions.AttackView",
     "canUseNow": "",
+    "catalogKey": "",
     "choices": "CastChoice",
     "cost": "",
     "description": "",
@@ -1127,6 +1161,7 @@
   },
   "NpcActions.StepView": {
     "actionId": "",
+    "catalogKey": "",
     "count": "",
     "name": "",
     "spellKey": ""
@@ -1323,6 +1358,11 @@
     "weapon": "",
     "within": "SpellDuration"
   },
+  "QualifiedName": {
+    "catalogKey": "",
+    "name": "",
+    "of": "CatalogRef"
+  },
   "RangeSpec": {
     "feet": "",
     "kind": ""
@@ -1473,6 +1513,7 @@
     "aimRow": "",
     "castId": "",
     "casterTokenId": "",
+    "catalogKey": "",
     "color": "",
     "dispellable": "",
     "effect": "ZoneEffect",
@@ -1496,6 +1537,7 @@
   },
   "SceneView.AttackView": {
     "bonus": "",
+    "catalogKey": "",
     "damage": "",
     "damageType": "",
     "id": "",
@@ -1517,13 +1559,22 @@
   },
   "SceneView.CompelledView": {
     "behaviour": "",
+    "sourceCatalogKey": "",
     "sourceName": "",
+    "sourceNameNumber": "",
     "sourceTokenId": ""
+  },
+  "SceneView.ContainedItemView": {
+    "catalogKey": "",
+    "instanceId": "",
+    "itemId": "",
+    "name": "",
+    "quantity": ""
   },
   "SceneView.ContainerView": {
     "ac": "",
     "broken": "",
-    "contents": "ContainedItem",
+    "contents": "SceneView.ContainedItemView",
     "hp": "",
     "lock": "SceneView.LockView",
     "maxHp": "",
@@ -1550,19 +1601,23 @@
     "side": ""
   },
   "SceneView.EffectRow": {
+    "catalogKey": "",
     "choice": "",
     "name": "",
     "notes": "",
     "secondsLeft": ""
   },
   "SceneView.FormView": {
+    "catalogKey": "",
     "name": "",
     "revertCost": "",
+    "sourceCatalogKey": "",
     "sourceName": ""
   },
   "SceneView.LockView": {
     "breakDc": "",
     "dc": "",
+    "keyCatalogKey": "",
     "keyItemId": "",
     "keyName": "",
     "locked": ""
@@ -1593,6 +1648,7 @@
   },
   "SceneView.TerrainView": {
     "burnsOut": "",
+    "catalogKey": "",
     "cells": "",
     "color": "",
     "effect": "ZoneEffect",
@@ -1616,6 +1672,7 @@
     "interactions": "",
     "kind": "",
     "leashFeet": "",
+    "sourceCatalogKey": "",
     "sourceName": "",
     "turn": ""
   },
@@ -1625,6 +1682,7 @@
     "attacks": "SceneView.AttackView",
     "attacksPerAction": "",
     "concentration": "",
+    "concentrationCatalogKey": "",
     "conditionImmunities": "",
     "creatureType": "",
     "deathSaveFailures": "",
@@ -1645,9 +1703,12 @@
     "aid": "Remedies.AidView",
     "airborne": "",
     "aloftFeet": "",
+    "carriedCatalogKey": "",
     "carriedName": "",
+    "carriedNameNumber": "",
     "carriedTokenId": "",
     "castsFrom": "",
+    "catalogKey": "",
     "choices": "SceneView.ChoiceView",
     "col": "",
     "compelled": "SceneView.CompelledView",
@@ -1678,6 +1739,7 @@
     "maxHp": "",
     "movement": "SceneView.MovementView",
     "name": "",
+    "nameNumber": "",
     "ownerUserId": "",
     "personalSight": "",
     "plane": "",
@@ -1815,6 +1877,7 @@
     "id": "",
     "offer": "GmOffer",
     "request": "",
+    "spellCatalogKey": "",
     "spellId": "",
     "spellName": ""
   },
@@ -1842,9 +1905,11 @@
   },
   "SessionView.MemberView": {
     "avatarUrl": "",
+    "classRows": "CharacterView.ClassRow",
     "classes": "",
     "compelled": "SceneView.CompelledView",
     "concentration": "",
+    "concentrationCatalogKey": "",
     "conditions": "",
     "currentHitPoints": "",
     "effects": "SceneView.EffectRow",
@@ -1874,6 +1939,7 @@
     "id": "",
     "kind": "",
     "name": "",
+    "spellCatalogKey": "",
     "spellId": "",
     "spellName": "",
     "tokenId": ""
@@ -1911,6 +1977,7 @@
     "atHigherLevels": "",
     "attackBonus": "",
     "castingTime": "",
+    "catalogKey": "",
     "classes": "",
     "components": "",
     "concentration": "",
@@ -1928,9 +1995,11 @@
     "source": ""
   },
   "SpellStore": {
+    "catalogKey": "",
     "id": "",
     "most": "",
     "name": "",
+    "nameNumber": "",
     "space": ""
   },
   "SpellSwapRow": {
@@ -1943,6 +2012,7 @@
     "sourceId": ""
   },
   "SpellSwapRow.Named": {
+    "catalogKey": "",
     "id": "",
     "level": "",
     "name": ""
@@ -2046,6 +2116,7 @@
     "damageTypes": ""
   },
   "WeaponMagic.Blade": {
+    "catalogKey": "",
     "conjured": "",
     "name": ""
   },

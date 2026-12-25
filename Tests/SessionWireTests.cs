@@ -31,10 +31,6 @@ public class SessionWireTests
         ["CombatRules.AttackOption"] = """
                 ability abilityModifier byItem finesse rangedWeapon unarmed
                 """,
-        // The map level's own key, kept by the session service when it saves the level.
-        ["ContainedItem"] = """
-                templateKey
-                """,
         // Who may see the roll: the service has already sent it to them alone.
         ["DiceRoll"] = """
                 visibleTo

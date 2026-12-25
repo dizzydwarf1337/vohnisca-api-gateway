@@ -120,12 +120,14 @@ public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Ro
 public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, string Name, string Scene, int Cols, int Rows, string ImageUrl, bool IsMine);
 
 public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
-    LibraryStateRef? Library = null);
+    LibraryStateRef? Library = null,
+    string? CatalogKey = null);
 
-public record WorkshopNpcTrait(Guid Id, string Name, string Description);
+public record WorkshopNpcTrait(Guid Id, string Name, string Description, string? CatalogKey = null);
 
 public record WorkshopNpcAction(Guid Id, string Name, string Description, int? AttackBonus, int? DamageDiceCount, string? DamageDiceType,
-    string? DamageType, int? DamageBonus, int? ReachFeet, int? RangeFeet, int? RangeLongFeet);
+    string? DamageType, int? DamageBonus, int? ReachFeet, int? RangeFeet, int? RangeLongFeet,
+    string? CatalogKey = null);
 
 public record WorkshopNpcDetail(
     Guid Id, string Name, string Description, string Source, string CreatureType, string Size, string Alignment,
@@ -135,7 +137,8 @@ public record WorkshopNpcDetail(
     List<string> DamageVulnerabilities, List<string> ConditionImmunities, Dictionary<string, int> Senses,
     List<string> Languages, List<WorkshopNpcTrait> Traits, List<WorkshopNpcAction> Actions, OwnerRef? Owner,
     string Visibility, string? ImagePath, string? Role = null, string? HpFormula = null, bool RollHpOnSpawn = false,
-    Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null);
+    Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null,
+    string? CatalogKey = null);
 
 // A rolled NPC draft (RollNpcDraft): the two halves of the constructor filled at random and what
 // neither half holds. Nothing is saved — the form sends back what the master leaves in it.
