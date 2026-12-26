@@ -341,8 +341,9 @@ public record SceneVisionData(bool Auto, string Light, int? RangeFeet, bool Sunl
 public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member, List<Guid>? FearOf = null, bool SpareInspiration = false);
 
 // Stage 7: what lasts on a creature — Choice: the caster's pick (Resistance: "fire"); SecondsLeft: null, it has no end.
+// NotesCatalogKey: the entry Notes are of, to ask their translation by (the effect's name may be another's).
 // Typed, not passed through raw: the service writes its records in PascalCase.
-public record EffectRowData(string Name, string? Choice, int? SecondsLeft, List<string>? Notes = null, string? CatalogKey = null);
+public record EffectRowData(string Name, string? Choice, int? SecondsLeft, List<string>? Notes = null, string? CatalogKey = null, string? NotesCatalogKey = null);
 
 public record SessionMemberData(
     Guid Id,
