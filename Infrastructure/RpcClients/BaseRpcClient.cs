@@ -28,6 +28,9 @@ public abstract class BaseRpcClient
     private static readonly HttpClient Http = new();
     private static readonly JsonSerializerSettings Json = new() { Converters = { new JsonElementConverter() } };
 
+    // What a string that looks like a date is read as before its field's type is known.
+    protected virtual DateParseHandling Dates => DateParseHandling.DateTime;
+
     protected async Task<RpcResult<T>> SendRpcRequest<T>(
         string method,
         Dictionary<string, object>? parameters = null,
@@ -53,7 +56,8 @@ public abstract class BaseRpcClient
             var text = await answer.Content.ReadAsStringAsync(ct);
             if (!answer.IsSuccessStatusCode && !text.TrimStart().StartsWith('{'))
                 throw new HttpRequestException($"The service answered {(int)answer.StatusCode} {answer.ReasonPhrase}");
-            var reply = JObject.Parse(text);
+            using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = Dates };
+            var reply = JObject.Load(reader);
 
             if (reply["error"] is JObject error)
                 return RpcResult<T>.Failure(

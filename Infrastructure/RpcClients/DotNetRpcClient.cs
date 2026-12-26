@@ -9,6 +9,9 @@ public abstract class DotnetRpcClient : BaseRpcClient
 {
     protected DotnetRpcClient(string baseUrl) : base(baseUrl) { }
 
+    // A string: the args of a message are handed on as they came, and one may be a person's text. A field typed as a date is read as one all the same.
+    protected override Newtonsoft.Json.DateParseHandling Dates => Newtonsoft.Json.DateParseHandling.None;
+
     protected override object BuildParams(Dictionary<string, object>? parameters) =>
         parameters == null ? base.BuildParams(null) : new Dictionary<string, object> { { "request", parameters } };
 

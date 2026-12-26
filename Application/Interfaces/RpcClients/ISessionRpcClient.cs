@@ -308,7 +308,8 @@ public record SessionHeldData(
     string? Expression = null, int? Total = null, List<DiceTermData>? Terms = null, bool CanReroll = false, List<Guid>? Reserved = null,
     // What a feature offers on the whole roll instead (its name and price): taken with Reroll and no die.
     // About: what is happening at the table as it is offered.
-    string? Offer = null, string? About = null);
+    string? Offer = null, string? About = null,
+    MessageData? PurposeMessage = null, MessageData? OfferMessage = null, MessageData? AboutMessage = null);
 
 // I-12: what a character carries (SRD 5.2.1): Weight, Capacity and DragLimit in pounds; State "within" | "overCarry" | "overDrag".
 public record LoadData(double Weight, double Capacity, double DragLimit, string State);
@@ -362,7 +363,7 @@ public record SessionMemberData(
     string? ConcentrationCatalogKey = null, List<CharacterClassData>? ClassRows = null);
 
 // Kind "combat": what an attack or a spell did (Text may run over several lines).
-public record SessionLogData(DateTime At, Guid UserId, Guid? CharacterId, string Text, string? Kind);
+public record SessionLogData(DateTime At, Guid UserId, Guid? CharacterId, string Text, string? Kind, MessageData? Event = null);
 
 // The dashboard: Open — sessions in the user's campaigns now; Recent — the latest ones over
 // that they ran or played in, newest first; PlaytimeMinutes — played in sessions over.
@@ -376,9 +377,10 @@ public record SessionDashboardData(List<SessionSummaryData> Open, List<SessionSu
 public record SessionSummaryData(
     Guid Id, Guid CampaignId, string CampaignTitle, Guid GmUserId, string GmName, bool Gm, string Status,
     DateTime OpenedAt, DateTime? StartedAt, DateTime? EndedAt, bool KeptGameState, List<SessionSummaryPlayerData> Players,
-    int DiceRolled, int Fights, List<SessionLogData> Log);
+    int DiceRolled, int Fights, List<SessionLogData> Log,
+    bool GmNameKnown = true);
 
-public record SessionSummaryPlayerData(Guid UserId, string Username, Guid CharacterId, string? CharacterName);
+public record SessionSummaryPlayerData(Guid UserId, string Username, Guid CharacterId, string? CharacterName, bool NameKnown = true);
 
 public record SessionCharacterData(
     Guid Id,
@@ -440,7 +442,8 @@ public record SessionCharacterData(
     List<OngoingActionData>? OngoingActions = null,
     // Step 12 (2): its speeds by mode ("walk", "fly", "swim", "climb", "burrow") as its effects change them; whether it hovers.
     Dictionary<string, int>? Speeds = null, bool Hovers = false,
-    List<CharacterClassData>? ClassRows = null, List<CatalogNameRef>? PactBladeRows = null);
+    List<CharacterClassData>? ClassRows = null, List<CatalogNameRef>? PactBladeRows = null,
+    MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null);
 
 // CastId and ActionId: what UseOngoingAction takes; Effect: the effect's name; RangeFeet: how far its one creature may be,
 // or its area's point. Step 12 (Q4): Area — what it fills when aimed (UseOngoingAction AimCol/AimRow); Pick — "creature",
@@ -451,7 +454,8 @@ public record OngoingActionData(Guid CastId, Guid ActionId, string Effect, strin
     SpellAreaData? Area = null, string? Pick = null, int? MovesFeet = null, int? NearZone = null, bool Carries = false,
     // retransform: the keys of its spell's choices (SpellId's effect.choices) its use asks anew, sent as its decisions.
     Guid? SpellId = null, List<Guid>? ReAsks = null,
-    string? EffectCatalogKey = null);
+    string? EffectCatalogKey = null,
+    MessageData? LabelMessage = null);
 
 // Cost: what one use spends (null: free); Stacks: it may go with another on the same cast (Empowered, Seeking).
 public record CastModifierData(Guid Id, string Label, CastModifierCostData? Cost, bool Stacks, bool Spares = false, string? CatalogKey = null);
@@ -566,7 +570,8 @@ public record InventoryRowData(
 public record ItemFeatureData(Guid Id, string Name, string Cost, List<ResourceKeyData> Resources, int? Left, AimData Aim,
     CastChoiceData[] Choices, string Attunement, bool CanUseNow, string? Why, EntitySpecData? Entity = null,
     List<string>? Manual = null, SessionSpellData? Spell = null, ItemSpellLevelData? SpellLevel = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    MessageData? WhyMessage = null);
 // Base + PerCharge × the number the decision keyed Charges takes (Charges null: Base); the server keeps it within the
 // spell's level and 9.
 public record ItemSpellLevelData(int Base, int PerCharge, Guid? Charges);
@@ -668,7 +673,8 @@ public record ChoiceOptionData(Guid Id, string Label, AimData? Aim = null, strin
     // Offered only when cast from a slot of this level or higher.
     int? MinSlot = null,
     // The spell picking it casts (Greater Divine Intervention: Wish).
-    Guid? CastsSpell = null);
+    Guid? CastsSpell = null,
+    MessageData? LabelMessage = null, MessageData? BlockedMessage = null);
 public record ChoiceValueData(int Value, string Label);
 public record CastChoiceData(Guid Key, int Kind, int When, bool PerTarget, bool Required, int? Min, int? Max,
     ChoiceOptionData[] Options, ChoiceValueData[] Values, int? Budget, int? CapPerTarget, string? Label = null,
@@ -683,7 +689,8 @@ public record CastChoiceData(Guid Key, int Kind, int When, bool PerTarget, bool 
     // Kind 9 (SpellRef): any spell of the catalog up to this level, cast in the same request (Wish).
     int? AnySpellMax = null,
     // Of these classes' lists only (their ids); NoReactionSpell: none cast as a Reaction (Divine Intervention).
-    Guid[]? SpellLists = null, bool NoReactionSpell = false);
+    Guid[]? SpellLists = null, bool NoReactionSpell = false,
+    MessageData? LabelMessage = null);
 
 public record SpellEffectData(
     string? Attack,
@@ -964,18 +971,20 @@ public record NpcActionData(Guid Id, string Name, string Description, string Kin
     CastChoiceData[] Choices, NpcActionAttackData? Attack, NpcRechargeData? Recharge, NpcUsesData? Uses,
     int? LegendaryCost, bool CanUseNow, string? Why, List<string> Manual, NpcSpellData? Spell = null,
     bool GmPlays = false, bool Moves = false, SpellEffectData? Effect = null, Guid? Steers = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    MessageData? DescriptionMessage = null, MessageData? WhyMessage = null, List<MessageData?>? ManualMessage = null);
 // The spell an action casts, with its stat block's numbers; Problem: why the GM plays it (null: the table casts it).
 public record NpcSpellData(Guid SpellId, int Level, int Dc, int Attack, bool Concentration, string? Problem,
     SpellEffectData? Effect = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    MessageData? ProblemMessage = null);
 // Extra: its damage of other types ("1d8+3" piercing plus "2d8" poison). ReachFeet: a melee attack's; RangeFeet and
 // RangeLongFeet: a ranged one's (one range alone: both the same); a "melee or ranged" one has all three.
 public record NpcActionAttackData(int Bonus, string Damage, string DamageType, int? ReachFeet, int? RangeFeet,
     List<NpcDamagePartViewData>? Extra = null, int? RangeLongFeet = null, Guid? Id = null);
 public record NpcDamagePartData(string Dice, string Type);
 // When: under what circumstances it is dealt (null: always); Replaces: then in place of the attack's Damage, not on top of it.
-public record NpcDamagePartViewData(string Dice, string Type, string? When = null, bool Replaces = false);
+public record NpcDamagePartViewData(string Dice, string Type, string? When = null, bool Replaces = false, MessageData? WhenMessage = null);
 // "Recharge 5–6": From 5; Ready when the last roll recharged it.
 public record NpcRechargeData(int From, bool Ready);
 // Per: "day" | "shortRest" | "longRest".
@@ -1010,7 +1019,8 @@ public record DiceRollData(
     int Total,
     List<DiceTermData> Terms,
     bool Secret,
-    string? Outcome);
+    string? Outcome,
+    MessageData? LabelMessage = null, MessageData? OutcomeMessage = null);
 
 public record DiceTermData(string Text, int Sign, List<int> Rolls, List<int> Dropped, int Value);
 
@@ -1042,10 +1052,11 @@ public record ReactionOfferData(
     Guid? ActionId = null,
     // What it spends comes back if the roll still fails (Tactical Mind).
     bool Refunds = false,
-    string? ReactorCatalogKey = null, int? ReactorNameNumber = null, string? FeatureCatalogKey = null);
+    string? ReactorCatalogKey = null, int? ReactorNameNumber = null, string? FeatureCatalogKey = null,
+    MessageData? TextMessage = null, MessageData? LabelMessage = null);
 
 // Stage 7: Asks — taking it asks the decisions of what it uses first; Aim — it is aimed or placed first.
-public record ReactionOptionData(string Id, string Label, bool? Asks = null, AimData? Aim = null);
+public record ReactionOptionData(string Id, string Label, bool? Asks = null, AimData? Aim = null, MessageData? LabelMessage = null);
 
 // Health: how hurt an NPC looks. What's spent this turn: action, bonus action, reaction,
 // movement (MovementLeft of Speed), attacks left in an Attack action already taken.
@@ -1099,7 +1110,7 @@ public record CustomAttackData(string Name, int Bonus, string Damage, string Dam
     List<NpcDamagePartData>? Extra = null, int? ReachFeet = null, int? RangeLongFeet = null);
 
 // What an attack or a spell did, as the user may read it (the same goes to the log).
-public record CombatResultData(List<string> Log);
+public record CombatResultData(List<string> Log, List<MessageData>? LogEvents = null);
 
 // A spell's details: the SRD text and what it does at the table (Effect: for the character
 // asked about — its cantrip damage; SaveDc / AttackBonus its own); Classes: whose lists have
@@ -1108,7 +1119,8 @@ public record SpellInfoData(
     Guid Id, string Name, int Level, string School, string CastingTime, string Range, string Components, string Duration,
     bool Concentration, bool Ritual, string Description, string AtHigherLevels, string Source, List<string> Classes,
     List<string> From, SpellEffectData? Effect, int? SaveDc, int? AttackBonus,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null);
 
 // An item's details: Kind "weapon" | "armor" | "shield" | "gear"; Damage, Range,
 // Properties, Mastery for a weapon; ArmorClass, StrengthNeeded, StealthDisadvantage for
@@ -1121,7 +1133,9 @@ public record ItemInfoData(
     string? MasteryLabel = null, string? MasteryDescription = null,
     // The rule text of each weapon property that has one.
     List<WeaponPropertyData>? PropertyTexts = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    MessageData? ThrowMessage = null, MessageData? CategoryMessage = null, MessageData? ValueMessage = null,
+    MessageData? DamageMessage = null, MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null);
 
 public record WeaponPropertyData(string Label, string Description);
 
@@ -1130,12 +1144,13 @@ public record WeaponPropertyData(string Label, string Description);
 public record ConditionInfoData(Guid Id, string? Condition, string Label, string Description, string? Icon, bool NeedsSource, Guid? OwnerId = null);
 
 // Why it can't act, take a bonus action, react, move or cast now (null: it can).
-public record ActionLimitsData(string? Act, string? BonusAct, string? React, string? Move, string? Cast);
+public record ActionLimitsData(string? Act, string? BonusAct, string? React, string? Move, string? Cast,
+    MessageData? ActMessage = null, MessageData? BonusActMessage = null, MessageData? ReactMessage = null, MessageData? MoveMessage = null, MessageData? CastMessage = null);
 
 // Cost "action" | "bonusAction" | "movement" | "free"; Why: why not now (null: it can).
-public record RemedyData(string Id, string Label, string Cost, string? Why);
+public record RemedyData(string Id, string Label, string Cost, string? Why, MessageData? LabelMessage = null, MessageData? WhyMessage = null);
 
-public record AidData(string Id, string Label, string Cost, int ReachFeet, string? Why, Guid? By = null);
+public record AidData(string Id, string Label, string Cost, int ReachFeet, string? Why, Guid? By = null, MessageData? LabelMessage = null);
 
 // Closed, Slow: applied in a fight, to whoever moves it — the tokens whose spaces it can't enter, and those whose spaces are Difficult Terrain to it.
 // Shares: whose space it may stop in; Passage: how its own body goes (null: as any does).
@@ -1147,7 +1162,8 @@ public record TokenDefensesData(List<string> Resistances, List<string> Immunitie
 
 // Mode "normal" | "advantage" | "disadvantage", both ways cancelled; Cover "none" | "half" | "threeQuarters" | "total".
 // Why: why it can't be attacked at all (Reasons then empty).
-public record TargetOddsData(Guid TargetTokenId, string Mode, List<string> Reasons, string Cover, string? Why = null);
+public record TargetOddsData(Guid TargetTokenId, string Mode, List<string> Reasons, string Cover, string? Why = null,
+    List<MessageData?>? ReasonsMessage = null, MessageData? WhyMessage = null);
 
 public record OddsCustomData(int Bonus, string Damage, string DamageType, int? RangeFeet = null, int? ReachFeet = null,
     int? RangeLongFeet = null);

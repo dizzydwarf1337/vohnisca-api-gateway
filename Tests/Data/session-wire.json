@@ -121,6 +121,7 @@
     "key": "",
     "kind": "",
     "label": "",
+    "labelMessage": "Message",
     "max": "",
     "min": "",
     "noReactionSpell": "",
@@ -155,8 +156,10 @@
   "CharacterView": {
     "armorClass": "",
     "armorClassSource": "",
+    "armorClassSourceMessage": "Message",
     "attacks": "CombatRules.AttackOption",
     "automationProblems": "",
+    "automationProblemsMessage": "Message",
     "avatarUrl": "",
     "bonds": "CharacterView.BondRow",
     "castModifiers": "CharacterView.CastModifierRow",
@@ -232,6 +235,7 @@
   },
   "CharacterView.ChargesView": {
     "awaiting": "",
+    "awaitingMessage": "Message",
     "current": "",
     "inert": "",
     "limitations": "",
@@ -296,7 +300,8 @@
     "resources": "FeatureResources.Key",
     "spell": "CharacterView.SpellRow",
     "spellLevel": "CharacterView.ItemSpellLevel",
-    "why": ""
+    "why": "",
+    "whyMessage": "Message"
   },
   "CharacterView.ItemSpellLevel": {
     "base": "",
@@ -318,6 +323,7 @@
     "effect": "",
     "effectCatalogKey": "",
     "label": "",
+    "labelMessage": "Message",
     "movesFeet": "",
     "nearZone": "",
     "pick": "",
@@ -453,11 +459,13 @@
   "ChoiceOption": {
     "aim": "Aim",
     "blocked": "",
+    "blockedMessage": "Message",
     "castsSpell": "",
     "cost": "",
     "id": "",
     "instruction": "",
     "label": "",
+    "labelMessage": "Message",
     "minSlot": ""
   },
   "ChoiceSpec": {
@@ -485,14 +493,17 @@
     "value": ""
   },
   "CombatManager.CombatResult": {
-    "log": ""
+    "log": "",
+    "logEvents": "Message"
   },
   "CombatManager.TargetOdds": {
     "cover": "",
     "mode": "",
     "reasons": "",
+    "reasonsMessage": "Message",
     "targetTokenId": "",
-    "why": ""
+    "why": "",
+    "whyMessage": "Message"
   },
   "CombatRules.AttackOption": {
     "ability": "",
@@ -549,7 +560,9 @@
     "expression": "",
     "id": "",
     "label": "",
+    "labelMessage": "Message",
     "outcome": "",
+    "outcomeMessage": "Message",
     "secret": "",
     "terms": "DiceTerm",
     "total": "",
@@ -649,6 +662,7 @@
     "id": "",
     "kind": "",
     "label": "",
+    "labelMessage": "Message",
     "moment": "",
     "options": "ReactionOption",
     "reactorCatalogKey": "",
@@ -658,6 +672,7 @@
     "resources": "FeatureResources.Key",
     "spellId": "",
     "text": "",
+    "textMessage": "Message",
     "triggerTokenId": ""
   },
   "EngulfSpec": {
@@ -976,13 +991,17 @@
   },
   "ItemInfo": {
     "armorClass": "",
+    "armorClassMessage": "Message",
     "catalogKey": "",
     "category": "",
+    "categoryMessage": "Message",
     "damage": "",
+    "damageMessage": "Message",
     "description": "",
     "id": "",
     "kind": "",
     "magic": "",
+    "magicMessage": "Message",
     "mastery": "",
     "masteryDescription": "",
     "masteryLabel": "",
@@ -990,12 +1009,15 @@
     "properties": "",
     "propertyTexts": "WeaponPropertyDefinition",
     "range": "",
+    "rangeMessage": "Message",
     "rarity": "",
     "source": "",
     "stealthDisadvantage": "",
     "strengthNeeded": "",
     "throw": "",
+    "throwMessage": "Message",
     "value": "",
+    "valueMessage": "Message",
     "weight": ""
   },
   "ItemLight": {
@@ -1051,6 +1073,14 @@
     "touchSave": "",
     "trailsFeet": ""
   },
+  "Message": {
+    "args": "MessageArg",
+    "code": "",
+    "text": ""
+  },
+  "MessageArg": {
+    "text": ""
+  },
   "Modifier": {
     "ability": "",
     "actions": "",
@@ -1102,19 +1132,22 @@
     "choices": "CastChoice",
     "cost": "",
     "description": "",
+    "descriptionMessage": "Message",
     "effect": "CharacterView.SpellEffect",
     "gmPlays": "",
     "id": "",
     "kind": "",
     "legendaryCost": "",
     "manual": "",
+    "manualMessage": "Message",
     "moves": "",
     "name": "",
     "recharge": "NpcActions.RechargeView",
     "spell": "NpcActions.SpellView",
     "steers": "",
     "uses": "NpcActions.UsesView",
-    "why": ""
+    "why": "",
+    "whyMessage": "Message"
   },
   "NpcActions.AttackView": {
     "bonus": "",
@@ -1130,7 +1163,8 @@
     "dice": "",
     "replaces": "",
     "type": "",
-    "when": ""
+    "when": "",
+    "whenMessage": "Message"
   },
   "NpcActions.LegendaryView": {
     "inLair": "",
@@ -1157,6 +1191,7 @@
     "effect": "CharacterView.SpellEffect",
     "level": "",
     "problem": "",
+    "problemMessage": "Message",
     "spellId": ""
   },
   "NpcActions.StepView": {
@@ -1368,10 +1403,13 @@
     "kind": ""
   },
   "ReactionOption": {
+    "about": "",
     "aim": "Aim",
     "asks": "",
     "id": "",
-    "label": ""
+    "label": "",
+    "labelMessage": "Message",
+    "unseen": "Message"
   },
   "Ref\u00601": {
     "ability": "",
@@ -1384,21 +1422,29 @@
     "cost": "",
     "id": "",
     "label": "",
+    "labelMessage": "Message",
     "reachFeet": "",
     "why": ""
   },
   "Remedies.Limits": {
     "act": "",
+    "actMessage": "Message",
     "bonusAct": "",
+    "bonusActMessage": "Message",
     "cast": "",
+    "castMessage": "Message",
     "move": "",
-    "react": ""
+    "moveMessage": "Message",
+    "react": "",
+    "reactMessage": "Message"
   },
   "Remedies.View": {
     "cost": "",
     "id": "",
     "label": "",
-    "why": ""
+    "labelMessage": "Message",
+    "why": "",
+    "whyMessage": "Message"
   },
   "RemedyCheck": {
     "abilities": "",
@@ -1799,6 +1845,7 @@
   "SessionHistory.PlayerSummary": {
     "characterId": "",
     "characterName": "",
+    "nameKnown": "",
     "userId": "",
     "username": ""
   },
@@ -1810,6 +1857,7 @@
     "fights": "",
     "gm": "",
     "gmName": "",
+    "gmNameKnown": "",
     "gmUserId": "",
     "id": "",
     "keptGameState": "",
@@ -1883,13 +1931,16 @@
   },
   "SessionView.HeldView": {
     "about": "",
+    "aboutMessage": "Message",
     "canReroll": "",
     "characterId": "",
     "characterName": "",
     "expression": "",
     "id": "",
     "offer": "",
+    "offerMessage": "Message",
     "purpose": "",
+    "purposeMessage": "Message",
     "reserved": "",
     "step": "",
     "terms": "DiceTerm",
@@ -1899,6 +1950,7 @@
   "SessionView.LogView": {
     "at": "",
     "characterId": "",
+    "event": "Message",
     "kind": "",
     "text": "",
     "userId": ""
@@ -1978,13 +2030,16 @@
     "attackBonus": "",
     "castingTime": "",
     "catalogKey": "",
+    "classRefs": "CatalogRef",
     "classes": "",
     "components": "",
+    "componentsMessage": "Message",
     "concentration": "",
     "description": "",
     "duration": "",
     "effect": "CharacterView.SpellEffect",
     "from": "",
+    "fromMessage": "Message",
     "id": "",
     "level": "",
     "name": "",

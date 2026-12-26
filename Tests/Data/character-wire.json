@@ -1,0 +1,501 @@
+{
+  "CampaignMembership": {
+    "admittedAtLevel": "",
+    "campaignId": "",
+    "epoch": "",
+    "joinedAt": "",
+    "lastDecisionId": "",
+    "lockedDecisions": "",
+    "previousEpoch": "",
+    "requestId": "",
+    "requestedAt": "",
+    "status": ""
+  },
+  "CatalogRef": {
+    "catalogKey": "",
+    "name": ""
+  },
+  "ChoiceDescriptor": {
+    "choiceCatalogKey": "",
+    "choiceQualified": "QualifiedName",
+    "count": "",
+    "defaults": "",
+    "hint": "",
+    "hintMessage": "Message",
+    "key": "",
+    "kind": "",
+    "label": "",
+    "labelMessage": "Message",
+    "optional": "",
+    "options": "ChoiceOption",
+    "owner": "",
+    "step": ""
+  },
+  "ChoiceOption": {
+    "catalogKey": "",
+    "copper": "",
+    "description": "",
+    "descriptionMessage": "Message",
+    "group": "",
+    "groupMessage": "Message",
+    "itemId": "",
+    "items": "EquipmentItem",
+    "label": "",
+    "labelMessage": "Message",
+    "letter": "",
+    "most": "",
+    "spellId": "",
+    "value": ""
+  },
+  "EquipmentItem": {
+    "catalogKey": "",
+    "itemId": "",
+    "name": "",
+    "quantity": ""
+  },
+  "GetCharacterByIdQuery.AbilityRow": {
+    "ability": "",
+    "baseValue": "",
+    "modifier": "",
+    "savingThrowModifier": "",
+    "savingThrowProficient": "",
+    "skills": "GetCharacterByIdQuery.SkillRow",
+    "value": ""
+  },
+  "GetCharacterByIdQuery.AttunementsRow": {
+    "bonds": "GetCharacterByIdQuery.BondRow",
+    "max": "",
+    "pending": "GetCharacterByIdQuery.BondRow"
+  },
+  "GetCharacterByIdQuery.BackgroundRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.BondRow": {
+    "awaySince": "",
+    "catalogItemId": "",
+    "catalogKey": "",
+    "cursed": "",
+    "inInventory": "",
+    "instanceId": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.CampaignRow": {
+    "campaignId": "",
+    "grant": "GetCharacterByIdQuery.LevelGrantRow",
+    "needsAdmission": ""
+  },
+  "GetCharacterByIdQuery.ChargeUseRow": {
+    "activation": "",
+    "charges": "",
+    "maxCharges": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.ChargesRow": {
+    "awaiting": "",
+    "awaitingMessage": "Message",
+    "current": "",
+    "inert": "",
+    "limitations": "",
+    "max": "",
+    "rechargeDice": "",
+    "rechargeOn": "",
+    "uses": "GetCharacterByIdQuery.ChargeUseRow"
+  },
+  "GetCharacterByIdQuery.ClassRow": {
+    "catalogKey": "",
+    "classId": "",
+    "iconUrl": "",
+    "level": "",
+    "name": "",
+    "subClass": "GetCharacterByIdQuery.SubClassRef"
+  },
+  "GetCharacterByIdQuery.ExperienceRow": {
+    "levelThreshold": "",
+    "nextLevel": "",
+    "points": ""
+  },
+  "GetCharacterByIdQuery.FeatureRow": {
+    "catalogKey": "",
+    "description": "",
+    "id": "",
+    "name": "",
+    "qualified": "QualifiedName",
+    "source": "",
+    "sourceCatalogKey": "",
+    "sourceLevel": "",
+    "type": ""
+  },
+  "GetCharacterByIdQuery.HitDiceRow": {
+    "diceType": "",
+    "total": "",
+    "used": ""
+  },
+  "GetCharacterByIdQuery.ItemRow": {
+    "catalogKey": "",
+    "charges": "GetCharacterByIdQuery.ChargesRow",
+    "cursed": "",
+    "description": "",
+    "effectsActive": "",
+    "imagePath": "",
+    "instanceId": "",
+    "isAttuned": "",
+    "isEquipped": "",
+    "itemId": "",
+    "itemType": "",
+    "name": "",
+    "quantity": "",
+    "rarity": "",
+    "requiresAttunement": "",
+    "unresolved": "",
+    "valueInCopper": "",
+    "weight": ""
+  },
+  "GetCharacterByIdQuery.ItemSpellRow": {
+    "itemCatalogKey": "",
+    "itemId": "",
+    "itemName": "",
+    "spell": "GetCharacterByIdQuery.SpellRow"
+  },
+  "GetCharacterByIdQuery.LevelGrantRow": {
+    "fromLevel": "",
+    "hitPoints": "",
+    "source": "",
+    "toLevel": ""
+  },
+  "GetCharacterByIdQuery.LoadRow": {
+    "capacity": "",
+    "dragLimit": "",
+    "state": "",
+    "weight": ""
+  },
+  "GetCharacterByIdQuery.MoneyRow": {
+    "copper": "",
+    "electrum": "",
+    "gold": "",
+    "platinum": "",
+    "silver": ""
+  },
+  "GetCharacterByIdQuery.PendingAsiRow": {
+    "classCatalogKey": "",
+    "classId": "",
+    "className": "",
+    "level": ""
+  },
+  "GetCharacterByIdQuery.RaceRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.ResourceRow": {
+    "back": "",
+    "backMessage": "Message",
+    "current": "",
+    "die": "",
+    "max": "",
+    "name": "",
+    "recharge": "",
+    "type": ""
+  },
+  "GetCharacterByIdQuery.Result": {
+    "abilities": "GetCharacterByIdQuery.AbilityRow",
+    "access": "",
+    "activeSessionId": "",
+    "age": "",
+    "alignment": "",
+    "armorClass": "",
+    "armorClassSource": "",
+    "armorClassSourceMessage": "Message",
+    "armorProficiencies": "",
+    "attacksPerAction": "",
+    "attunement": "GetCharacterByIdQuery.AttunementsRow",
+    "avatarUrl": "",
+    "background": "GetCharacterByIdQuery.BackgroundRef",
+    "campaign": "GetCharacterByIdQuery.CampaignRow",
+    "campaignMemberships": "CampaignMembership",
+    "classes": "GetCharacterByIdQuery.ClassRow",
+    "currentHitPoints": "",
+    "experience": "GetCharacterByIdQuery.ExperienceRow",
+    "features": "GetCharacterByIdQuery.FeatureRow",
+    "hitDice": "GetCharacterByIdQuery.HitDiceRow",
+    "id": "",
+    "incompleteFeatHistory": "",
+    "initiative": "",
+    "itemSpells": "GetCharacterByIdQuery.ItemSpellRow",
+    "items": "GetCharacterByIdQuery.ItemRow",
+    "languages": "",
+    "load": "GetCharacterByIdQuery.LoadRow",
+    "maxHitPoints": "",
+    "money": "GetCharacterByIdQuery.MoneyRow",
+    "name": "",
+    "pactWeaponAttacks": "",
+    "passivePerception": "",
+    "pendingAbilityScoreImprovements": "GetCharacterByIdQuery.PendingAsiRow",
+    "proficiencyBonus": "",
+    "race": "GetCharacterByIdQuery.RaceRef",
+    "resources": "GetCharacterByIdQuery.ResourceRow",
+    "senses": "",
+    "size": "",
+    "speed": "",
+    "spellGrants": "GetCharacterByIdQuery.SpellGrantRow",
+    "spellcasting": "GetCharacterByIdQuery.SpellcastingRow",
+    "subRace": "GetCharacterByIdQuery.SubRaceRef",
+    "temporaryHitPoints": "",
+    "toolProficiencies": "",
+    "totalLevel": "",
+    "version": "",
+    "weaponMasteries": "",
+    "weaponMasteryRefs": "GetCharacterByIdQuery.WeaponMasteryRef",
+    "weaponProficiencies": "GetCharacterByIdQuery.WeaponProficiencyRow"
+  },
+  "GetCharacterByIdQuery.SkillRow": {
+    "modifier": "",
+    "proficiency": "",
+    "skill": ""
+  },
+  "GetCharacterByIdQuery.SpellGrantRow": {
+    "ability": "",
+    "attackBonus": "",
+    "available": "",
+    "minCharacterLevel": "",
+    "saveDC": "",
+    "source": "",
+    "sourceCatalogKey": "",
+    "sourceQualified": "QualifiedName",
+    "spell": "GetCharacterByIdQuery.SpellRow",
+    "uses": "",
+    "usesMessage": "Message"
+  },
+  "GetCharacterByIdQuery.SpellRow": {
+    "catalogKey": "",
+    "id": "",
+    "imagePath": "",
+    "level": "",
+    "name": "",
+    "school": ""
+  },
+  "GetCharacterByIdQuery.SpellcastingRow": {
+    "ability": "",
+    "alwaysPreparedSpells": "GetCharacterByIdQuery.SpellRow",
+    "attackBonus": "",
+    "classCatalogKey": "",
+    "classId": "",
+    "className": "",
+    "isPreparedCaster": "",
+    "kind": "",
+    "knownCantrips": "",
+    "knownSpells": "GetCharacterByIdQuery.SpellRow",
+    "maxKnownSpells": "",
+    "maxPreparedSpells": "",
+    "preparedSpells": "GetCharacterByIdQuery.SpellRow",
+    "saveDC": "",
+    "totalSlots": "",
+    "type": ""
+  },
+  "GetCharacterByIdQuery.SubClassRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.SubRaceRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.WeaponMasteryRef": {
+    "catalogKey": "",
+    "name": ""
+  },
+  "GetCharacterByIdQuery.WeaponProficiencyRow": {
+    "category": "",
+    "properties": "",
+    "weapon": "GetCharacterByIdQuery.WeaponRef"
+  },
+  "GetCharacterByIdQuery.WeaponRef": {
+    "catalogKey": "",
+    "key": "",
+    "name": ""
+  },
+  "GetCharacterProgressionQuery.Entry": {
+    "amount": "",
+    "at": "",
+    "campaignId": "",
+    "detail": "",
+    "detailCatalogKey": "",
+    "experienceAfter": "",
+    "fromLevel": "",
+    "kind": "",
+    "reason": "",
+    "reasonMessage": "Message",
+    "toLevel": ""
+  },
+  "GetCharacterProgressionQuery.Result": {
+    "entries": "GetCharacterProgressionQuery.Entry"
+  },
+  "GetCharacterSharesQuery.Row": {
+    "access": "",
+    "profilePicturePath": "",
+    "userId": "",
+    "userName": ""
+  },
+  "GetInstanceChargesQuery.Result": {
+    "awaiting": "",
+    "awaitingMessage": "Message",
+    "current": "",
+    "inert": "",
+    "max": ""
+  },
+  "GetLearnableSpellsQuery.ClassRow": {
+    "classCatalogKey": "",
+    "classId": "",
+    "className": "",
+    "highestSpellLevel": "",
+    "isPreparedCaster": "",
+    "kind": "",
+    "knownCantrips": "",
+    "knownSpells": "",
+    "maxCantrips": "",
+    "maxKnownSpells": "",
+    "preparableSpells": "GetLearnableSpellsQuery.SpellRow",
+    "spells": "GetLearnableSpellsQuery.SpellRow"
+  },
+  "GetLearnableSpellsQuery.SpellRow": {
+    "catalogKey": "",
+    "id": "",
+    "imagePath": "",
+    "level": "",
+    "name": "",
+    "school": ""
+  },
+  "GetLevelUpPreviewQuery.CastingChange": {
+    "cantrips": "GetLevelUpPreviewQuery.Change",
+    "classCatalogKey": "",
+    "className": "",
+    "prepared": "GetLevelUpPreviewQuery.Change",
+    "slots": "GetLevelUpPreviewQuery.Change"
+  },
+  "GetLevelUpPreviewQuery.Change": {
+    "after": "",
+    "before": ""
+  },
+  "GetLevelUpPreviewQuery.FeatureGain": {
+    "catalogKey": "",
+    "description": "",
+    "name": ""
+  },
+  "GetLevelUpPreviewQuery.ResourceChange": {
+    "die": "",
+    "max": "GetLevelUpPreviewQuery.Change",
+    "name": "",
+    "type": ""
+  },
+  "GetLevelUpPreviewQuery.Result": {
+    "attacksPerAction": "GetLevelUpPreviewQuery.Change",
+    "classCatalogKey": "",
+    "classLevel": "GetLevelUpPreviewQuery.Change",
+    "className": "",
+    "error": "",
+    "errorData": "Message",
+    "features": "GetLevelUpPreviewQuery.FeatureGain",
+    "hitPoints": "GetLevelUpPreviewQuery.Change",
+    "proficiencyBonus": "GetLevelUpPreviewQuery.Change",
+    "resources": "GetLevelUpPreviewQuery.ResourceChange",
+    "spellcasting": "GetLevelUpPreviewQuery.CastingChange",
+    "weaponMasteries": "GetLevelUpPreviewQuery.Change"
+  },
+  "GetSharedCharactersListQuery.Row": {
+    "access": "",
+    "characterId": "",
+    "characterName": "",
+    "ownerId": "",
+    "ownerProfilePicturePath": "",
+    "ownerUserName": "",
+    "totalLevel": ""
+  },
+  "ItemDetails": {
+    "armorClass": "",
+    "armorClassMessage": "Message",
+    "catalogKey": "",
+    "category": "",
+    "categoryMessage": "Message",
+    "damage": "",
+    "damageMessage": "Message",
+    "description": "",
+    "id": "",
+    "kind": "",
+    "magic": "",
+    "magicMessage": "Message",
+    "mastery": "",
+    "name": "",
+    "properties": "",
+    "range": "",
+    "rangeMessage": "Message",
+    "rarity": "",
+    "source": "",
+    "stealthDisadvantage": "",
+    "strengthNeeded": "",
+    "value": "",
+    "valueMessage": "Message",
+    "weight": ""
+  },
+  "ListCharactersQuery.BackgroundRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "ListCharactersQuery.RaceRef": {
+    "catalogKey": "",
+    "id": "",
+    "name": ""
+  },
+  "ListCharactersQuery.Row": {
+    "avatarUrl": "",
+    "background": "ListCharactersQuery.BackgroundRef",
+    "id": "",
+    "name": "",
+    "race": "ListCharactersQuery.RaceRef",
+    "totalLevel": ""
+  },
+  "Message": {
+    "args": "MessageArg",
+    "code": "",
+    "text": ""
+  },
+  "MessageArg": {
+    "text": ""
+  },
+  "PaginationResponse\u00601": {
+    "hasNextPage": "",
+    "items": "ListCharactersQuery.Row",
+    "page": "",
+    "pageSize": "",
+    "pagesCount": ""
+  },
+  "QualifiedName": {
+    "catalogKey": "",
+    "name": "",
+    "of": "CatalogRef"
+  },
+  "SpellDetails": {
+    "atHigherLevels": "",
+    "castingTime": "",
+    "catalogKey": "",
+    "classRefs": "CatalogRef",
+    "classes": "",
+    "components": "",
+    "componentsMessage": "Message",
+    "concentration": "",
+    "description": "",
+    "duration": "",
+    "from": "",
+    "fromMessage": "Message",
+    "id": "",
+    "level": "",
+    "name": "",
+    "range": "",
+    "ritual": "",
+    "school": "",
+    "source": ""
+  }
+}

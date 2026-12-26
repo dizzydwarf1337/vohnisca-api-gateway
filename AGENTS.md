@@ -50,6 +50,9 @@
   отдавать через `.ToApiResponse(...)` или `ApiResponse<T>.From(result)`, не собирать заново из текста. Свои отказы
   gateway - только из `Application/Core/ApiResponse/Errors.cs`; выпущенный код и имена args не меняются. Текст исключения и
   адрес сервиса в ответ не попадают, они в журнале (`BaseRpcClient`).
+- **Сообщения рядом со строками.** `<имя>Message` и `event` журнала - `MessageData`: args сервиса уходят как пришли, что в них
+  можно показать игроку, решает сервис. Новое поле сервиса добавить в запись здесь; потерянное назовёт `SessionWireTests` по спискам
+  `Tests/Data/{session,character}-wire.json`, их пишет `GatewayWireTests` character-service (`VOHNISCA_WRITE_WIRE=1`, репозитории рядом).
 - Порты downstream — в `appsettings.Development.json` (`RpcServices`): Mail 5001, Auth 8876, User 8877,
   Campaign 8878, Character 5040, Session 5060, Workshop 5070. CORS — только `localhost`.
 - **Каталог правил — workshop service** (`WorkshopRpcClient`, `Controllers/User/WorkshopService`):
