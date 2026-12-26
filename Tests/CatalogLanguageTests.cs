@@ -19,6 +19,7 @@ public class CatalogLanguageTests
         { "GET", $"/sessions/{Id}/characters/{Id}/templates?sourceId={Id}&key={Id}&search=волк", "ListTemplates" },
         { "GET", $"/sessions/{Id}/tokens/{Id}/actions/{Id}/templates?key={Id}&search=волк", "ListActionTemplates" },
         { "POST", $"/npcs/{Id}/copy?", "CopyNpc" }, { "GET", "/workshop/catalog/names?", "GetCatalogNames" },
+        { "GET", "/workshop/catalog/texts?keys=spell.fireball", "GetCatalogTexts" },
     };
 
     [Theory]
@@ -28,7 +29,7 @@ public class CatalogLanguageTests
         await using var host = await GatewayHost.Start();
         host.AnswerData(method, method switch
         {
-            "GetCatalogNames" => """{"Locale":"en","Names":{}}""", "CopyNpc" => $$"""{"Id":"{{Id}}"}""", "ListTemplates" or "ListActionTemplates" => "[]",
+            "GetCatalogNames" => """{"Locale":"en","Names":{}}""", "GetCatalogTexts" => """{"Locale":"en","Texts":{}}""", "CopyNpc" => $$"""{"Id":"{{Id}}"}""", "ListTemplates" or "ListActionTemplates" => "[]",
             _ => """{"Items":[],"Page":1,"PageSize":20,"PagesCount":0,"HasNextPage":false}""",
         });
         foreach (var (query, sent) in new[]
@@ -85,6 +86,41 @@ public class CatalogLanguageTests
         Assert.Equal(HttpStatusCode.Unauthorized, answer.StatusCode);
         Assert.Null(answer.Headers.ETag);
         Assert.Null(answer.Headers.CacheControl);
+    }
+
+    // An English paragraph is the name of a field here, and the client finds the translation by it letter for letter.
+    [Fact]
+    public async Task The_texts_come_letter_for_letter_by_their_english_paragraphs()
+    {
+        string[] paragraphs =
+        [
+            "A bright streak flashes from you.", "URL And ID", "iPhone", "snake_case Kebab-Case", "Éclair", "the wand crumbles", "\"Quoted\" and ‘curly’ “quotes”, isn’t isn't",
+            "Range 5–6 — a dash, a minus − and a hyphen-", "• 1d6 × 2 ½", "first\nsecond\ttabbed", "a\\b/c <b>&amp;</b> + '", "$type", "$id", "2026-12-26T00:00:00Z", "null",
+            "error", " no-break\u00a0space ", "\ud83d\udc09 dragon", string.Concat(Enumerable.Repeat("Long paragraph. ", 400)),
+        ];
+        var sent = paragraphs.ToDictionary(p => p, p => $"Перевод: {p}");
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("GetCatalogTexts", JsonSerializer.Serialize(new { Locale = "ru", Texts = new Dictionary<string, object> { ["spell.fireball"] = sent, ["npc.Odd_Key"] = sent } }));
+
+        var value = await host.Get("/workshop/catalog/texts?locale=ru&keys=spell.fireball&keys=npc.ape");
+        Assert.Equal(["spell.fireball", "npc.ape"], host.Given("GetCatalogTexts")!["keys"]!.AsArray().Select(k => (string?)k));
+        Assert.Equal("ru", value.GetProperty("locale").GetString());
+        var texts = value.GetProperty("texts").Deserialize<Dictionary<string, Dictionary<string, string>>>()!;
+        Assert.Equal(["npc.Odd_Key", "spell.fireball"], texts.Keys.Order(StringComparer.Ordinal));
+        Assert.All(texts.Values, t => Assert.Equal(sent.OrderBy(p => p.Key, StringComparer.Ordinal), t.OrderBy(p => p.Key, StringComparer.Ordinal)));
+    }
+
+    [Fact]
+    public async Task Too_many_keys_are_refused_by_the_workshop_with_its_code()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("GetCatalogTexts", """{"IsSuccess":false,"Data":null,"Error":"Up to 50 keys at a time","StatusCode":400,"ErrorCode":"validation.out-of-range","Args":{"max":50},"FieldErrors":[{"field":"keys","code":"validation.out-of-range","args":{"max":50},"text":"Up to 50 keys at a time"}]}""");
+        // The longest keys the catalog has are 61 characters: the request's line takes 51 of them.
+        var keys = Enumerable.Range(10, 51).Select(i => $"item.{new string('x', 54)}{i}").ToList();
+        var (status, _, body) = await host.Send(HttpMethod.Get, "/workshop/catalog/texts?locale=ru&" + string.Join("&", keys.Select(k => $"keys={k}")));
+        Assert.Equal(keys, host.Given("GetCatalogTexts")!["keys"]!.AsArray().Select(k => (string?)k));
+        Assert.Equal((400, "validation.out-of-range", 50), (status, body.GetProperty("errorCode").GetString(), body.GetProperty("args").GetProperty("max").GetInt32()));
+        Assert.Equal("keys", body.GetProperty("fieldErrors")[0].GetProperty("field").GetString());
     }
 
     private const string Cards = $"/campaigns/{Id}/cards?paged=true", Studio = $"/campaigns/{Id}/search?limit=5";

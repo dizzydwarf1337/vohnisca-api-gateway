@@ -1,5 +1,6 @@
 using Application.Queries.User.Catalog.GetBackgroundById;
 using Application.Queries.User.Catalog.GetCatalogNames;
+using Application.Queries.User.Catalog.GetCatalogTexts;
 using Application.Queries.User.Catalog.GetClassById;
 using Application.Queries.User.Catalog.GetFeatureById;
 using Application.Queries.User.Catalog.GetItemById;
@@ -57,6 +58,11 @@ public class CatalogNamesController : BaseController
             ? StatusCode(StatusCodes.Status304NotModified)
             : Ok(result);
     }
+
+    // The translated descriptions of the records named by their catalogKey; the workshop takes 50 keys at most.
+    [HttpGet("texts")]
+    public Task<IActionResult> GetTexts([FromQuery] List<string> keys)
+        => HandleResponse(new GetCatalogTextsQuery { Locale = Locale, Keys = keys });
 }
 
 [Route("races")]

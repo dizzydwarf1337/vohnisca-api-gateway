@@ -63,6 +63,7 @@ public interface IWorkshopRpcClient
 
     // The catalog's names in a language, by CatalogKey (none in English), and the entries a search by them finds.
     Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token);
+    Task<RpcResult<CatalogTextsData>> GetCatalogTexts(string? locale, List<string> keys, string token);
     Task<RpcResult<CatalogNameMatches>> MatchCatalogNames(string? locale, string search, string token, CancellationToken ct);
 
     // The users' own spells and items
@@ -107,6 +108,10 @@ public interface IWorkshopRpcClient
 }
 
 public record CatalogNamesData(string Locale, Dictionary<string, string> Names);
+
+// By CatalogKey: an English paragraph of the record to its translation. The paragraph is the field's name in the JSON and is
+// found by it letter for letter: nothing on the way may change its case.
+public record CatalogTextsData(string Locale, Dictionary<string, Dictionary<string, string>> Texts);
 
 public record CatalogNameMatches(List<Guid> EntryIds);
 
