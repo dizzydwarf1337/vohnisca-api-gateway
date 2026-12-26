@@ -6,6 +6,7 @@ using Application.Queries.User.Catalog.GetFeatureById;
 using Application.Queries.User.Catalog.GetItemById;
 using Application.Queries.User.Catalog.GetItemInfo;
 using Application.Queries.User.Catalog.GetRaceById;
+using Application.Queries.User.Catalog.GetSpellAutomationSchema;
 using Application.Queries.User.Catalog.GetSpellById;
 using Application.Queries.User.Catalog.GetSpellInfo;
 using Application.Queries.User.Catalog.ListBackgrounds;
@@ -223,6 +224,10 @@ public class SpellController : BaseController
             Search = search, Scope = scope, Locale = Locale
         });
 
+    // What a spell's automation and teleport are made of: the editor is built from it.
+    [HttpGet("automation-schema")]
+    public Task<IActionResult> GetSpellAutomationSchema() => HandleResponse(new GetSpellAutomationSchemaQuery());
+
     [HttpGet("{id:guid}")]
     public Task<IActionResult> GetSpell(Guid id)
         => HandleResponse(new GetSpellByIdQuery { Id = id });
@@ -236,7 +241,8 @@ public class SpellController : BaseController
 // The JSON part of a multipart workshop request, and its optional icon.
 internal static class WorkshopPayload
 {
-    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+    // The services read a request of 64 levels, and this one goes inside it: deeper is refused here, not broken there.
+    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true, MaxDepth = 60 };
 
     public static T? Read<T>(string payload) where T : class
     {

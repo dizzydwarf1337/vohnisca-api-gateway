@@ -506,7 +506,10 @@ public record SpellListRow(
     OwnerRef? Owner,
     string? ImagePath,
     LibraryStateRef? Library = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    // What another spell's rules name it by.
+    Guid? Identity = null);
+public record SpellClassRef(Guid Id, string Name, string? CatalogKey = null, bool IsEditable = false);
 public record SpellDetail(
     Guid Id,
     string Name,
@@ -529,7 +532,11 @@ public record SpellDetail(
     bool IsRitual,
     bool IsConcentration,
     System.Text.Json.JsonElement? Automation = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    System.Text.Json.JsonElement? Teleport = null,
+    // The classes whose lists it is on, of those the viewer sees.
+    List<SpellClassRef>? Classes = null,
+    Guid? Identity = null);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.

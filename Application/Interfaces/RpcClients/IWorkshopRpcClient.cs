@@ -60,6 +60,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
     Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
+    Task<RpcResult<System.Text.Json.JsonElement?>> GetSpellAutomationSchema(string token);
 
     // The catalog's names in a language, by CatalogKey (none in English), and the entries a search by them finds.
     Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token);
@@ -135,7 +136,9 @@ public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, st
 
 public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
     LibraryStateRef? Library = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    // What a spell's rules name it by.
+    Guid? Identity = null);
 
 public record WorkshopNpcTrait(Guid Id, string Name, string Description, string? CatalogKey = null);
 
@@ -152,7 +155,7 @@ public record WorkshopNpcDetail(
     List<string> Languages, List<WorkshopNpcTrait> Traits, List<WorkshopNpcAction> Actions, OwnerRef? Owner,
     string Visibility, string? ImagePath, string? Role = null, string? HpFormula = null, bool RollHpOnSpawn = false,
     Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null, Guid? Identity = null);
 
 // A rolled NPC draft (RollNpcDraft): the two halves of the constructor filled at random and what
 // neither half holds. Nothing is saved — the form sends back what the master leaves in it.
