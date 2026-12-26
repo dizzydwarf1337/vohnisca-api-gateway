@@ -108,6 +108,9 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token)
         => SendData<SpellDetail>("GetSpellById", new { Id = id }, token);
 
+    public Task<RpcResult<System.Text.Json.JsonElement?>> GetSpellAutomationSchema(string token)
+        => SendData<System.Text.Json.JsonElement?>("GetSpellAutomationSchema", new { }, token);
+
     public Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token)
         => SendData<CatalogNamesData>("GetCatalogNames", new { Locale = locale }, token);
 

@@ -26,6 +26,11 @@ public class UpdateWorkshopSpellCommand : UserRequest<bool>
     // Absent keeps the stored automation; ClearAutomation removes it (the workshop validates both).
     public JsonElement? Automation { get; set; }
     public bool ClearAutomation { get; set; }
+    // The same for its teleport.
+    public JsonElement? Teleport { get; set; }
+    public bool ClearTeleport { get; set; }
+    // The classes whose lists it is on: absent keeps them, an empty list takes it off.
+    public List<Guid>? ClassIds { get; set; }
     public bool RemoveImage { get; set; }
     public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }
