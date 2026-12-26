@@ -3,7 +3,7 @@ using Application.Interfaces.RpcClients;
 
 namespace Application.Commands.User.Session.SetWallPiece;
 
-// A breakable wall shown to the players or hidden (Hidden), or mended (Mend).
+// A breakable wall shown to the players or hidden (Hidden), or mended (Mend); PieceId may be a secret door's.
 public class SetWallPieceCommand : UserRequest<SessionSceneData>
 {
     public Guid SessionId { get; set; }
