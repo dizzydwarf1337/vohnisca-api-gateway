@@ -11,7 +11,7 @@ public static class ShopReplay
         if (string.IsNullOrWhiteSpace(key)) return null;
         var result = await campaigns.FindShopRequest(shopId, command, input, key, token);
         if (!result.IsSuccess)
-            return ApiResponse<ShopPurchaseData>.Failure(result.Error ?? "Could not check the original shop request", result.StatusCode);
+            return ApiResponse<ShopPurchaseData>.From(result);
         return result.Data?.ShopPurchase is { } original ? ApiResponse<ShopPurchaseData>.Success(original) : null;
     }
 }

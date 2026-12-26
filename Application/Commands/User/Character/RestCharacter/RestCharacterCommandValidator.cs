@@ -10,6 +10,6 @@ public class RestCharacterCommandValidator : AbstractValidator<RestCharacterComm
         RuleFor(x => x.ExpectedVersion).GreaterThanOrEqualTo(0);
         RuleFor(x => x.HitDice).Empty().When(x => x.LongRest);
         RuleForEach(x => x.HitDice).Must(die => die is 6 or 8 or 10 or 12)
-            .WithMessage("Choose the die size of a class hit die");
+            .WithMessage("Choose the die size of a class hit die").WithErrorCode("character.hit-die-size");
     }
 }

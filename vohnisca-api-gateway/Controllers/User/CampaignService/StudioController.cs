@@ -15,6 +15,7 @@ public class StudioController : BaseController
     public Task<IActionResult> SearchCampaign(Guid campaignId, [FromQuery] SearchCampaignQuery query)
     {
         query.CampaignId = campaignId;
+        query.Locale = Locale;
         return HandleResponse(query);
     }
 

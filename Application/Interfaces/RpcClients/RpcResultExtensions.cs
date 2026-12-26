@@ -6,16 +6,15 @@ public static class RpcResultExtensions
     public static ApiResponse<TOut> ToApiResponse<TIn, TOut>(
         this RpcResult<TIn> result,
         Func<TIn, TOut> mapper,
-        string? defaultError = null)
+        ApiError? defaultError = null)
     {
+        var noAnswer = defaultError?.Code is null ? Errors.Unexpected.Saying(defaultError?.Text ?? "Unknown error") : defaultError;
         if (!result.IsSuccess || result.Data is null)
-            return ApiResponse<TOut>.Failure(
-                result.Error ?? defaultError ?? "Unknown error",
-                result.StatusCode);
+            return ApiResponse<TOut>.From(result, noAnswer);
 
         var mapped = mapper(result.Data);
         return mapped is null
-            ? ApiResponse<TOut>.Failure(defaultError ?? "Unknown error", 500)
+            ? ApiResponse<TOut>.Failure(noAnswer, 500)
             : ApiResponse<TOut>.Success(mapped);
     }
 }

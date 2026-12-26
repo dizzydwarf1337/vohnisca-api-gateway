@@ -11,4 +11,6 @@ public class ListItemsQuery : UserRequest<PaginationResponse<ItemListRow>>
     // "all" by default (what the viewer can see); also "mine", "system", "global" — the workshop decides.
     public string? Scope { get; set; }
     public string? Search { get; set; }
+    // The language Search is written in.
+    public string? Locale { get; set; }
 }

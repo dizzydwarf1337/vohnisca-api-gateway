@@ -311,7 +311,8 @@ public record CampaignCardData(
     List<ChapterAccessUserData>? AccessUsers = null,
     JsonElement? RefData = null,
     // A tree only: the item cards of a container ride inside it, and the depth is two.
-    List<CampaignCardData>? Children = null);
+    List<CampaignCardData>? Children = null,
+    string? RefCatalogKey = null);
 
 // One line of the campaign journal: what happened, who did it, and between what (fromRef/toRef hold a
 // card, a character or the chest; payload carries the numbers — quantity, price, name).
@@ -390,7 +391,8 @@ public record ShopGoodData(
     int PackSize = 1,
     int? SellPriceOverride = null,
     string? ImagePath = null,
-    string? ItemType = null);
+    string? ItemType = null,
+    string? RefCatalogKey = null);
 
 // A thread of a chapter or of the campaign itself, with what the list needs (messages, last activity) and,
 // for a reader, how much of it is still unread.
@@ -427,14 +429,15 @@ public record PostData(
     DateTime UpdatedAt);
 
 // One attempt to buy from (or sell to) a shop and where it stands: pending, completed or failed with the
-// reason the player sees.
+// reason the player sees. ErrorData: its code and args; null for the master's own words.
 public record ShopPurchaseData(
     string Id,
     string CampaignId,
     string ShopCardId,
     string UserId,
     string? CharacterId,
-    string RefId,
+    // Null: the item's card is renamed and the reader may not know what it is.
+    string? RefId,
     string? ItemCardId,
     int Quantity,
     int Price,
@@ -451,16 +454,19 @@ public record ShopPurchaseData(
     string Phase = "awaiting",
     JsonElement? Snapshot = null,
     string? DecisionActorId = null,
-    DateTime? DecisionAt = null);
+    DateTime? DecisionAt = null,
+    JsonElement? ErrorData = null);
 
 public record StashDepositIntent(Guid CharacterId, Guid ItemRefId, Guid? InstanceId, int Quantity);
 public record StashDepositResponse(StashDepositData? StashDeposit);
 public record StashDepositsResponse(List<StashDepositData> StashDeposits);
 public record StashDepositData(string Id, string CampaignId, string StashId, string UserId,
-    string CharacterId, string ItemRefId, string? InstanceId, int Quantity, string ItemName,
+    string CharacterId, string? ItemRefId, string? InstanceId, int Quantity, string ItemName,
     string OperationKey, string Status, string? TransferId, string? CardId, string? Error,
-    string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit");
+    string? DecidedBy, DateTime? DecidedAt, DateTime CreatedAt, DateTime UpdatedAt, string? CharacterName = null, string Direction = "deposit",
+    string? ItemCatalogKey = null, JsonElement? ErrorData = null);
 
 
-public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason);
+public record ShopSaleQuoteData(int? BasePrice, int? Price, int PackSize, string? PriceSource, string? UnavailableReason,
+    JsonElement? UnavailableReasonData = null);
 public record ShopSaleQuoteResponse(ShopSaleQuoteData SaleQuote);

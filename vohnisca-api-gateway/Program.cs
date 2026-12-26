@@ -38,7 +38,7 @@ app.Use(async (context, next) =>
         && !HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsOptions(context.Request.Method))
     {
         context.Response.StatusCode = 403;
-        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure("preview.denied: a preview is read-only", 403));
+        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure(Errors.PreviewDenied, 403));
         return;
     }
     await next(context);
@@ -52,10 +52,10 @@ app.Use(async (context, next) =>
             context.Request.ContentType!.StartsWith("multipart/", StringComparison.OrdinalIgnoreCase))
         {
             if (string.IsNullOrEmpty(context.RequestServices.GetRequiredService<ICurrentUserService>().Token))
-                throw new PictureException("Sign in to upload a picture.", 401);
+                throw new PictureException(Errors.Unauthorized.Saying("Sign in to upload a picture."), 401);
             const int limit = GetFileContent.MultipartLimit;
             if (context.Request.ContentLength > limit)
-                throw new PictureException("Choose a picture up to 10 MiB.", 413);
+                throw new PictureException(Errors.ImageTooLarge, 413);
             if (context.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } size)
                 size.MaxRequestBodySize = limit;
         }
@@ -64,7 +64,7 @@ app.Use(async (context, next) =>
     catch (PictureException ex) when (!context.Response.HasStarted)
     {
         context.Response.StatusCode = ex.Status;
-        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure(ex.Message, ex.Status));
+        await context.Response.WriteAsJsonAsync(ApiResponse<bool>.Failure(ex.Error, ex.Status));
     }
 });
 

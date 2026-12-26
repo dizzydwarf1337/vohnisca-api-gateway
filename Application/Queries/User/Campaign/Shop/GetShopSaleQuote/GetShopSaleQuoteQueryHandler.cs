@@ -12,14 +12,14 @@ public class GetShopSaleQuoteQueryHandler(ICampaignRpcClient campaigns, ICharact
     {
         var own = await ShopCharacterGuard.Own(characters, request.CharacterId, request.Token);
         if (!own.IsSuccess || own.Data is null)
-            return ApiResponse<ShopSaleQuoteData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+            return ApiResponse<ShopSaleQuoteData>.From(own, Errors.ServiceUnavailable.Saying("Character unavailable"));
         var shop = await campaigns.GetCampaignCard(request.CardId, request.Token);
         if (!shop.IsSuccess || shop.Data is null || !own.Data.IsMemberOf(shop.Data.Card.CampaignId))
-            return ApiResponse<ShopSaleQuoteData>.Failure("The character must belong to this campaign", 403);
+            return ApiResponse<ShopSaleQuoteData>.Failure(Errors.CharacterNotInCampaign.Over(shop.Error), 403);
         var item = own.Data.Items.FirstOrDefault(i => request.InstanceId is { } instance
             ? i.InstanceId == instance : i.InstanceId is null && i.ItemId == request.ItemRefId);
         if (item is null || item.ItemId != request.ItemRefId || item.Unresolved || item.IsEquipped)
-            return ApiResponse<ShopSaleQuoteData>.Failure("Choose a resolved, unequipped inventory item", 400);
+            return ApiResponse<ShopSaleQuoteData>.Failure(Errors.ItemUnavailable, 400);
         var result = await campaigns.GetShopSaleQuote(request.CardId, request.ItemRefId, request.Token);
         return result.ToApiResponse(x => x.SaleQuote, "Sale quote unavailable");
     }

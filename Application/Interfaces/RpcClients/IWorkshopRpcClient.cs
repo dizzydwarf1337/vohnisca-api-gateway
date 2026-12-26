@@ -1,3 +1,4 @@
+using Application.Queries.User.Catalog.ListItems;
 using Application.Queries.User.Catalog.ListSpells;
 using Application.Queries.User.Workshop;
 using Application.Commands.User.Workshop.AddNpcAction;
@@ -55,10 +56,15 @@ public interface IWorkshopRpcClient
     Task<RpcResult<BackgroundDetail>> GetBackgroundById(Guid id, string token);
     Task<RpcResult<PaginationResponse<FeatureListRow>>> ListFeatures(int page, int pageSize, bool onlySelectableAsFeat, string token);
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(int page, int pageSize, string? scope, string? search, string token);
+    Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(ListItemsQuery query, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
     Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
+
+    // The catalog's names in a language, by CatalogKey (none in English), and the entries a search by them finds.
+    Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token);
+    Task<RpcResult<CatalogTextsData>> GetCatalogTexts(string? locale, List<string> keys, string token);
+    Task<RpcResult<CatalogNameMatches>> MatchCatalogNames(string? locale, string search, string token, CancellationToken ct);
 
     // The users' own spells and items
     Task<RpcResult<CreatedContent>> CreateSpell(CreateWorkshopSpellCommand request, string token);
@@ -101,6 +107,14 @@ public interface IWorkshopRpcClient
     Task<RpcResult<System.Text.Json.JsonElement>> Builder(string method, System.Text.Json.JsonElement request, string token);
 }
 
+public record CatalogNamesData(string Locale, Dictionary<string, string> Names);
+
+// By CatalogKey: an English paragraph of the record to its translation. The paragraph is the field's name in the JSON and is
+// found by it letter for letter: nothing on the way may change its case.
+public record CatalogTextsData(string Locale, Dictionary<string, Dictionary<string, string>> Texts);
+
+public record CatalogNameMatches(List<Guid> EntryIds);
+
 public record CreatedContent(Guid Id);
 
 public record NpcActionAdded(Guid ActionId);
@@ -120,12 +134,14 @@ public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Ro
 public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, string Name, string Scene, int Cols, int Rows, string ImageUrl, bool IsMine);
 
 public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
-    LibraryStateRef? Library = null);
+    LibraryStateRef? Library = null,
+    string? CatalogKey = null);
 
-public record WorkshopNpcTrait(Guid Id, string Name, string Description);
+public record WorkshopNpcTrait(Guid Id, string Name, string Description, string? CatalogKey = null);
 
 public record WorkshopNpcAction(Guid Id, string Name, string Description, int? AttackBonus, int? DamageDiceCount, string? DamageDiceType,
-    string? DamageType, int? DamageBonus, int? ReachFeet, int? RangeFeet, int? RangeLongFeet);
+    string? DamageType, int? DamageBonus, int? ReachFeet, int? RangeFeet, int? RangeLongFeet,
+    string? CatalogKey = null);
 
 public record WorkshopNpcDetail(
     Guid Id, string Name, string Description, string Source, string CreatureType, string Size, string Alignment,
@@ -135,7 +151,8 @@ public record WorkshopNpcDetail(
     List<string> DamageVulnerabilities, List<string> ConditionImmunities, Dictionary<string, int> Senses,
     List<string> Languages, List<WorkshopNpcTrait> Traits, List<WorkshopNpcAction> Actions, OwnerRef? Owner,
     string Visibility, string? ImagePath, string? Role = null, string? HpFormula = null, bool RollHpOnSpawn = false,
-    Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null);
+    Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null,
+    string? CatalogKey = null);
 
 // A rolled NPC draft (RollNpcDraft): the two halves of the constructor filled at random and what
 // neither half holds. Nothing is saved — the form sends back what the master leaves in it.

@@ -31,7 +31,7 @@ public class WorkshopBuilderRequestHandler : IRequestHandler<WorkshopBuilderRequ
     public async Task<ApiResponse<JsonElement?>> Handle(WorkshopBuilderRequest request, CancellationToken cancellationToken)
     {
         if (!WorkshopBuilderRequest.Methods.Contains(request.Method))
-            return ApiResponse<JsonElement?>.Failure("Unknown workshop method", 404);
+            return ApiResponse<JsonElement?>.Failure(Errors.InvalidRequest.Saying("Unknown workshop method"), 404);
         return (await _client.Builder(request.Method, request.Body, request.Token!)).ToApiResponse(x => (JsonElement?)x, "Workshop error");
     }
 }

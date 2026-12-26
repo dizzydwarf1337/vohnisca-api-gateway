@@ -69,19 +69,19 @@ public sealed class ImageHandlers(IWorkshopRpcClient workshop) :
     IRequestHandler<AddImage, ApiResponse<Guid>>
 {
     public async Task<ApiResponse<ImagePage>> Handle(ListImages request, CancellationToken ct)
-        => Response(await workshop.ListImages(request, request.Token!), "Could not list pictures.");
+        => Response(await workshop.ListImages(request, request.Token!), Errors.ImageListFailed);
 
     public async Task<ApiResponse<ImageContent>> Handle(ResolveImage request, CancellationToken ct)
-        => Response(await workshop.ResolveImage(request, request.Token!), "Picture unavailable.");
+        => Response(await workshop.ResolveImage(request, request.Token!), Errors.ImageUnavailable);
 
     public async Task<ApiResponse<Guid>> Handle(AddImage request, CancellationToken ct)
-        => Response(await workshop.AddImage(request, request.Token!), "Could not save this picture.");
+        => Response(await workshop.AddImage(request, request.Token!), Errors.ImageSaveFailed);
 
     public async Task<ApiResponse<Guid>> Handle(SetImageTags request, CancellationToken ct)
-        => Response(await workshop.SetImageTags(request, request.Token!), "Could not update tags.");
+        => Response(await workshop.SetImageTags(request, request.Token!), Errors.ImageTagsFailed);
 
-    private static ApiResponse<T> Response<T>(RpcResult<T> result, string failure)
+    private static ApiResponse<T> Response<T>(RpcResult<T> result, ApiError failure)
         => !result.IsSuccess && result.StatusCode >= 500
-            ? ApiResponse<T>.Failure(failure, result.StatusCode)
+            ? ApiResponse<T>.Failure(failure.Over(result.Error), result.StatusCode)
             : result.ToApiResponse(x => x, failure);
 }

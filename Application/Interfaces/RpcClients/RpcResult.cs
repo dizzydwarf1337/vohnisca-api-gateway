@@ -1,10 +1,12 @@
+using Application.Core.ApiResponse;
+
 namespace Application.Interfaces.RpcClients;
 
 public class RpcResult<T>
 {
     public bool IsSuccess { get; set; }
     public T? Data { get; set; }
-    public string? Error { get; set; }
+    public ApiError? Error { get; set; }
     public int StatusCode { get; set; } = 500;
 
     public static RpcResult<T> Success(T data) =>
@@ -15,7 +17,7 @@ public class RpcResult<T>
             StatusCode = 200,
         };
 
-    public static RpcResult<T> Failure(string? error, int statusCode = 500) =>
+    public static RpcResult<T> Failure(ApiError? error, int statusCode = 500) =>
         new()
         {
             IsSuccess = false,

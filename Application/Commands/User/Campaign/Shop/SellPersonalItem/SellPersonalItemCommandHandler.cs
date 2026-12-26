@@ -10,7 +10,7 @@ public class SellPersonalItemCommandHandler(ICampaignRpcClient campaigns, IChara
     public async Task<ApiResponse<ShopPurchaseData>> Handle(SellPersonalItemCommand request, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.IdempotencyKey))
-            return ApiResponse<ShopPurchaseData>.Failure("Idempotency-Key is required", 400);
+            return ApiResponse<ShopPurchaseData>.Failure(Errors.RepeatKey.Saying("Idempotency-Key is required"), 400);
         var replay = await ShopReplay.Find(campaigns, request.CardId, "personal-sale", new()
         {
             ["characterId"] = request.CharacterId, ["itemRefId"] = request.ItemRefId,
@@ -19,14 +19,14 @@ public class SellPersonalItemCommandHandler(ICampaignRpcClient campaigns, IChara
         if (replay is not null) return replay;
         var own = await ShopCharacterGuard.Own(characters, request.CharacterId, request.Token);
         if (!own.IsSuccess || own.Data is null)
-            return ApiResponse<ShopPurchaseData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+            return ApiResponse<ShopPurchaseData>.From(own, Errors.ServiceUnavailable.Saying("Character unavailable"));
         var shop = await campaigns.GetCampaignCard(request.CardId, request.Token);
         if (!shop.IsSuccess || shop.Data is null || !own.Data.IsMemberOf(shop.Data.Card.CampaignId))
-            return ApiResponse<ShopPurchaseData>.Failure("The character must belong to this campaign", 403);
+            return ApiResponse<ShopPurchaseData>.Failure(Errors.CharacterNotInCampaign.Over(shop.Error), 403);
         var item = own.Data.Items.FirstOrDefault(i => request.InstanceId is { } instance
             ? i.InstanceId == instance : i.InstanceId is null && i.ItemId == request.ItemRefId);
         if (item is null || item.ItemId != request.ItemRefId || item.Unresolved || item.IsEquipped)
-            return ApiResponse<ShopPurchaseData>.Failure("Choose a resolved, unequipped inventory item", 400);
+            return ApiResponse<ShopPurchaseData>.Failure(Errors.ItemUnavailable, 400);
         var result = await campaigns.SellPersonalItem(request.CardId, request.CharacterId, request.ItemRefId,
             request.InstanceId, request.Quantity, request.IdempotencyKey, request.Token);
         return result.ToApiResponse(x => x.ShopPurchase, "Personal sale failed");

@@ -498,7 +498,7 @@ public class SessionController : BaseController
         => HandleResponse(new ListTemplatesQuery
         {
             SessionId = id, CharacterId = characterId, SourceId = sourceId, Key = key,
-            TargetTokenId = targetTokenId, Search = search,
+            TargetTokenId = targetTokenId, Search = search, Locale = Locale,
         });
 
     [HttpGet]
@@ -508,6 +508,7 @@ public class SessionController : BaseController
         => HandleResponse(new ListActionTemplatesQuery
         {
             SessionId = id, TokenId = tokenId, ActionId = actionId, Key = key, TargetTokenId = targetTokenId, Search = search,
+            Locale = Locale,
         });
 
     [HttpPost]

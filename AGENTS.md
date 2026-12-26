@@ -18,8 +18,8 @@
 
 ## Verification
 - Сборка: `dotnet build vohnisca-api-gateway/vohnisca-api-gateway.sln`
-- Своих тестов пока нет (проект `*.Tests` планируется). «Зелёно» = чистая сборка; CI
-  (`.github/workflows/ci.yml`) собирает решение на каждый PR и пуш в `main`.
+- Тесты: `dotnet test Tests/Tests.csproj` из корня репозитория. «Зелёно» = чистая сборка и тесты; CI
+  (`.github/workflows/ci.yml`) гоняет то и другое на каждый PR и пуш в `main`.
 - Меняя контракт с сервисом (DTO, `*RpcClient`), прогнать тесты и сборку того сервиса
   (`dotnet test` в character-service и workshop-service) и `npm test && npm run build` во фронте:
   их тесты ловят, что сломалось по ту сторону.
@@ -45,7 +45,14 @@
 - **Раскладка по сервисам:** `Commands|Queries/<Public|User|Admin>/<Сервис>/<Действие>/`,
   контроллеры пользователя — `Controllers/User/<Сервис>Service/` (`Public/Auth`, `Admin/Mail` — свои).
 - Поле массива в RPC-DTO называется `Data`. `RpcResult<T>` → `ApiResponse<T>` только через `.ToApiResponse(...)`.
-- **`ApiResponse<T>` (isSuccess/value/error/statusCode) не менять без синхронизации с фронтом.**
+- **`ApiResponse<T>` (isSuccess/value/error/statusCode/errorCode/args/fieldErrors) не менять без синхронизации с фронтом.**
+- **Коды ошибок.** Код, args и ошибки полей сервиса едут одним значением `ApiError` (`RpcResult.Error`): отказ сервиса
+  отдавать через `.ToApiResponse(...)` или `ApiResponse<T>.From(result)`, не собирать заново из текста. Свои отказы
+  gateway - только из `Application/Core/ApiResponse/Errors.cs`; выпущенный код и имена args не меняются. Текст исключения и
+  адрес сервиса в ответ не попадают, они в журнале (`BaseRpcClient`).
+- **Сообщения рядом со строками.** `<имя>Message` и `event` журнала - `MessageData`: args сервиса уходят как пришли, что в них
+  можно показать игроку, решает сервис. Новое поле сервиса добавить в запись здесь; потерянное назовёт `SessionWireTests` по спискам
+  `Tests/Data/{session,character}-wire.json`, их пишет `GatewayWireTests` character-service (`VOHNISCA_WRITE_WIRE=1`, репозитории рядом).
 - Порты downstream — в `appsettings.Development.json` (`RpcServices`): Mail 5001, Auth 8876, User 8877,
   Campaign 8878, Character 5040, Session 5060, Workshop 5070. CORS — только `localhost`.
 - **Каталог правил — workshop service** (`WorkshopRpcClient`, `Controllers/User/WorkshopService`):
@@ -54,6 +61,10 @@
   Character service — персонажи и `/info` (как заклинание у персонажа); его копия каталога
   обновляется из воркшопа сама (RabbitMQ). Сервисы между собой говорят только через RabbitMQ —
   gateway в эти связи не вмешивается.
+- **Язык каталога** — параметр `?locale=ru|en` (`BaseController.Locale`; любое другое значение — как без него):
+  словарь `GET /workshop/catalog/names`, описания `GET /workshop/catalog/texts?keys=…&keys=…` (до 50 `catalogKey`), поиск и копии каталога, поиск карточек кампании. Названия сервисы отдают
+  по-английски с ключом рядом (`catalogKey`), переводит клиент. Id совпадений (`CatalogMatches`) уходят только в сервис
+  кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
 

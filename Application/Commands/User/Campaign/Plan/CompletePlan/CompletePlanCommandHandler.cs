@@ -21,7 +21,7 @@ public class CompletePlanCommandHandler : IRequestHandler<CompletePlanCommand, A
             .With("recap", request.Recap)
             .With("recapFormat", request.RecapFormat);
         var table = await PlanTable.Read(_sessions, request.CampaignId, request.Token!);
-        if (!table.IsSuccess) return ApiResponse<JsonElement?>.Failure(table.Error!, table.StatusCode);
+        if (!table.IsSuccess) return ApiResponse<JsonElement?>.From(table);
         call.With("table", table.Data?.Param());
         return (await _campaign.CompletePlan(call, request.Token!)).ToApiResponse(r => (JsonElement?)r.GetProperty("plan"), "Error in CompletePlan");
     }

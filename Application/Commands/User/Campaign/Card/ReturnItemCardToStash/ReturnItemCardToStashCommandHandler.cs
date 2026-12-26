@@ -21,19 +21,19 @@ public class ReturnItemCardToStashCommandHandler : IRequestHandler<ReturnItemCar
     public async Task<ApiResponse<StashDepositData>> Handle(ReturnItemCardToStashCommand request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.IdempotencyKey, out _))
-            return ApiResponse<StashDepositData>.Failure("Idempotency-Key must be a UUID. Retry an uncertain return with its original key.", 422);
+            return ApiResponse<StashDepositData>.Failure(Errors.RepeatKey.Saying("Idempotency-Key must be a UUID. Retry an uncertain return with its original key."), 422);
         var replay = await _campaign.FindItemReturn(request.CardId, request.IdempotencyKey!, request.Token);
-        if (!replay.IsSuccess) return ApiResponse<StashDepositData>.Failure(replay.Error ?? "Could not check the original return", replay.StatusCode);
+        if (!replay.IsSuccess) return ApiResponse<StashDepositData>.From(replay);
         if (replay.Data?.StashDeposit is { } previous) return ApiResponse<StashDepositData>.Success(previous);
         var card = await _campaign.GetCampaignCard(request.CardId, request.Token!);
         if (!card.IsSuccess || card.Data is null)
-            return ApiResponse<StashDepositData>.Failure(card.Error ?? "Card not found", 404);
+            return ApiResponse<StashDepositData>.From(card, Errors.CardNotFound, 404);
         var holder = card.Data.Card.Meta is { } meta && meta.TryGetProperty("holderId", out var h) && Guid.TryParse(h.GetString(), out var id) ? id : (Guid?)null;
         if (holder is null)
-            return ApiResponse<StashDepositData>.Failure("The item is not held by a character", 422);
+            return ApiResponse<StashDepositData>.Failure(Errors.ItemNotHeld, 422);
 
         if (!await MayReturn(holder.Value, card.Data.Card.CampaignId, request))
-            return ApiResponse<StashDepositData>.Failure("Only the holder's player or a master who may hand out items returns it", 403);
+            return ApiResponse<StashDepositData>.Failure(Errors.ReturnDenied, 403);
 
         var result = await _campaign.ReturnItemToStash(request.CardId, request.IdempotencyKey!, request.Token!);
         return result.ToApiResponse(x => x.StashDeposit!, "Error returning the item to the stash");

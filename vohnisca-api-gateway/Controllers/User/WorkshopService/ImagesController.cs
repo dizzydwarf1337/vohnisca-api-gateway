@@ -1,3 +1,4 @@
+using Application.Core.ApiResponse;
 using Application.Queries.User.Workshop;
 using Microsoft.AspNetCore.Mvc;
 using vohnisca_api_gateway.Core.Requests;
@@ -33,7 +34,7 @@ public sealed class ImagesController : BaseController
     public Task<IActionResult> UpdateTags(Guid id, [FromBody] string[] tags)
     {
         if (id == Guid.Empty || !ImageTags.Valid(tags))
-            throw new PictureException("Use up to 12 tags of 1–40 characters each.");
+            throw new PictureException(Errors.ImageTags);
         return HandleResponse(new SetImageTags { ImageId = id, Tags = tags });
     }
 
@@ -41,10 +42,10 @@ public sealed class ImagesController : BaseController
     [HttpPost("/workshop/image")]
     public async Task<IActionResult> Upload([FromForm] string name, [FromForm] IFormFile file, [FromForm] string[]? tags = null)
     {
-        if (string.IsNullOrWhiteSpace(name) || name.Trim().Length > 100)
-            throw new PictureException("Enter a picture name of up to 100 characters.");
+        if (string.IsNullOrWhiteSpace(name)) throw new PictureException(Errors.ImageNameRequired);
+        if (name.Trim().Length > 100) throw new PictureException(Errors.ImageNameTooLong);
         if (!ImageTags.Valid(tags ?? []))
-            throw new PictureException("Use up to 12 tags of 1–40 characters each.");
+            throw new PictureException(Errors.ImageTags);
         var data = await GetFileContent.CompressAsync(file, HttpContext.RequestAborted);
         return await HandleResponse(new AddImage { Name = name.Trim(), Data = data, Tags = tags ?? [] });
     }

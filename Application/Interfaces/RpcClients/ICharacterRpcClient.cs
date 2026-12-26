@@ -99,16 +99,26 @@ public record RpcDataResponse<T>(T Data, bool IsSuccess = true, string? Error = 
     : DefaultRpcResponse(IsSuccess, Error, StatusCode);
 
 // ---- Shared catalog DTOs ----
+// CatalogKey ("spell.fireball"), beside a name here and in the other services' records: the catalog entry whose name it is,
+// to look its translation up by (GetCatalogNames). Null: the name isn't the catalog's, or its source isn't the reader's to know.
+public record CatalogNameRef(string Name, string? CatalogKey = null);
+// What a service says in a string, as data: beside "X" stands "XMessage" (beside a line of the log, Event) — a code the client has a
+// phrase for, the phrase's args and the same English text. Null: the service has no words of its own there. Args are the service's
+// ({ name, catalogKey }, { term }, messages, lists): handed on as they are, and who may see them is decided there too.
+public record MessageData(string? Code, string Text, System.Text.Json.JsonElement? Args);
+// A name made of others, "Magic Initiate (Cleric)": what it starts with, and what stands in the parentheses.
+public record QualifiedNameData(string Name, string? CatalogKey, List<CatalogNameRef> Of);
+public record EquipmentItemRef(Guid ItemId, string Name, string? CatalogKey, int Quantity);
 public record OwnerRef(Guid Id, string UserName, string ProfilePicturePath);
 public record WorkshopMapLevelSaved(Guid MapId, string MapName, Guid LevelId, string LevelName);
-public record CatalogFeatureRef(Guid Id, string Name, string Description);
-public record CatalogItemDto(Guid Id, string Name, string Description, double Weight, int ValueInCopper, string Rarity, string? ImagePath);
+public record CatalogFeatureRef(Guid Id, string Name, string Description, string? CatalogKey = null);
+public record CatalogItemDto(Guid Id, string Name, string Description, double Weight, int ValueInCopper, string Rarity, string? ImagePath, string? CatalogKey = null);
 
 // ---- Characters ----
 public record CreateCharacterData(Guid Id);
 
-public record CharRaceRef(Guid Id, string Name);
-public record CharBackgroundRef(Guid Id, string Name);
+public record CharRaceRef(Guid Id, string Name, string? CatalogKey = null);
+public record CharBackgroundRef(Guid Id, string Name, string? CatalogKey = null);
 
 public record CharacterListRow(Guid Id, string Name, CharRaceRef Race, CharBackgroundRef Background, int TotalLevel, string AvatarUrl = "");
 
@@ -124,13 +134,13 @@ public record SharedCharacterRow(
 public record CharacterShareRow(Guid UserId, string UserName, string ProfilePicturePath, string Access);
 
 // ---- Character sheet ----
-public record SheetSubClassRef(Guid Id, string Name);
+public record SheetSubClassRef(Guid Id, string Name, string? CatalogKey = null);
 // Contract 15, step 10: a weapon proficiency — a category, one weapon by its catalog key (the item's Id), or a category
 // with properties, any of them (Martial weapons with Finesse or Light); the client builds its label.
 public record WeaponProficiencyData(string? Category, WeaponRefData? Weapon, List<string>? Properties);
-public record WeaponRefData(string Key, string Name);
+public record WeaponRefData(string Key, string Name, string? CatalogKey = null);
 
-public record SheetClassRow(Guid ClassId, string Name, string IconUrl, int Level, SheetSubClassRef? SubClass);
+public record SheetClassRow(Guid ClassId, string Name, string IconUrl, int Level, SheetSubClassRef? SubClass, string? CatalogKey = null);
 public record SheetHitDiceRow(string DiceType, int Total, int Used);
 public record SheetSkillRow(string Skill, string Proficiency, int Modifier);
 public record SheetAbilityRow(
@@ -141,11 +151,13 @@ public record SheetAbilityRow(
     bool SavingThrowProficient,
     int SavingThrowModifier,
     SheetSkillRow[] Skills);
-public record SheetFeatureRow(Guid Id, string Name, string Type, string Source = "", string Description = "");
+public record SheetFeatureRow(Guid Id, string Name, string Type, string Source = "", string Description = "",
+    string? CatalogKey = null, string? SourceCatalogKey = null, int? SourceLevel = null, QualifiedNameData? Qualified = null);
 
 // A class feature's uses or numbers (Rage 3 / 3 each long rest; the Martial Arts die).
-public record SheetResourceRow(string Type, string Name, int Current, int Max, string Recharge, string? Die, string? Back = null);
-public record SheetSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath);
+public record SheetResourceRow(string Type, string Name, int Current, int Max, string Recharge, string? Die, string? Back = null,
+    MessageData? BackMessage = null);
+public record SheetSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);
 public record SheetSpellcastingRow(
     Guid ClassId,
     string ClassName,
@@ -161,7 +173,8 @@ public record SheetSpellcastingRow(
     Dictionary<int, int> TotalSlots,
     SheetSpellRow[] KnownSpells,
     SheetSpellRow[] PreparedSpells,
-    SheetSpellRow[] AlwaysPreparedSpells);
+    SheetSpellRow[] AlwaysPreparedSpells,
+    string? ClassCatalogKey = null);
 public record SheetSpellGrantRow(
     SheetSpellRow Spell,
     string Source,
@@ -170,7 +183,9 @@ public record SheetSpellGrantRow(
     string Ability,
     string Uses,
     int SaveDC,
-    int AttackBonus);
+    int AttackBonus,
+    string? SourceCatalogKey = null, QualifiedNameData? SourceQualified = null,
+    MessageData? UsesMessage = null);
 public record SheetMoneyRow(int Copper, int Silver, int Electrum, int Gold, int Platinum);
 public record SheetItemRow(
     Guid ItemId,
@@ -192,21 +207,23 @@ public record SheetItemRow(
     bool EffectsActive = true,
     // I-08: its charges (null: it has none).
     ChargesData? Charges = null,
-    string? ItemType = null);
+    string? ItemType = null,
+    string? CatalogKey = null);
 // I-08: an instance's charges and its item's rule. Inert: its magic is gone; Uses: what they're spent on and what that
 // costs ("magic" | "bonus" | "reaction" | "free"); Limitations: what the server doesn't do, in the SRD's words.
 // Awaiting: a last charge whose outcome waits for the GM's decision (what is to be decided).
 public record ChargesData(int Current, int Max, bool Inert, string RechargeOn, string? RechargeDice, List<ChargeUseData> Uses, List<string> Limitations,
-    string? Awaiting = null);
+    string? Awaiting = null,
+    MessageData? AwaitingMessage = null);
 public record ChargeUseData(string Name, int Charges, int? MaxCharges, string Activation);
 // I-08: an item's charge rule as the workshop keeps it. Face 0 of LastCharge with LastChargeDie 0: always.
 public record ItemChargesData(int Max, string? MaxDice, string RechargeOn, string? RechargeDice, int LastChargeDie,
     List<LastChargeOutcomeData> LastCharge, List<ChargeUseData> Uses, List<string> Limitations);
 // I-08: one instance's charges as the registry has them (the card shows its rule from refData).
-public record InstanceChargesData(int Current, int Max, bool Inert, string? Awaiting);
+public record InstanceChargesData(int Current, int Max, bool Inert, string? Awaiting, MessageData? AwaitingMessage = null);
 public record LastChargeOutcomeData(int Face, string Effect, string? Dice, string? Note);
-public record SheetItemSpellRow(SheetSpellRow Spell, Guid ItemId, string ItemName);
-public record SheetPendingAsiRow(Guid ClassId, string ClassName, int Level);
+public record SheetItemSpellRow(SheetSpellRow Spell, Guid ItemId, string ItemName, string? ItemCatalogKey = null);
+public record SheetPendingAsiRow(Guid ClassId, string ClassName, int Level, string? ClassCatalogKey = null);
 
 public record CharacterSheetData(
     Guid Id,
@@ -256,7 +273,9 @@ public record CharacterSheetData(
     // P-06: its experience (cumulative), its level's threshold and the next one's (null at the highest).
     SheetExperienceRow? Experience = null,
     CharacterCampaignMembership[]? CampaignMemberships = null,
-    long Version = 0, int TemporaryHitPoints = 0, bool IncompleteFeatHistory = false)
+    long Version = 0, int TemporaryHitPoints = 0, bool IncompleteFeatHistory = false,
+    List<CatalogNameRef>? WeaponMasteryRefs = null,
+    MessageData? ArmorClassSourceMessage = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
@@ -272,20 +291,24 @@ public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel)
 // joinedCampaign / leftCampaign; Detail: award / correction / baseline for experience, the class for a level.
 public record CharacterProgressionData(List<CharacterProgressionEntry> Entries);
 public record CharacterProgressionEntry(DateTime At, string Kind, int? Amount, int? ExperienceAfter, int? FromLevel, int? ToLevel,
-    string? Detail, Guid? CampaignId, string? Reason);
+    string? Detail, Guid? CampaignId, string? Reason,
+    string? DetailCatalogKey = null, MessageData? ReasonMessage = null);
 
 public record SheetLoadRow(double Weight, double Capacity, double DragLimit, string State);
 
 // I-03: the bonds — also to items no longer carried (a Short Rest ends them) — and the claims waiting for
 // another creature's bond to end; Max: the limit. AwaySince: the campaign time the item went away.
 public record SheetAttunementsRow(int Max, SheetBondRow[] Bonds, SheetBondRow[] Pending);
-public record SheetBondRow(Guid InstanceId, Guid CatalogItemId, string Name, bool InInventory, bool Cursed, double? AwaySince);
+public record SheetBondRow(Guid InstanceId, Guid CatalogItemId, string Name, bool InInventory, bool Cursed, double? AwaySince, string? CatalogKey = null);
 
 public record SheetCampaignRow(Guid? CampaignId, bool NeedsAdmission, SheetLevelGrantRow? Grant);
 public record SheetLevelGrantRow(int FromLevel, int ToLevel, string HitPoints, string Source = "milestone");
 
 // ---- Creation options (level 1 choices, SRD 5.2) ----
-public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null, int? Most = null);
+public record CreationChoiceOption(string Value, string Label, string? Description, string? Group, Guid? SpellId = null, Guid? ItemId = null, int? Most = null,
+    // Of an equipment option: what its Label lists; Letter null: the Label is the author's own words.
+    string? CatalogKey = null, string? Letter = null, List<EquipmentItemRef>? Items = null, int? Copper = null,
+    MessageData? LabelMessage = null, MessageData? DescriptionMessage = null, MessageData? GroupMessage = null);
 public record CreationChoiceRow(
     string Key,
     string Step,
@@ -297,10 +320,12 @@ public record CreationChoiceRow(
     string[]? Defaults,
     bool Optional,
     // Whose pick it is at creation ("class", "background", "species"): a change there resets it (contract 15).
-    string? Owner = null);
+    string? Owner = null,
+    string? ChoiceCatalogKey = null, QualifiedNameData? ChoiceQualified = null,
+    MessageData? LabelMessage = null, MessageData? HintMessage = null);
 
 // ---- Learnable spells (per spellcasting class; Max* of 0 = no limit) ----
-public record LearnableSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath);
+public record LearnableSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);
 public record LearnableSpellClassRow(
     Guid ClassId,
     string ClassName,
@@ -312,10 +337,11 @@ public record LearnableSpellClassRow(
     int MaxKnownSpells,
     int HighestSpellLevel,
     LearnableSpellRow[] Spells,
-    LearnableSpellRow[] PreparableSpells);
+    LearnableSpellRow[] PreparableSpells,
+    string? ClassCatalogKey = null);
 
 // ---- Races ----
-public record RaceListRow(Guid Id, string Name, string Source, string Size, int BaseSpeed, int SubRaceCount);
+public record RaceListRow(Guid Id, string Name, string Source, string Size, int BaseSpeed, int SubRaceCount, string? CatalogKey = null);
 public record SubRaceDetail(
     Guid Id,
     string Name,
@@ -327,7 +353,8 @@ public record SubRaceDetail(
     List<WeaponProficiencyData> BonusWeaponProficiencies,
     List<string> BonusToolProficiencies,
     Dictionary<string, int> BonusSenses,
-    List<CatalogFeatureRef> Features);
+    List<CatalogFeatureRef> Features,
+    string? CatalogKey = null);
 public record RaceDetail(
     Guid Id,
     string Name,
@@ -339,14 +366,17 @@ public record RaceDetail(
     Dictionary<string, int> AbilityScoreIncreases,
     Dictionary<string, int> Senses,
     List<CatalogFeatureRef> RacialFeatures,
-    List<SubRaceDetail> SubRaces);
+    List<SubRaceDetail> SubRaces,
+    string? CatalogKey = null);
 
 // ---- Classes ----
 // IsSystem: the SRD's; otherwise a user's class (Owner: its author), offered from the library.
 public record ClassListRow(Guid Id, string Name, string Source, string HitDie, string PrimaryStat, bool IsSpellcaster,
-    bool IsSystem = true, OwnerRef? Owner = null);
+    bool IsSystem = true, OwnerRef? Owner = null,
+    string? CatalogKey = null);
 public record StartingEquipmentDto(CatalogItemDto Item, int Quantity);
-public record EquipmentOptionDto(string Label, List<StartingEquipmentDto> Items);
+// Letter null: the Label is the author's own words, not a list of Items and Copper.
+public record EquipmentOptionDto(string Label, List<StartingEquipmentDto> Items, string? Letter = null, int Copper = 0);
 public record EquipmentChoiceDto(string Name, List<EquipmentOptionDto> Options);
 public record LevelProgressionDto(int Level, bool GrantsASI, List<CatalogFeatureRef> Features);
 public record SubclassDto(
@@ -356,7 +386,8 @@ public record SubclassDto(
     string Source,
     bool IsSpellcaster,
     string? SpellcastingType,
-    string? SpellcastingAbility);
+    string? SpellcastingAbility,
+    string? CatalogKey = null);
 public record ClassDetail(
     Guid Id,
     string Name,
@@ -382,10 +413,11 @@ public record ClassDetail(
     Dictionary<string, int>? MulticlassPrerequisiteAlternatives,
     int? MulticlassSkillChoiceCount,
     List<LevelProgressionDto> LevelProgressions,
-    List<SubclassDto> Subclasses);
+    List<SubclassDto> Subclasses,
+    string? CatalogKey = null);
 
 // ---- Backgrounds ----
-public record BackgroundListRow(Guid Id, string Name, string Source);
+public record BackgroundListRow(Guid Id, string Name, string Source, string? CatalogKey = null);
 public record CurrencyDto(int Copper, int Silver, int Electrum, int Gold, int Platinum);
 public record BackgroundDetail(
     Guid Id,
@@ -398,10 +430,11 @@ public record BackgroundDetail(
     List<string> GrantedLanguages,
     CurrencyDto StartingMoney,
     CatalogFeatureRef? BackgroundFeature,
-    List<CatalogItemDto> StartingEquipment);
+    List<CatalogItemDto> StartingEquipment,
+    string? CatalogKey = null);
 
 // ---- Features ----
-public record FeatureListRow(Guid Id, string Name, string Source, string Type, bool IsSelectableAsFeat);
+public record FeatureListRow(Guid Id, string Name, string Source, string Type, bool IsSelectableAsFeat, string? CatalogKey = null);
 public record FeatureDetail(
     Guid Id,
     string Name,
@@ -412,7 +445,8 @@ public record FeatureDetail(
     bool GrantsHalfASI,
     List<string> AllowedAbilitiesForHalfASI,
     Dictionary<string, int>? AbilityIncreases,
-    bool IsSelectableAsFeat);
+    bool IsSelectableAsFeat,
+    string? CatalogKey = null);
 
 // ---- Items ----
 public record ItemListRow(
@@ -429,8 +463,9 @@ public record ItemListRow(
     string? ItemType = null,
     // Pieces a pack of ammunition holds (its price and weight are the pack's); 1 otherwise.
     int PackSize = 1,
-    LibraryStateRef? Library = null);
-public record ItemSpellRef(Guid Id, string Name, int Level, string School, string? ImagePath);
+    LibraryStateRef? Library = null,
+    string? CatalogKey = null);
+public record ItemSpellRef(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);
 public record ItemDetail(
     Guid Id,
     string Name,
@@ -455,7 +490,8 @@ public record ItemDetail(
     // I-09: its capabilities as the workshop keeps them (passed on as they are; the workshop checks them).
     System.Text.Json.JsonElement? Capabilities = null,
     // F-02: what it is to a spellcaster, as the workshop keeps it.
-    System.Text.Json.JsonElement? Spellcasting = null);
+    System.Text.Json.JsonElement? Spellcasting = null,
+    string? CatalogKey = null);
 
 // ---- Spells ----
 public record MaterialRequirementData(
@@ -469,7 +505,8 @@ public record SpellListRow(
     string Visibility,
     OwnerRef? Owner,
     string? ImagePath,
-    LibraryStateRef? Library = null);
+    LibraryStateRef? Library = null,
+    string? CatalogKey = null);
 public record SpellDetail(
     Guid Id,
     string Name,
@@ -491,23 +528,32 @@ public record SpellDetail(
     List<MaterialRequirementData> Materials,
     bool IsRitual,
     bool IsConcentration,
-    System.Text.Json.JsonElement? Automation = null);
+    System.Text.Json.JsonElement? Automation = null,
+    string? CatalogKey = null);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.
 public record LevelChange(int Before, int After);
-public record LevelFeatureGain(string Name, string Description);
-public record LevelCastingChange(string ClassName, LevelChange Cantrips, LevelChange Prepared, Dictionary<int, LevelChange> Slots);
-public record LevelResourceChange(string Name, LevelChange Max, string? Die);
+public record LevelFeatureGain(string Name, string Description, string? CatalogKey = null);
+public record LevelCastingChange(string ClassName, LevelChange Cantrips, LevelChange Prepared, Dictionary<int, LevelChange> Slots, string? ClassCatalogKey = null);
+public record LevelResourceChange(string Name, LevelChange Max, string? Die, string? Type = null);
 public record LevelUpPreviewData(
     string ClassName, LevelChange ClassLevel, LevelChange HitPoints, LevelChange ProficiencyBonus, LevelChange AttacksPerAction,
-    LevelChange WeaponMasteries, List<LevelFeatureGain> Features, List<LevelCastingChange> Spellcasting, List<LevelResourceChange> Resources, string? Error);
+    LevelChange WeaponMasteries, List<LevelFeatureGain> Features, List<LevelCastingChange> Spellcasting, List<LevelResourceChange> Resources, string? Error,
+    string? ClassCatalogKey = null,
+    // Error with its code and args.
+    System.Text.Json.JsonElement? ErrorData = null);
 
 // A spell's and an item's details for a window (the sheet, choosing spells, creation).
 public record CatalogSpellInfo(
     Guid Id, string Name, int Level, string School, string CastingTime, string Range, string Components, string Duration,
-    bool Concentration, bool Ritual, string Description, string AtHigherLevels, string Source, List<string> Classes, List<string> From);
+    bool Concentration, bool Ritual, string Description, string AtHigherLevels, string Source, List<string> Classes, List<string> From,
+    string? CatalogKey = null,
+    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null);
 public record CatalogItemInfo(
     Guid Id, string Name, string Kind, string? Category, string Rarity, double Weight, string Value, string Description, string Source,
     string? Damage, string? Range, List<string> Properties, string? Mastery, string? ArmorClass, int? StrengthNeeded, bool StealthDisadvantage,
-    List<string> Magic);
+    List<string> Magic,
+    string? CatalogKey = null,
+    MessageData? CategoryMessage = null, MessageData? ValueMessage = null, MessageData? DamageMessage = null,
+    MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null);

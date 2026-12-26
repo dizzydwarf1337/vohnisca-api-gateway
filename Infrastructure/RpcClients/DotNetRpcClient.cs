@@ -9,6 +9,9 @@ public abstract class DotnetRpcClient : BaseRpcClient
 {
     protected DotnetRpcClient(string baseUrl) : base(baseUrl) { }
 
+    // A string: the args of a message are handed on as they came, and one may be a person's text. A field typed as a date is read as one all the same.
+    protected override Newtonsoft.Json.DateParseHandling Dates => Newtonsoft.Json.DateParseHandling.None;
+
     protected override object BuildParams(Dictionary<string, object>? parameters) =>
         parameters == null ? base.BuildParams(null) : new Dictionary<string, object> { { "request", parameters } };
 
@@ -26,9 +29,9 @@ public abstract class DotnetRpcClient : BaseRpcClient
 
     // Sends a request and unwraps the service's RpcResponse<T> envelope. idempotencyKey: the user request's key, for a
     // payload built apart from it (it isn't the request, so its key can't be read off it).
-    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token, string? idempotencyKey = null)
+    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token, string? idempotencyKey = null, CancellationToken ct = default)
     {
-        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
+        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload), ct: ct);
         if (!result.IsSuccess || result.Data is null)
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
         return RpcResult<T>.Success(result.Data.Data);

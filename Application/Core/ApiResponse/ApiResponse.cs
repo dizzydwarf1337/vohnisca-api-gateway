@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Application.Interfaces.RpcClients;
+
 namespace Application.Core.ApiResponse;
 
 public class ApiResponse<T>
@@ -10,15 +13,32 @@ public class ApiResponse<T>
 
     public int StatusCode { get; set; }
 
+    public string? ErrorCode { get; set; }
+
+    public JsonElement? Args { get; set; }
+
+    public IReadOnlyList<FieldError>? FieldErrors { get; set; }
+
     public static ApiResponse<T> Success(T value, int statusCode = 200)
     {
         return new ApiResponse<T>
         { IsSuccess = true, Value = value, StatusCode = statusCode };
     }
 
-    public static ApiResponse<T> Failure(string error, int statusCode = 400)
+    public static ApiResponse<T> Failure(ApiError error, int statusCode = 400)
     {
         return new ApiResponse<T>
-        { IsSuccess = false, Error = error, StatusCode = statusCode };
+        {
+            IsSuccess = false,
+            Error = error.Text,
+            StatusCode = statusCode,
+            ErrorCode = error.Code,
+            Args = error.Args,
+            FieldErrors = error.FieldErrors
+        };
     }
+
+    // A service's refusal as it came. fallback: for an answer without a word of its own.
+    public static ApiResponse<T> From<TData>(RpcResult<TData> result, ApiError? fallback = null, int? statusCode = null)
+        => Failure(result.Error ?? fallback ?? Errors.Unexpected.Saying("Unknown error"), statusCode ?? result.StatusCode);
 }

@@ -1,6 +1,9 @@
 using System.Net.Http.Headers;
 using System.Text;
+using Application.Core.ApiResponse;
 using Application.Interfaces.RpcClients;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -9,6 +12,9 @@ namespace Infrastructure.RpcClients;
 public abstract class BaseRpcClient
 {
     private readonly string _baseUrl;
+
+    // Set where the clients are registered (HttpRpcClients).
+    public ILogger Logger { get; set; } = NullLogger.Instance;
 
     protected BaseRpcClient(string baseUrl)
     {
@@ -22,6 +28,9 @@ public abstract class BaseRpcClient
     private static readonly HttpClient Http = new();
     private static readonly JsonSerializerSettings Json = new() { Converters = { new JsonElementConverter() } };
 
+    // What a string that looks like a date is read as before its field's type is known.
+    protected virtual DateParseHandling Dates => DateParseHandling.DateTime;
+
     protected async Task<RpcResult<T>> SendRpcRequest<T>(
         string method,
         Dictionary<string, object>? parameters = null,
@@ -30,7 +39,8 @@ public abstract class BaseRpcClient
         Func<T, string?>? getErrorMessage = null,
         Func<T, int>? getStatusCode = null,
         string? idempotencyKey = null,
-        IReadOnlyDictionary<string, string>? headers = null)
+        IReadOnlyDictionary<string, string>? headers = null,
+        CancellationToken ct = default)
     {
         try
         {
@@ -42,41 +52,38 @@ public abstract class BaseRpcClient
             if (!string.IsNullOrEmpty(idempotencyKey)) request.Headers.Add("Idempotency-Key", idempotencyKey);
             foreach (var (name, value) in headers ?? new Dictionary<string, string>()) request.Headers.Add(name, value);
 
-            using var answer = await Http.SendAsync(request);
-            var text = await answer.Content.ReadAsStringAsync();
+            using var answer = await Http.SendAsync(request, ct);
+            var text = await answer.Content.ReadAsStringAsync(ct);
             if (!answer.IsSuccessStatusCode && !text.TrimStart().StartsWith('{'))
                 throw new HttpRequestException($"The service answered {(int)answer.StatusCode} {answer.ReasonPhrase}");
-            var reply = JObject.Parse(text);
+            using var reader = new JsonTextReader(new StringReader(text)) { DateParseHandling = Dates };
+            var reply = JObject.Load(reader);
 
             if (reply["error"] is JObject error)
                 return RpcResult<T>.Failure(
-                    error.Value<string>("message") ?? "Unknown RPC error",
+                    ServiceErrors.InError(text, error.Value<string>("message")),
                     error.Value<int?>("code") ?? 500);
 
             var result = reply["result"] is { Type: not JTokenType.Null } found ? found.ToObject<T>(JsonSerializer.Create(Json))! : default!;
 
             if (result is DefaultRpcResponse rpcResp && !rpcResp.IsSuccess)
-                return RpcResult<T>.Failure(rpcResp.Error ?? "Unknown error", rpcResp.StatusCode);
+                return RpcResult<T>.Failure(ServiceErrors.InResult(text, rpcResp.Error), rpcResp.StatusCode);
 
             if (getErrorMessage != null)
             {
                 var errorMsg = getErrorMessage(result);
                 if (!string.IsNullOrEmpty(errorMsg))
-                    return RpcResult<T>.Failure(errorMsg, getStatusCode?.Invoke(result) ?? 400);
+                    return RpcResult<T>.Failure(ServiceErrors.InResult(text, errorMsg), getStatusCode?.Invoke(result) ?? 400);
             }
 
             return RpcResult<T>.Success(result);
         }
         catch (Exception ex)
         {
-            // Unwind the inner exception chain so the real cause (e.g. connection refused, a bad response) and the
-            // target service URL are visible to the caller.
-            var causes = new List<string>();
-            for (var e = ex; e is not null; e = e.InnerException)
-                causes.Add(e.Message);
-
-            var detail = $"{string.Join(" -> ", causes.Distinct())} [target: {_baseUrl}]";
-            return RpcResult<T>.Failure(detail, 500);
+            // The cause and the service's address are for the log only: the answer goes to the browser. A caller that stopped
+            // waiting (CatalogMatches) says so itself.
+            Logger.Log(ct.IsCancellationRequested ? LogLevel.Debug : LogLevel.Error, ex, "{Method} got no answer from {Service}", method, _baseUrl);
+            return RpcResult<T>.Failure(ex is HttpRequestException or OperationCanceledException or IOException ? Errors.ServiceUnavailable : Errors.Unexpected, 500);
         }
     }
 

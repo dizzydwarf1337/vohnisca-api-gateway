@@ -25,10 +25,10 @@ public class SellToShopCommandHandler : IRequestHandler<SellToShopCommand, ApiRe
         {
             var card = await _campaignRpcClient.GetCampaignCard(request.ItemCardId, request.Token);
             if (!card.IsSuccess || card.Data?.Card.Meta is not { } meta || !meta.TryGetProperty("holderId", out var holder) || !Guid.TryParse(holder.GetString(), out var characterId))
-                return ApiResponse<ShopPurchaseData>.Failure("The held item is unavailable", 403);
+                return ApiResponse<ShopPurchaseData>.Failure(Errors.HeldItemUnavailable.Over(card.Error), 403);
             var own = await ShopCharacterGuard.Own(_characters, characterId, request.Token);
             if (!own.IsSuccess || own.Data is null)
-                return ApiResponse<ShopPurchaseData>.Failure(own.Error ?? "Character unavailable", own.StatusCode);
+                return ApiResponse<ShopPurchaseData>.From(own, Errors.ServiceUnavailable.Saying("Character unavailable"));
         }
         var result = await _campaignRpcClient.SellToShop(request.CardId, request.ItemCardId, request.Token, request.StashId, request.IdempotencyKey);
         return result.ToApiResponse(x => x.ShopPurchase, "Error selling to shop");

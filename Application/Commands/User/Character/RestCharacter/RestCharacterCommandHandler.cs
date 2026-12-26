@@ -1,4 +1,5 @@
 using Application.Core.ApiResponse;
+using Application.Core.Validation;
 using Application.Interfaces.RpcClients;
 using FluentValidation;
 using MediatR;
@@ -11,12 +12,12 @@ public class RestCharacterCommandHandler(ICharacterRpcClient client, IValidator<
     public async Task<ApiResponse<bool>> Handle(RestCharacterCommand request, CancellationToken cancellationToken)
     {
         if (!Guid.TryParse(request.IdempotencyKey, out var operationId) || operationId == Guid.Empty)
-            return ApiResponse<bool>.Failure("Rest requires a UUID Idempotency-Key", 422);
+            return ApiResponse<bool>.Failure(Errors.RepeatKey.Saying("Rest requires a UUID Idempotency-Key"), 422);
 
         // ValidationBehavior currently falls through for ApiResponse<bool>.
         var validation = await validator.ValidateAsync(request, cancellationToken);
         if (!validation.IsValid)
-            return ApiResponse<bool>.Failure(validation.ToString(), 400);
+            return ApiResponse<bool>.Failure(ValidationErrors.Of(validation.Errors, validation.ToString()), 400);
 
         request.VerifiedMasterCampaignId = null;
         if (request.CampaignId is { } campaign && request.UserId is { } user && campaigns is not null)

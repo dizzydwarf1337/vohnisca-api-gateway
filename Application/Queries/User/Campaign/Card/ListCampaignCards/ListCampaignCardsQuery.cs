@@ -13,6 +13,8 @@ public class ListCampaignCardsQuery : UserRequest<object>
     public int PageSize { get; set; } = 50;
     public bool Paged { get; set; }
     public string? Search { get; set; }
+    // The language Search is written in.
+    public string? Locale { get; set; }
     public string? Visibility { get; set; }
     public string[]? Roles { get; set; }
     public string[]? CreatureTypes { get; set; }

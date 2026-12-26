@@ -18,12 +18,14 @@ public class ExceptionHandlingBehavior<TRequest, TResponse> : IPipelineBehavior<
         {
             return await next(cancellationToken);
         }
-        catch (Exception ex)
+        // A client that went away is no failure, and nobody reads the answer.
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             _logger.LogError(ex, "Unhandled exception for {RequestType}", typeof(TRequest).Name);
 
-            if (ApiResponse<object>.Failure("An unexpected error occurred", 500) is TResponse r)
-                return r;
+            // Rethrown, it would reach the browser with its stack (the developer exception page).
+            if (Refusal<TResponse>.Of is { } refuse)
+                return refuse(Errors.Unexpected, 500);
 
             throw;
         }
