@@ -1,9 +1,11 @@
+using Application.Commands.User.User.Schedule;
 using Application.Core.Requests;
 using Application.Core.Responses;
 using Application.Queries.User.User.Blocks;
 using Application.Queries.User.User.Chats;
 using Application.Queries.User.User.Friends.GetFriends;
 using Application.Queries.User.User.Notifications;
+using Application.Queries.User.User.Schedule;
 using Application.Queries.User.User.Search;
 using Application.Queries.User.User.Settings;
 using Application.Queries.User.User.Stats;
@@ -42,6 +44,27 @@ public interface IUserRpcClient
     Task<RpcResult<ChatMessage>> SendMessage(SendMessage request, string token);
     Task<RpcResult<bool>> ReadChat(ReadChat request, string token);
     Task<RpcResult<bool>> DeleteMessage(DeleteMessage request, string token);
+
+    Task<RpcResult<UserSchedule>> GetSchedule(GetSchedule request, string token);
+    Task<RpcResult<PlannedSession[]>> GetUpcomingSessions(GetUpcomingSessions request, string token);
+    Task<RpcResult<PlannedSession>> GetPlannedSession(GetPlannedSession request, string token);
+    Task<RpcResult<SessionPoll>> GetSessionPoll(GetSessionPoll request, string token);
+    Task<RpcResult<MemberAvailability[]>> GetPartyAvailability(GetPartyAvailability request, string token);
+    Task<RpcResult<Guid>> PlanSession(PlanSession request, string token);
+    Task<RpcResult<bool>> ChangeSession(ChangeSession request, string token);
+    Task<RpcResult<bool>> CancelSession(CancelSession request, string token);
+    Task<RpcResult<bool>> RestoreSession(RestoreSession request, string token);
+    Task<RpcResult<bool>> AnswerSession(AnswerSession request, string token);
+    Task<RpcResult<int>> NudgeSession(NudgeSession request, string token);
+    Task<RpcResult<Guid>> StartPoll(StartPoll request, string token);
+    Task<RpcResult<bool>> VotePoll(VotePoll request, string token);
+    Task<RpcResult<Guid>> SettlePoll(SettlePoll request, string token);
+    Task<RpcResult<bool>> DropPoll(DropPoll request, string token);
+    Task<RpcResult<Guid>> AddBusyTime(AddBusyTime request, string token);
+    Task<RpcResult<bool>> DeleteBusyTime(DeleteBusyTime request, string token);
+    Task<RpcResult<string>> GetCalendarKey(GetCalendarKey request, string token);
+    Task<RpcResult<string>> RenewCalendarKey(RenewCalendarKey request, string token);
+    Task<RpcResult<string>> GetCalendar(GetCalendar request);
 }
 
 public record GetMeResult(MeData Data, bool IsSuccess = true, string? Error = null, int StatusCode = 200)

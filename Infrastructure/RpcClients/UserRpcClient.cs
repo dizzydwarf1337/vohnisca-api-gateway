@@ -1,3 +1,4 @@
+using Application.Commands.User.User.Schedule;
 using Application.Core.Requests;
 using Application.Core.Responses;
 using Application.Interfaces.RpcClients;
@@ -5,6 +6,7 @@ using Application.Queries.User.User.Blocks;
 using Application.Queries.User.User.Chats;
 using Application.Queries.User.User.Friends.GetFriends;
 using Application.Queries.User.User.Notifications;
+using Application.Queries.User.User.Schedule;
 using Application.Queries.User.User.Search;
 using Application.Queries.User.User.Settings;
 using Application.Queries.User.User.Stats;
@@ -115,4 +117,64 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
 
     public Task<RpcResult<bool>> DeleteMessage(DeleteMessage request, string token)
         => SendCommand("DeleteMessage", request, token);
+
+    public Task<RpcResult<UserSchedule>> GetSchedule(GetSchedule request, string token)
+        => SendData<UserSchedule>("GetSchedule", request, token);
+
+    public Task<RpcResult<PlannedSession[]>> GetUpcomingSessions(GetUpcomingSessions request, string token)
+        => SendData<PlannedSession[]>("GetUpcomingSessions", request, token);
+
+    public Task<RpcResult<PlannedSession>> GetPlannedSession(GetPlannedSession request, string token)
+        => SendData<PlannedSession>("GetPlannedSession", request, token);
+
+    public Task<RpcResult<SessionPoll>> GetSessionPoll(GetSessionPoll request, string token)
+        => SendData<SessionPoll>("GetSessionPoll", request, token);
+
+    public Task<RpcResult<MemberAvailability[]>> GetPartyAvailability(GetPartyAvailability request, string token)
+        => SendData<MemberAvailability[]>("GetPartyAvailability", request, token);
+
+    public Task<RpcResult<Guid>> PlanSession(PlanSession request, string token)
+        => SendData<Guid>("PlanSession", request, token);
+
+    public Task<RpcResult<bool>> ChangeSession(ChangeSession request, string token)
+        => SendCommand("ChangeSession", request, token);
+
+    public Task<RpcResult<bool>> CancelSession(CancelSession request, string token)
+        => SendCommand("CancelSession", request, token);
+
+    public Task<RpcResult<bool>> RestoreSession(RestoreSession request, string token)
+        => SendCommand("RestoreSession", request, token);
+
+    public Task<RpcResult<bool>> AnswerSession(AnswerSession request, string token)
+        => SendCommand("AnswerSession", request, token);
+
+    public Task<RpcResult<int>> NudgeSession(NudgeSession request, string token)
+        => SendData<int>("NudgeSession", request, token);
+
+    public Task<RpcResult<Guid>> StartPoll(StartPoll request, string token)
+        => SendData<Guid>("StartPoll", request, token);
+
+    public Task<RpcResult<bool>> VotePoll(VotePoll request, string token)
+        => SendCommand("VotePoll", request, token);
+
+    public Task<RpcResult<Guid>> SettlePoll(SettlePoll request, string token)
+        => SendData<Guid>("SettlePoll", request, token);
+
+    public Task<RpcResult<bool>> DropPoll(DropPoll request, string token)
+        => SendCommand("DropPoll", request, token);
+
+    public Task<RpcResult<Guid>> AddBusyTime(AddBusyTime request, string token)
+        => SendData<Guid>("AddBusyTime", request, token);
+
+    public Task<RpcResult<bool>> DeleteBusyTime(DeleteBusyTime request, string token)
+        => SendCommand("DeleteBusyTime", request, token);
+
+    public Task<RpcResult<string>> GetCalendarKey(GetCalendarKey request, string token)
+        => SendData<string>("GetCalendarKey", null, token);
+
+    public Task<RpcResult<string>> RenewCalendarKey(RenewCalendarKey request, string token)
+        => SendData<string>("RenewCalendarKey", null, token);
+
+    public Task<RpcResult<string>> GetCalendar(GetCalendar request)
+        => SendData<string>("GetCalendar", request, "");
 }

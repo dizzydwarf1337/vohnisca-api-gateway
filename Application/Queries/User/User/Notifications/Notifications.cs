@@ -8,7 +8,8 @@ using MediatR;
 namespace Application.Queries.User.User.Notifications;
 
 public sealed record NotificationActor(Guid Id, string UserName, string ProfilePicturePath);
-public sealed record UserNotification(Guid Id, string Kind, string Title, string Content, bool IsRead, DateTime CreatedAt, NotificationActor? Actor);
+public sealed record UserNotification(Guid Id, string Kind, string Title, string Content, bool IsRead, DateTime CreatedAt, NotificationActor? Actor,
+    Guid? SubjectId, Dictionary<string, string>? Args);
 
 public sealed class GetNotifications : UserRequest<PaginationResponse<UserNotification>>
 {

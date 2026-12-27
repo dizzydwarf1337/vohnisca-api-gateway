@@ -12,7 +12,13 @@ public sealed record UserSettings(
     bool HideStats,
     string FriendRequests,
     bool NotifyFriendRequests,
-    bool NotifyFriendAccepted);
+    bool NotifyFriendAccepted,
+    string? Locale,
+    string? TimeZone,
+    bool NotifySessions,
+    bool MailSessions,
+    bool MailReminders,
+    int[] ReminderLeads);
 
 public sealed class GetSettings : UserRequest<UserSettings>;
 
@@ -26,6 +32,14 @@ public sealed class UpdateSettings : UserRequest<bool>
     public string? FriendRequests { get; init; }
     public bool? NotifyFriendRequests { get; init; }
     public bool? NotifyFriendAccepted { get; init; }
+    // What the letters are written in and which clock they go by.
+    public string? Locale { get; init; }
+    public string? TimeZone { get; init; }
+    public bool? NotifySessions { get; init; }
+    public bool? MailSessions { get; init; }
+    public bool? MailReminders { get; init; }
+    // Minutes before a session.
+    public int[]? ReminderLeads { get; init; }
 }
 
 public sealed class SettingsHandlers(IUserRpcClient users) :
