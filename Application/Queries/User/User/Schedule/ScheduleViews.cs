@@ -9,7 +9,7 @@ public sealed record SessionSeries(Guid Id, string Repeat, int Every, string[] D
 public sealed record PlannedSession(
     Guid Id, Guid CampaignId, string Campaign, string Title, string Notes, string Place,
     DateTime StartsAt, int Minutes, string TimeZone, int? MinPlayers, int? AnswerHours, DateTime? AnswerBy,
-    string State, string? CancelReason, SessionSeries? Series, Guid PlannedBy, bool CanPlan,
+    string State, string? CancelReason, SessionSeries? Series, Guid PlannedBy, bool CanPlan, bool CanCancel, bool CanRemind,
     string? MyAnswer, string? MyComment, SessionAnswer[] Answers, DateTime? NudgedAt);
 
 public sealed record PollVote(Guid UserId, string Vote);
