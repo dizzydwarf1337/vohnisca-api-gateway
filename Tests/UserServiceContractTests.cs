@@ -35,6 +35,19 @@ public class UserServiceContractTests
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(data), JsonNode.Parse(value.GetRawText())), value.GetRawText());
     }
 
+    [Theory]
+    [InlineData("GET", "/user/settings", "GetSettings")]
+    [InlineData("GET", "/user/get-me", "GetMe")]
+    [InlineData("GET", "/user/blocked", "GetBlockedUsers")]
+    [InlineData("GET", "/chats", "GetChats")]
+    [InlineData("PUT", "/notifications/read-all", "MarkAllNotificationsAsRead")]
+    public async Task A_method_without_parameters_is_asked_with_none(string verb, string path, string method)
+    {
+        await using var host = await GatewayHost.Start();
+        await host.Send(new HttpMethod(verb), path);
+        Assert.Contains(method, host.AskedBare);
+    }
+
     [Fact]
     public async Task Lists_of_friends_and_requests_come_whole_and_carry_their_filters()
     {

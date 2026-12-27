@@ -25,6 +25,8 @@ public sealed class GatewayHost : IAsyncDisposable
     public readonly ConcurrentDictionary<string, Func<CancellationToken, Task<string>>> Answers = new();
     public readonly ConcurrentDictionary<string, string> Refused = new();
     public readonly ConcurrentQueue<(string Method, JsonObject Params)> Asked = new();
+    // The methods called with no parameters at all, not even an empty request.
+    public readonly ConcurrentBag<string> AskedBare = new();
     public readonly ConcurrentQueue<(LogLevel Level, string Text)> Log = new();
     private readonly List<WebApplication> _apps = [];
     public HttpClient Client { get; private set; } = null!;
@@ -39,6 +41,7 @@ public sealed class GatewayHost : IAsyncDisposable
             var call = (await JsonNode.ParseAsync(request.Body))!;
             var method = (string)call["method"]!;
             var given = call["params"] as JsonObject ?? new JsonObject();
+            if (call["params"] is null or JsonArray { Count: 0 }) host.AskedBare.Add(method);
             host.Asked.Enqueue((method, given["request"] as JsonObject ?? given));
             if (host.Refused.TryGetValue(method, out var error))
                 return Results.Text($$"""{"jsonrpc":"2.0","id":1,"error":{{error}}}""", "application/json");

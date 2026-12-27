@@ -69,7 +69,7 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
         => SendRpcRequest<DefaultRpcResponse>("DeleteProfilePicture", token: token);
 
     public Task<RpcResult<UserSettings>> GetSettings(GetSettings request, string token)
-        => SendData<UserSettings>("GetSettings", request, token);
+        => SendData<UserSettings>("GetSettings", null, token);
 
     public Task<RpcResult<bool>> UpdateSettings(UpdateSettings request, string token)
         => SendCommand("UpdateSettings", request, token);
@@ -81,7 +81,7 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
         => SendData<UserStats>("GetUserStats", request, token);
 
     public Task<RpcResult<BlockedUser[]>> GetBlockedUsers(GetBlockedUsers request, string token)
-        => SendData<BlockedUser[]>("GetBlockedUsers", request, token);
+        => SendData<BlockedUser[]>("GetBlockedUsers", null, token);
 
     public Task<RpcResult<bool>> BlockUser(BlockUser request, string token)
         => SendCommand("BlockUser", request, token);
@@ -96,10 +96,10 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
         => SendCommand("MarkNotificationAsRead", request, token);
 
     public Task<RpcResult<bool>> ReadAllNotifications(ReadAllNotifications request, string token)
-        => SendCommand("MarkAllNotificationsAsRead", request, token);
+        => SendCommand("MarkAllNotificationsAsRead", null, token);
 
     public Task<RpcResult<ChatView[]>> GetChats(GetChats request, string token)
-        => SendData<ChatView[]>("GetChats", request, token);
+        => SendData<ChatView[]>("GetChats", null, token);
 
     public Task<RpcResult<ChatView>> OpenChat(OpenChat request, string token)
         => SendData<ChatView>("OpenChat", new { UserId = request.WithUserId }, token);
