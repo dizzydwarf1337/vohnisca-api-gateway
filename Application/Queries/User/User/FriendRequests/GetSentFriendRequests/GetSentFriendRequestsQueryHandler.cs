@@ -16,7 +16,7 @@ public class GetSentFriendRequestsQueryHandler : IRequestHandler<GetSentFriendRe
     public async Task<ApiResponse<PaginationResponse<FriendRequest>>> Handle(GetSentFriendRequestsQuery request,
         CancellationToken cancellationToken)
     {
-        var rpcResult = await _userRpcClient.GetSentFriendRequests(request.Pagination, request.Token);
+        var rpcResult = await _userRpcClient.GetSentFriendRequests(request.Pagination, request.OnlyPending, request.Token);
         return rpcResult.ToApiResponse(x => x.Data, "Error while loading friend requests");
     }
 }

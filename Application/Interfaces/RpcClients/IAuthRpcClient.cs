@@ -6,6 +6,9 @@ public interface IAuthRpcClient
     Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name);
     Task<RpcResult<ConfirmEmailResult>> ConfirmEmailAsync(string userMail, string token);
     Task<RpcResult<RefreshToken>> RefreshToken(string refreshToken);
+    Task<RpcResult<LoginResult>> ChangePassword(string currentPassword, string newPassword, string token);
+    Task<RpcResult<bool>> ChangeEmail(string password, string newEmail, string token);
+    Task<RpcResult<bool>> DeleteAccount(string password, string token);
 }
 
 public record LoginResult(string AccessToken, string RefreshToken, string TokenType, int ExpiresIn, string? Message);
