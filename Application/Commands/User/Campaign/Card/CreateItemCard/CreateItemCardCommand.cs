@@ -9,7 +9,8 @@ public class CreateItemCardCommand : UserRequest<CampaignCardData>
 {
     public Guid CampaignId { get; set; }
     public Guid? ChapterId { get; set; }
-    public Guid RefId { get; set; }
+    // None: a draft, a name until SetCardSource gives it one.
+    public Guid? RefId { get; set; }
     public int Quantity { get; set; } = 1;
     public Guid? ContainerId { get; set; }
     public string? Title { get; set; }

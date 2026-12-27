@@ -16,4 +16,8 @@ public class UpdateShopGoodCommand : UserRequest<ShopGoodData>
     public bool? IsBuyable { get; set; }
     public bool? IsSellable { get; set; }
     public int? Order { get; set; }
+    // How many a restock fills up to; null: it is left alone.
+    public JsonElement RestockTo { get; set; }
+    // The price goes back to the catalog's with the shop's markup.
+    public bool UseCatalogPrice { get; set; }
 }

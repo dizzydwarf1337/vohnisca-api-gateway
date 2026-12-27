@@ -1,3 +1,4 @@
+using Application.Commands.User.User.Notifications;
 using Application.Core.Requests;
 using Application.Queries.User.User.Notifications;
 using Microsoft.AspNetCore.Mvc;
@@ -21,4 +22,14 @@ public class NotificationsController : BaseController
     [Route("read-all")]
     public async Task<IActionResult> ReadAllNotifications()
         => await HandleResponse(new ReadAllNotifications());
+
+    [HttpGet("settings")]
+    public Task<IActionResult> Settings() => HandleResponse(new GetNotificationSettingsQuery());
+
+    [HttpPut("settings")]
+    public Task<IActionResult> SetSettings(SetNotificationSettingsCommand command) => HandleResponse(command);
+
+    // Without a login. The key goes in the body: an address is written into every journal on the way.
+    [HttpPost("unsubscribe")]
+    public Task<IActionResult> Unsubscribe(UnsubscribeCommand command) => HandleResponse(command);
 }

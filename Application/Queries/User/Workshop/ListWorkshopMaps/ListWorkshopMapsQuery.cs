@@ -12,4 +12,5 @@ public class ListWorkshopMapsQuery : UserRequest<PaginationResponse<WorkshopMapR
     // "all" by default (what the viewer can see); also "mine", "system", "global" — the workshop decides.
     public string? Scope { get; set; }
     public string? Search { get; set; }
+    public string[]? Labels { get; set; }
 }

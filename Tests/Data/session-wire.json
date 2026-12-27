@@ -172,6 +172,7 @@
     "concentrationCheckDc": "",
     "concentrationChecks": "CharacterView.ConcentrationRow",
     "conditions": "",
+    "crowdedPlaces": "CrowdedPlace",
     "currentHitPoints": "",
     "deathSaveFailures": "",
     "deathSaveSuccesses": "",
@@ -284,8 +285,10 @@
     "quantity": "",
     "slot": "",
     "slots": "",
+    "takenOff": "",
     "throwRangeFeet": "",
     "twoHanded": "",
+    "unidentified": "",
     "unresolved": "",
     "wearable": ""
   },
@@ -563,6 +566,11 @@
     "onMin": "OperationSpec",
     "resetOn": "",
     "start": ""
+  },
+  "CrowdedPlace": {
+    "place": "",
+    "usual": "",
+    "worn": ""
   },
   "DcSpec": {
     "amount": "Amount",
@@ -1034,6 +1042,7 @@
     "strengthNeeded": "",
     "throw": "",
     "throwMessage": "Message",
+    "unidentified": "",
     "value": "",
     "valueMessage": "Message",
     "weight": ""
@@ -1774,6 +1783,7 @@
     "airSeconds": "",
     "airborne": "",
     "aloftFeet": "",
+    "cardId": "",
     "carriedCatalogKey": "",
     "carriedName": "",
     "carriedNameNumber": "",

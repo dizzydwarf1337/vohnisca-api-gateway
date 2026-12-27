@@ -65,7 +65,16 @@ public interface IUserRpcClient
     Task<RpcResult<string>> GetCalendarKey(GetCalendarKey request, string token);
     Task<RpcResult<string>> RenewCalendarKey(RenewCalendarKey request, string token);
     Task<RpcResult<string>> GetCalendar(GetCalendar request);
+
+    Task<RpcResult<NotificationSettings>> GetNotificationSettings(string token);
+    Task<RpcResult<NotificationSettings>> SetNotificationSettings(bool? mailEnabled, List<NotificationKind>? kinds, string token);
+    Task<RpcResult<bool>> UnsubscribeFromMail(string key);
 }
+
+// Mail is null for a kind that sends no letters; in a change null leaves what there is.
+public record NotificationKind(string Code, bool? Site, bool? Mail);
+
+public record NotificationSettings(bool MailEnabled, List<NotificationKind> Kinds);
 
 public record GetMeResult(MeData Data, bool IsSuccess = true, string? Error = null, int StatusCode = 200)
     : DefaultRpcResponse(IsSuccess, Error, StatusCode);

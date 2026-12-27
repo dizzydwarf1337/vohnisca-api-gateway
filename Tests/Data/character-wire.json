@@ -47,6 +47,11 @@
     "spellId": "",
     "value": ""
   },
+  "CrowdedPlace": {
+    "place": "",
+    "usual": "",
+    "worn": ""
+  },
   "EquipmentItem": {
     "catalogKey": "",
     "itemId": "",
@@ -154,6 +159,8 @@
     "quantity": "",
     "rarity": "",
     "requiresAttunement": "",
+    "takenOff": "",
+    "unidentified": "",
     "unresolved": "",
     "valueInCopper": "",
     "weight": ""
@@ -221,6 +228,7 @@
     "campaign": "GetCharacterByIdQuery.CampaignRow",
     "campaignMemberships": "CampaignMembership",
     "classes": "GetCharacterByIdQuery.ClassRow",
+    "crowdedPlaces": "CrowdedPlace",
     "currentHitPoints": "",
     "defenses": "GetCharacterByIdQuery.DefensesRow",
     "experience": "GetCharacterByIdQuery.ExperienceRow",
@@ -442,6 +450,7 @@
     "source": "",
     "stealthDisadvantage": "",
     "strengthNeeded": "",
+    "unidentified": "",
     "value": "",
     "valueMessage": "Message",
     "weight": ""

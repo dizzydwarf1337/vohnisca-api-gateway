@@ -18,16 +18,31 @@ public class CampaignCardPaginationTests
         return client;
     }
 
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public async Task Cards_forward_one_page_with_filters_and_preserve_paged_or_legacy_response(bool paged)
+    [Fact]
+    public async Task Without_paged_every_card_comes_whatever_page_is_asked_for()
+    {
+        var pages = new List<int>();
+        var client = DispatchProxy.Create<ICampaignRpcClient, ShopReplayTests.RpcProxy>();
+        ((ShopReplayTests.RpcProxy)(object)client).Call = (_, args) =>
+        {
+            pages.Add((int)args![4]!);
+            var card = JsonSerializer.Deserialize<CardsResponse>($$"""{"items":[{"id":"card-{{args[4]}}"}]}""", new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+            return Task.FromResult(RpcResult<CardsResponse>.Success(card with { HasNextPage = pages.Count < 3 }));
+        };
+        var response = await new ListCampaignCardsQueryHandler(client, NoWorkshop, NullLogger<ListCampaignCardsQueryHandler>.Instance)
+            .Handle(new ListCampaignCardsQuery { CampaignId = Guid.NewGuid(), Page = 2, PageSize = 1, Token = "t" }, default);
+        Assert.Equal([1, 2, 3], pages);
+        Assert.Equal(["card-1", "card-2", "card-3"], Assert.IsType<List<CampaignCardData>>(response.Value).Select(c => c.Id));
+    }
+
+    [Fact]
+    public async Task Cards_forward_one_page_with_filters()
     {
         var campaign = Guid.NewGuid();
         var request = new ListCampaignCardsQuery
         {
             CampaignId = campaign, Kind = "npc", ChapterId = null, AllChapters = false,
-            Page = 3, PageSize = 12, Paged = paged, Search = "Crypt", Visibility = "private",
+            Page = 3, PageSize = 12, Paged = true, Search = "Crypt", Visibility = "private",
             Roles = ["bestiary"], CreatureTypes = ["undead"], ChallengeRatings = [0.25, 2],
             ItemMode = "items", ContainerId = null, FilterContainer = true, Token = "owner-token"
         };
@@ -63,15 +78,12 @@ public class CampaignCardPaginationTests
         Assert.True(response.IsSuccess);
         Assert.Equal(1, calls);
         var http = JsonSerializer.SerializeToElement(response.Value, new JsonSerializerOptions(JsonSerializerDefaults.Web));
-        if (paged)
-        {
-            Assert.Equal(3, http.GetProperty("page").GetInt32());
-            Assert.Equal(12, http.GetProperty("pageSize").GetInt32());
-            Assert.Equal(37, http.GetProperty("total").GetInt32());
-            Assert.Equal(4, http.GetProperty("pagesCount").GetInt32());
-            Assert.True(http.GetProperty("hasNextPage").GetBoolean());
-        }
-        var items = paged ? http.GetProperty("items") : http;
+        Assert.Equal(3, http.GetProperty("page").GetInt32());
+        Assert.Equal(12, http.GetProperty("pageSize").GetInt32());
+        Assert.Equal(37, http.GetProperty("total").GetInt32());
+        Assert.Equal(4, http.GetProperty("pagesCount").GetInt32());
+        Assert.True(http.GetProperty("hasNextPage").GetBoolean());
+        var items = http.GetProperty("items");
         Assert.Equal(JsonValueKind.Array, items.ValueKind);
         Assert.Equal("Bite", items[0].GetProperty("refData").GetProperty("item").GetProperty("attacks")[0].GetProperty("name").GetString());
     }

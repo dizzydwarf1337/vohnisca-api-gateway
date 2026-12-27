@@ -84,13 +84,22 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token)
         => SendData<FeatureDetail>("GetFeatureById", new { Id = id }, token);
 
-    public Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(ListItemsQuery query, string token)
-        => SendData<PaginationResponse<ItemListRow>>("ListItems", new
+    public Task<RpcResult<ItemListPage>> ListItems(ListItemsQuery query, string token)
+        => SendData<ItemListPage>("ListItems", new
         {
             Pagination = new { query.Page, query.PageSize },
             query.Scope,
             query.Search,
             query.Locale,
+            query.Match,
+            query.Grouped,
+            query.FamilyKey,
+            query.Categories,
+            query.Rarities,
+            query.RequiresAttunement,
+            query.MinValueInCopper,
+            query.MaxValueInCopper,
+            query.Labels,
         }, token);
 
     public Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token)
@@ -211,6 +220,7 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             Mine = request.Mine,
             Scope = request.Scope,
             Search = request.Search,
+            Labels = request.Labels,
         }, token);
 
     public Task<RpcResult<WorkshopMapRow>> GetWorkshopMap(GetWorkshopMapQuery request, string token)
@@ -233,6 +243,7 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             Roles = request.Roles,
             CreatureTypes = request.CreatureTypes,
             ChallengeRatings = request.ChallengeRatings,
+            Labels = request.Labels,
         }, token);
 
     public Task<RpcResult<WorkshopNpcDetail>> GetWorkshopNpc(GetWorkshopNpcQuery request, string token)
@@ -261,7 +272,7 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
         var parameters = body.Properties().ToDictionary(p => p.Name, p => (object)p.Value);
         var result = await SendRpcRequest<RpcDataResponse<Newtonsoft.Json.Linq.JToken>>(method, parameters, token: token);
         if (!result.IsSuccess || result.Data is null)
-            return RpcResult<System.Text.Json.JsonElement>.Failure(result.Error, ToHttpStatus(result.StatusCode));
+            return RpcResult<System.Text.Json.JsonElement>.Failure(result.Error, ToHttpStatus(result));
         var data = Camel(result.Data.Data ?? Newtonsoft.Json.Linq.JValue.CreateNull());
         using var document = System.Text.Json.JsonDocument.Parse(data.ToString(Newtonsoft.Json.Formatting.None));
         return RpcResult<System.Text.Json.JsonElement>.Success(document.RootElement.Clone());

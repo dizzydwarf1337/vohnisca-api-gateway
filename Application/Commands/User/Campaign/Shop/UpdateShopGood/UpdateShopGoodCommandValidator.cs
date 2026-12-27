@@ -14,6 +14,8 @@ public class UpdateShopGoodCommandValidator : AbstractValidator<UpdateShopGoodCo
             .WithMessage("Buyback override must be nonnegative or null for the shop percentage.");
         RuleFor(x => x.Order).GreaterThanOrEqualTo(0)
             .When(x => x.Order is not null);
+        RuleFor(x => x.RestockTo).Must(BeAStockCount)
+            .WithMessage("RestockTo must be a count of zero or more; null means it is not filled up.");
         RuleFor(x => x.Stock).Must(BeAStockCount)
             .WithMessage("Stock must be a count of zero or more; null means no limit.");
     }

@@ -9,4 +9,5 @@ public class CreatePlanCommand : UserRequest<JsonElement?>
     [JsonIgnore] public Guid CampaignId { get; set; }
     public string? Title { get; set; }
     public JsonElement ChapterId { get; set; }
+    public JsonElement MaterialChapterIds { get; set; }
 }

@@ -25,6 +25,7 @@ using Application.Queries.User.Workshop.ListWorkshopNpcs;
 using Application.Queries.User.Workshop.GetWorkshopNpc;
 using Application.Queries.User.Workshop.RollNpcDraft;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
@@ -38,7 +39,8 @@ public class MapController : BaseController
     [HttpGet("")]
     [HttpGet("/workshop/maps")]
     public Task<IActionResult> ListMaps([FromQuery] int page = 1, [FromQuery] int pageSize = 50,
-        [FromQuery] bool mine = false, [FromQuery] string? scope = null, [FromQuery] string? search = null)
+        [FromQuery] bool mine = false, [FromQuery] string? scope = null, [FromQuery] string? search = null,
+        [FromQuery] string[]? labels = null)
         => HandleResponse(new ListWorkshopMapsQuery
         {
             Page = page,
@@ -46,6 +48,7 @@ public class MapController : BaseController
             Mine = mine,
             Scope = scope,
             Search = search,
+            Labels = labels,
         });
 
     [HttpGet("{id:guid}")]
@@ -121,16 +124,60 @@ public class NpcController : BaseController
         [FromQuery] bool mine = false, [FromQuery] string? scope = null, [FromQuery] string? search = null,
         [FromQuery] string? role = null, [FromQuery] string? creatureType = null, [FromQuery] double? challengeRating = null,
         [FromQuery] string[]? roles = null, [FromQuery] string[]? creatureTypes = null,
-        [FromQuery] double[]? challengeRatings = null)
+        [FromQuery] double[]? challengeRatings = null, [FromQuery] string[]? labels = null)
         => HandleResponse(new ListWorkshopNpcsQuery
         { Page = page, PageSize = pageSize, Mine = mine, Scope = scope, Search = search, Locale = Locale,
             Role = role, CreatureType = creatureType, ChallengeRating = challengeRating,
-            Roles = roles, CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings });
+            Roles = roles, CreatureTypes = creatureTypes, ChallengeRatings = challengeRatings, Labels = labels });
 
     [HttpPost("{id:guid}/copy")]
     public Task<IActionResult> CopyNpc(Guid id)
         => HandleResponse(new WorkshopBuilderRequest
         { Method = "CopyNpc", Body = JsonSerializer.SerializeToElement(new { npcId = id, locale = Locale }) });
+
+    // ---- The whole stat block as one document (the workshop's NpcStatBlockDocument): the workshop reads and checks it ----
+
+    [HttpGet("{id:guid}/stat-block")]
+    public Task<IActionResult> GetStatBlock(Guid id) => StatBlock("GetNpcStatBlock", null, ("npcId", id));
+
+    // { statBlock, expectedRevision? }
+    [HttpPut("{id:guid}/stat-block")]
+    public Task<IActionResult> SaveStatBlock(Guid id, [FromBody] JsonObject body) => StatBlock("SaveNpcStatBlock", body, ("npcId", id));
+
+    // { statBlock, fromNpcId? }: a new NPC, or a copy of one with what was changed in it.
+    [HttpPost("stat-block")]
+    public Task<IActionResult> CreateStatBlock([FromBody] JsonObject body) => StatBlock("SaveNpcStatBlock", body, ("npcId", null));
+
+    // { statBlock, npcId?, fromNpcId? }: the numbers and the mistakes while the form is being filled.
+    [HttpPost("stat-block/preview")]
+    public Task<IActionResult> PreviewStatBlock([FromBody] JsonObject body) => StatBlock("PreviewNpcStatBlock", body);
+
+    [HttpGet("cr-guide")]
+    public Task<IActionResult> CrGuide([FromQuery] double cr) => StatBlock("CrGuide", null, ("cr", cr));
+
+    // { classId, level, subclassId?, raceId?, abilityScores? }
+    [HttpPost("drafts/class")]
+    public Task<IActionResult> DraftByClass([FromBody] JsonObject body) => StatBlock("DraftNpcByClass", body);
+
+    // { cr?, role?, creatureType?, filled? }
+    [HttpPost("drafts/random")]
+    public Task<IActionResult> RollRandom([FromBody] JsonObject body) => StatBlock("RollRandomNpc", body);
+
+    // { kind, source, search?, page?, pageSize?, forNpc? }: a list, but one read for the numbers of the NPC in the body.
+    [HttpPost("parts")]
+    public Task<IActionResult> ListParts([FromBody] JsonObject body) => StatBlock("ListNpcParts", body);
+
+    [HttpGet("{id:guid}/similar")]
+    public Task<IActionResult> Similar(Guid id) => StatBlock("SimilarNpc", null, ("npcId", id));
+
+    // What the route says goes over what the body does.
+    private Task<IActionResult> StatBlock(string method, JsonObject? body, params (string Name, JsonNode? Value)[] route)
+    {
+        body ??= new JsonObject();
+        foreach (var (name, value) in route) body[name] = value;
+        body["locale"] = Locale;
+        return HandleResponse(new WorkshopBuilderRequest { Method = method, Body = JsonSerializer.SerializeToElement(body) });
+    }
 
     // The NPC builder, two halves of one record: the bestiary stat block, or "as a character"
     // (race + class + level). The payload is the workshop's draft and the workshop validates it.

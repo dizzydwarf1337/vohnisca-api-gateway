@@ -15,7 +15,7 @@ public class UpdateShopGoodCommandHandler : IRequestHandler<UpdateShopGoodComman
     {
         var result = await _campaignRpcClient.UpdateShopGood(
             request.GoodId, request.PriceCoins, request.SellPriceCoins, request.Stock,
-            request.IsBuyable, request.IsSellable, request.Order, request.Token);
+            request.IsBuyable, request.IsSellable, request.Order, request.Token, request.RestockTo, request.UseCatalogPrice);
         return result.ToApiResponse(x => x.ShopGood, "Error updating shop good");
     }
 }

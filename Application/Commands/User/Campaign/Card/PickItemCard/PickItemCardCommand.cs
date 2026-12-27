@@ -10,4 +10,6 @@ public class PickItemCardCommand : UserRequest<CampaignCardData>
 {
     public Guid CardId { get; set; }
     public Guid CharacterId { get; set; }
+    // A part of the stack; none: all of it.
+    public int? Quantity { get; set; }
 }

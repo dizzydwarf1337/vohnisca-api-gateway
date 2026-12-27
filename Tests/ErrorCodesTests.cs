@@ -288,6 +288,21 @@ public class ErrorCodesTests
         Same("""{"reason":{"code":"common.forbidden","args":{"who":"Лира"},"text":"Not yours"}}""", body.GetProperty("args"));
     }
 
+    // Whatever number the service gives it.
+    [Theory]
+    [InlineData("GetCampaignCard", "/campaign-cards/", -32005, "card.not-found", 404)]
+    [InlineData("GetShopDeal", "/shop-deals/", -32001, "purchase.not-found", 404)]
+    [InlineData("GetNpcById", "/npcs/", 0, "npc.not-found", 404)]
+    [InlineData("GetCampaignCard", "/campaign-cards/", -32602, "item.not-found", 422)]
+    [InlineData("GetCampaignCard", "/campaign-cards/", -32001, "campaign.not-member", 409)]
+    public async Task What_is_not_there_is_a_404(string method, string path, int code, string reason, int status)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Refused[method] = $$"""{"code":{{code}},"message":"No","data":{"errorCode":"{{reason}}"} }""";
+        var said = await host.Send(HttpMethod.Get, path + Id);
+        Assert.Equal((status, reason), (said.Status, Code(said.Body)));
+    }
+
     [Fact]
     public async Task The_gateways_own_refusals_carry_codes()
     {

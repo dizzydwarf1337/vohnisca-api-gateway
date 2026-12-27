@@ -81,12 +81,12 @@ public class ShopController : BaseController
 
     [HttpGet]
     [Route("{id:guid}/goods")]
-    public async Task<IActionResult> ListShopGoods(Guid id)
+    public async Task<IActionResult> ListShopGoods(Guid id, [FromQuery] Guid? characterId = null)
     {
         if (id == Guid.Empty)
             return BadRequest();
 
-        return await HandleResponse(new ListShopGoodsQuery { CardId = id });
+        return await HandleResponse(new ListShopGoodsQuery { CardId = id, CharacterId = characterId });
     }
 
     [HttpPost]

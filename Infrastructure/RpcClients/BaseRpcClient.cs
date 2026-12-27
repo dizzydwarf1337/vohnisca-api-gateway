@@ -88,5 +88,10 @@ public abstract class BaseRpcClient
     }
 
     // The request's params: by name, or none (an empty list, as JSON-RPC writes it).
+    // The services give a thing that is not there several numbers, some of another meaning too: the code tells. A wrong field of
+    // what was sent stays a wrong field.
+    protected static bool IsNotFound<T>(RpcResult<T> refused)
+        => refused is { StatusCode: not (422 or -32602), Error: { Code: { } code, FieldErrors: null } } && code.EndsWith("not-found", StringComparison.Ordinal);
+
     protected virtual object BuildParams(Dictionary<string, object>? parameters) => parameters ?? (object)Array.Empty<object>();
 }

@@ -83,6 +83,15 @@ public class ClassBuilderController : BaseController
     [HttpDelete("library/{kind}/{contentId:guid}")]
     public Task<IActionResult> RemoveFromLibrary(string kind, Guid contentId) => Call("RemoveFromLibrary", new { kind, contentId });
 
+    // ---- The user's own labels on items, NPCs and maps ----
+
+    [HttpGet("labels")]
+    public Task<IActionResult> ListLabels([FromQuery] string? kind) => Call("ListContentLabels", new { kind });
+
+    [HttpPut("labels/{kind}/{contentId:guid}")]
+    public Task<IActionResult> SetLabels(string kind, Guid contentId, [FromBody] JsonElement body)
+        => Call("SetContentLabels", body, ("kind", kind), ("contentId", contentId));
+
     [HttpGet("mechanics")]
     public Task<IActionResult> ListMechanics() => Call("ListFeatureMechanics", new { });
 }

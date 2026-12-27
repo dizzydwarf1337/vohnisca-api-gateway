@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using vohnisca_api_gateway.Controllers;
@@ -30,6 +31,7 @@ public sealed class GatewayHost : IAsyncDisposable
     public readonly ConcurrentQueue<(LogLevel Level, string Text)> Log = new();
     private readonly List<WebApplication> _apps = [];
     public HttpClient Client { get; private set; } = null!;
+    public IReadOnlyList<Endpoint> Endpoints { get; private set; } = [];
 
     // down: the service whose address nobody listens on.
     public static async Task<GatewayHost> Start(string? down = null)
@@ -60,6 +62,7 @@ public sealed class GatewayHost : IAsyncDisposable
         gateway.UseAnswerCompression();
         gateway.MapControllers();
         await gateway.StartAsync();
+        host.Endpoints = gateway.Services.GetRequiredService<EndpointDataSource>().Endpoints;
         host.Client = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.None, UseProxy = false })
         { BaseAddress = new Uri(gateway.Urls.Single()), DefaultRequestHeaders = { { "Authorization", "Bearer token" } } };
         return host;

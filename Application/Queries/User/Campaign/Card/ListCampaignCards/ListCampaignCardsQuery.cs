@@ -11,6 +11,7 @@ public class ListCampaignCardsQuery : UserRequest<object>
     public bool AllChapters { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 50;
+    // Without it the answer is a bare list of all the cards, and the page is of no account.
     public bool Paged { get; set; }
     public string? Search { get; set; }
     // The language Search is written in.

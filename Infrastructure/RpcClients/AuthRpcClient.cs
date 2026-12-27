@@ -69,6 +69,12 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
         );
     }
 
+    public async Task<RpcResult<FoundPeople>> FindPeople(string name, string token)
+    {
+        var result = await SendRpcRequest<FoundPeople>("FindPeople", new Dictionary<string, object> { { "name", name } }, token: token);
+        return result.IsSuccess ? result : RpcResult<FoundPeople>.Failure(result.Error, result.StatusCode switch { -32007 => 401, -32008 => 429, -32602 => 422, _ => 500 });
+    }
+
     public Task<RpcResult<LoginResult>> ChangePassword(string currentPassword, string newPassword, string token)
         => Account<LoginResult>("ChangePassword", new() { { "currentPassword", currentPassword }, { "newPassword", newPassword } }, token);
 

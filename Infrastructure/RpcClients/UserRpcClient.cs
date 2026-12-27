@@ -177,4 +177,12 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
 
     public Task<RpcResult<string>> GetCalendar(GetCalendar request)
         => SendData<string>("GetCalendar", request, "");
+
+    public Task<RpcResult<NotificationSettings>> GetNotificationSettings(string token)
+        => SendData<NotificationSettings>("GetNotificationSettings", null, token);
+
+    public Task<RpcResult<NotificationSettings>> SetNotificationSettings(bool? mailEnabled, List<NotificationKind>? kinds, string token)
+        => SendData<NotificationSettings>("SetNotificationSettings", new { mailEnabled, kinds }, token);
+
+    public Task<RpcResult<bool>> UnsubscribeFromMail(string key) => SendCommand("UnsubscribeFromMail", new { key }, token: "");
 }

@@ -7,4 +7,6 @@ namespace Application.Queries.User.Campaign.Shop.ListShopGoods;
 public class ListShopGoodsQuery : UserRequest<List<ShopGoodData>>
 {
     public Guid CardId { get; set; }
+    // Whose the prices are, when one of the reader's heroes has talked the keeper down.
+    public Guid? CharacterId { get; set; }
 }

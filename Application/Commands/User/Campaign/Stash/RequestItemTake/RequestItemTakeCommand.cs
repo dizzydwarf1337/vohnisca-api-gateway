@@ -11,4 +11,8 @@ public class RequestItemTakeCommand : UserRequest<ItemRequestData>
     [System.Text.Json.Serialization.JsonIgnore]
     public Guid CardId { get; set; }
     public Guid CharacterId { get; set; }
+    // A part of the stack; none: all of it.
+    public int? Quantity { get; set; }
+    // The player's words to whoever decides.
+    public string? Note { get; set; }
 }

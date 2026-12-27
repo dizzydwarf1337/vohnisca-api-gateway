@@ -13,7 +13,7 @@ public class ListShopGoodsQueryHandler : IRequestHandler<ListShopGoodsQuery, Api
 
     public async Task<ApiResponse<List<ShopGoodData>>> Handle(ListShopGoodsQuery request, CancellationToken cancellationToken)
     {
-        var result = await _campaignRpcClient.ListShopGoods(request.CardId, request.Token);
+        var result = await _campaignRpcClient.ListShopGoods(request.CardId, request.Token, request.CharacterId);
         return result.ToApiResponse(x => x.Goods, "Error listing shop goods");
     }
 }
