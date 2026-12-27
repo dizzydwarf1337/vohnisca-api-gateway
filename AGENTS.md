@@ -104,6 +104,8 @@
 - Торговля и общая касса: `CampaignTradeController` - корзина `/campaign-shop-cards/{id}/deals`, `/shop-deals/{id}/{decisions,cancel}`, прилавок
   (`goods/batch`, `restock`, `cash`, `offers`, `services`, `haggle`), `/campaigns/{id}/{ready-shops,decisions,hero-transfers}`, монеты хранилищ. Тела и
   ответы - campaign-service; из листа персонажа берутся рюкзак (`bag-quote`), отметка, что вещь нельзя продать, и бонус торга: клиенту в них не верить.
+- НПС: `CampaignNpcController` - `/campaign-cards/{id}/{dialogues,talks,social,attitude,relations/{aboutId},fate}`, `/npc-dialogues/{id}[/talk[/restart|/replies]]`,
+  `/npc-talks/{id}`. Бонус проверки в реплике `SayNpcReplyCommand` берёт из листа (`GetCheckBonus`), бросает campaign-service.
 - Предмет карточки: `GET|PUT /campaign-cards/{id}/item` (multipart, `payload` + `file`) — порядок шагов в `SaveCardItemCommandHandler`.
 - Предметы мастерской: `GET /items/options?itemId=` (что разрешено форме), `POST /items/loot` (добыча, не сохраняется) - как есть;
   поля `weapon`, `armor`, `requirements` в `POST|PUT /items` уходят непрочитанными, их проверяет мастерская.

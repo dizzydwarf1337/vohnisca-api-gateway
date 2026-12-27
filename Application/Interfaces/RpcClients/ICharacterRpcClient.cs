@@ -55,7 +55,9 @@ public interface ICharacterRpcClient
     Task<RpcResult<List<CreationChoiceRow>>> GetLevelUpOptions(GetLevelUpOptionsQuery request, string token);
 
     // What the hero adds to a d20 when they haggle; the caller's own hero only.
-    Task<RpcResult<HaggleBonusData>> GetHaggleBonus(Guid characterId, string token);
+    Task<RpcResult<CheckBonusData>> GetHaggleBonus(Guid characterId, string token);
+    // The same for a check of any skill (a dialogue's reply).
+    Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string skill, string token);
     Task<RpcResult<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>> TransferToHero(Application.Commands.User.Campaign.Item.TransferToHero.TransferToHeroCommand request, string token);
 
     // Progression
@@ -191,7 +193,7 @@ public record SheetSpellGrantRow(
     string? SourceCatalogKey = null, QualifiedNameData? SourceQualified = null,
     MessageData? UsesMessage = null);
 public record SheetMoneyRow(int Copper, int Silver, int Electrum, int Gold, int Platinum);
-public record HaggleBonusData(int Bonus, bool Proficient = false);
+public record CheckBonusData(int Bonus, bool Proficient = false);
 
 public record SheetItemRow(
     Guid ItemId,

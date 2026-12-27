@@ -7,7 +7,9 @@ namespace vohnisca_api_gateway.Controllers.User.CampaignService;
 [Route("campaigns/{campaignId:guid}")]
 public class CampaignPageController : CampaignPassController
 {
-    public record QuestBody(string Title, string? Text, Guid? ChapterId, string? Status, JsonElement? Goals, int? ExpectedRevision = null);
+    public record QuestBody(string Title, string? Text, Guid? ChapterId, string? Status, JsonElement? Goals, int? ExpectedRevision = null,
+        bool? IsSolo = null, Guid? CharacterId = null, JsonElement? Rewards = null, JsonElement? Attitudes = null);
+    public record CompleteBody(List<Guid>? CharacterIds = null, Guid? StashId = null);
     public record GoalBody(bool? Done = null, bool? Hidden = null);
     public record StatusBody(string Status);
     public record TextBody(string? Text);
@@ -93,10 +95,18 @@ public class CampaignPageController : CampaignPassController
 
     private Task<IActionResult> SaveQuest((string, object?) where, QuestBody body)
         => Send("SaveQuest", "quest", null, where, ("title", body.Title), ("text", body.Text), ("chapterId", body.ChapterId), ("status", body.Status),
-            ("goals", body.Goals), ("expectedRevision", body.ExpectedRevision));
+            ("goals", body.Goals), ("expectedRevision", body.ExpectedRevision), ("isSolo", body.IsSolo), ("characterId", body.CharacterId),
+            ("rewards", body.Rewards), ("attitudes", body.Attitudes));
 
     [HttpPut("/quests/{questId:guid}/status")]
     public Task<IActionResult> SetQuestStatus(Guid questId, StatusBody body) => Send("SetQuestStatus", "quest", null, ("questId", questId), ("status", body.Status));
+
+    [HttpPost("/quests/{questId:guid}/complete")]
+    public Task<IActionResult> CompleteQuest(Guid questId, CompleteBody body)
+        => Send("CompleteQuest", "quest", null, ("questId", questId), ("characterIds", body.CharacterIds), ("stashId", body.StashId));
+
+    [HttpPost("/quests/{questId:guid}/decline")]
+    public Task<IActionResult> DeclineQuest(Guid questId) => Send("DeclineQuest", "quest", null, ("questId", questId));
 
     [HttpPut("/quests/{questId:guid}/goals/{goalId:guid}")]
     public Task<IActionResult> SetQuestGoal(Guid questId, Guid goalId, GoalBody body)
