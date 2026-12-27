@@ -17,7 +17,7 @@ public class
     public async Task<ApiResponse<PaginationResponse<FriendRequest>>> Handle(GetFriendRequestsQuery request,
         CancellationToken cancellationToken)
     {
-        var rpcResult = await _userRpcClient.GetFriendRequests(request.Pagination, request.Token);
+        var rpcResult = await _userRpcClient.GetFriendRequests(request.Pagination, request.OnlyPending, request.Token);
         return rpcResult.ToApiResponse(x => x.Data, "Error while loading friend requests");
     }
 }

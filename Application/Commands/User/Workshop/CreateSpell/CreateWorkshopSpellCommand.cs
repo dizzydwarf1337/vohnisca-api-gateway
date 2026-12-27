@@ -27,6 +27,11 @@ public class CreateWorkshopSpellCommand : UserRequest<CreatedContent>
     public bool? IsConcentration { get; set; }
     // The workshop owns and validates the automation contract; the gateway only carries it.
     public JsonElement? Automation { get; set; }
+    public bool ClearAutomation { get; set; }
+    public JsonElement? Teleport { get; set; }
+    public bool ClearTeleport { get; set; }
+    // The classes whose lists it is on.
+    public List<Guid>? ClassIds { get; set; }
     public string Visibility { get; set; } = "Private";
     public string? LibraryImageUrl { get; set; }
     public byte[]? Image { get; set; }

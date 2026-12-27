@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 ### Added
+- Расписание сессий (`/schedule`) и подписка на календарь (`/public/calendar/{key}.ics`).
+- User service: настройки, поиск людей, чёрный список, статистика сыгранного, уведомления и личные сообщения; прокси хаба
+  `/hubs/user`. Смена пароля и почты, удаление аккаунта (auth).
 - Уровень карты воркшопа со сценой: `GET maps/{id}/levels/{levelId}` (и `/workshop/maps/...`) —
   редактор карт открывает сохранённый уровень.
 - Тонкие двери: у двери сцены `side` и `material`; `PUT sessions/{id}/scene/doors` принимает
@@ -52,6 +55,9 @@
 - `POST sessions/{id}/start?anyway=true` — старт без ожидания неготовых (и один, без игроков);
   `POST sessions/{id}/joinable` `{ joinable }` — мастер открывает и закрывает сессию для новых
   игроков; у сессии — `joinable`.
+- `DELETE sessions/{id}/players/{characterId}` — мастер убирает персонажа из сессии; `POST sessions/{id}/leave` работает и в
+  идущей игре; у ресурса персонажа — `byHand`, у персонажа — `traits`
+  (языки, чувства, дыхание под водой, постоянные особенности), у выбора стороны стены — `side`.
 
 ### Changed
 - Каталог правил (`races`, `classes`, `backgrounds`, `features`, `items`, `spells` — списки и

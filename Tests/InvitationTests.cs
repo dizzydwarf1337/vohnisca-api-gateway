@@ -30,10 +30,12 @@ public class InvitationTests
         Assert.Contains($$"""[{"id":"{{Person}}","name":"Boris","pictureUrl":"/p.webp"}]""", text);
         Assert.DoesNotContain("example.com", text);
 
-        host.Refused["GetUser"] = """{"code":403,"message":"The profile is closed"}""";
+        host.Refused["GetUser"] = """{"code":404,"message":"User not found"}""";
         Assert.Contains("\"pictureUrl\":null", (await host.Send(HttpMethod.Get, "/people?name=bor")).Text);
-        host.Refused["FindPeople"] = """{"code":-32007,"message":"Too many","data":{"errorCode":"user.too-many-searches"}}""";
+        host.Refused["FindPeople"] = """{"code":-32008,"message":"Too many","data":{"errorCode":"user.too-many-searches"}}""";
         Assert.Equal(429, (await host.Send(HttpMethod.Get, "/people?name=bor")).Status);
+        host.Refused["FindPeople"] = """{"code":-32007,"message":"Unauthorized","data":{"errorCode":"common.unauthorized"}}""";
+        Assert.Equal(401, (await host.Send(HttpMethod.Get, "/people?name=bor")).Status);
     }
 
     [Fact]

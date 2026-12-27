@@ -5,6 +5,7 @@ using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using vohnisca_api_gateway.Controllers;
@@ -25,9 +26,12 @@ public sealed class GatewayHost : IAsyncDisposable
     public readonly ConcurrentDictionary<string, Func<CancellationToken, Task<string>>> Answers = new();
     public readonly ConcurrentDictionary<string, string> Refused = new();
     public readonly ConcurrentQueue<(string Method, JsonObject Params)> Asked = new();
+    // The methods called with no parameters at all, not even an empty request.
+    public readonly ConcurrentBag<string> AskedBare = new();
     public readonly ConcurrentQueue<(LogLevel Level, string Text)> Log = new();
     private readonly List<WebApplication> _apps = [];
     public HttpClient Client { get; private set; } = null!;
+    public IReadOnlyList<Endpoint> Endpoints { get; private set; } = [];
 
     // down: the service whose address nobody listens on.
     public static async Task<GatewayHost> Start(string? down = null)
@@ -39,6 +43,7 @@ public sealed class GatewayHost : IAsyncDisposable
             var call = (await JsonNode.ParseAsync(request.Body))!;
             var method = (string)call["method"]!;
             var given = call["params"] as JsonObject ?? new JsonObject();
+            if (call["params"] is null or JsonArray { Count: 0 }) host.AskedBare.Add(method);
             host.Asked.Enqueue((method, given["request"] as JsonObject ?? given));
             if (host.Refused.TryGetValue(method, out var error))
                 return Results.Text($$"""{"jsonrpc":"2.0","id":1,"error":{{error}}}""", "application/json");
@@ -57,6 +62,7 @@ public sealed class GatewayHost : IAsyncDisposable
         gateway.UseAnswerCompression();
         gateway.MapControllers();
         await gateway.StartAsync();
+        host.Endpoints = gateway.Services.GetRequiredService<EndpointDataSource>().Endpoints;
         host.Client = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.None, UseProxy = false })
         { BaseAddress = new Uri(gateway.Urls.Single()), DefaultRequestHeaders = { { "Authorization", "Bearer token" } } };
         return host;
@@ -96,6 +102,9 @@ public sealed class GatewayHost : IAsyncDisposable
         var text = await answer.Content.ReadAsStringAsync();
         return ((int)answer.StatusCode, text, JsonDocument.Parse(text).RootElement);
     }
+
+    // Whoever isn't signed in.
+    public HttpClient Anonymous() => new(new HttpClientHandler { UseProxy = false }) { BaseAddress = Client.BaseAddress };
 
     public JsonObject? Given(string method) => Asked.LastOrDefault(a => a.Method == method).Params;
 

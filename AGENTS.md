@@ -3,8 +3,8 @@
 ## Identity
 Единственная точка входа со стороны фронтенда. Принимает REST, транслирует в **JSON-RPC 2.0**
 (EdjCase) к downstream-сервисам: auth, user, mail, campaign, character, session, workshop. Здесь источник
-правды по контракту ответа `ApiResponse<T>` и по RPC-клиентам к сервисам. Хаб сессии
-(`/hubs/session`, SignalR) проксируется в session service как есть (YARP).
+правды по контракту ответа `ApiResponse<T>` и по RPC-клиентам к сервисам. Хабы сессии
+(`/hubs/session`) и пользователя (`/hubs/user`, SignalR) проксируются в session и user service как есть (YARP).
 
 ## Stack
 - C# **.NET 9**, Clean Architecture, CQRS через **MediatR**.
@@ -67,6 +67,23 @@
   кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
+
+## Пользователь
+
+- `UserController`: `GET /user/{get-me,settings,blocked,search?search=,{id},{id}/stats}`, `PUT /user/settings` (поле, которого нет,
+  не меняется), `PUT|DELETE /user/{id}/block`. Там же то, что хранит auth: `PUT /user/password` (в ответе новые токены),
+  `PUT /user/email` (адрес сменится по ссылке из письма), `POST /user/delete`; все три спрашивают пароль. Неверный пароль - 403:
+  401 клиент понимает как просроченный токен.
+- `NotificationsController`: `GET /notifications?page=&pageSize=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`;
+  виды и письма: `GET|PUT /notifications/settings`, `POST /notifications/unsubscribe` (по ключу из письма, без входа).
+- `ChatsController`: `GET /chats`, `PUT /chats/with/{userId}` (открыть чат, повтор безопасен), `GET /chats/{id}/messages?before=&take=`,
+  `POST /chats/{id}/messages` (id сообщения даёт клиент), `PUT /chats/{id}/read`, `DELETE /chats/messages/{id}`.
+
+- `ScheduleController` (`/schedule`): `GET ?from=&to=` (кампании, сессии, открытые голосования, своя занятость), `GET upcoming?campaignId=&take=`,
+  `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{cancel,restore,answer}`,
+  `POST sessions/{id}/nudge`; голосования `POST polls`, `GET|DELETE polls/{id}`, `PUT polls/{id}/{votes,settle}`; `POST busy`,
+  `DELETE busy/{id}`; `GET|PUT calendar-key`. Права решает user-service.
+- `CalendarController`: `GET /public/calendar/{key}.ics` — подписка для Google/Apple/Outlook, без токена, ответ не в конверте.
 
 ## Кампании: карточки и виды
 

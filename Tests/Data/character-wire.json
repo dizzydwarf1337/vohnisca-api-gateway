@@ -116,6 +116,12 @@
     "name": "",
     "subClass": "GetCharacterByIdQuery.SubClassRef"
   },
+  "GetCharacterByIdQuery.DefensesRow": {
+    "conditionImmunities": "",
+    "immunities": "",
+    "resistances": "",
+    "vulnerabilities": ""
+  },
   "GetCharacterByIdQuery.ExperienceRow": {
     "levelThreshold": "",
     "nextLevel": "",
@@ -224,6 +230,7 @@
     "classes": "GetCharacterByIdQuery.ClassRow",
     "crowdedPlaces": "CrowdedPlace",
     "currentHitPoints": "",
+    "defenses": "GetCharacterByIdQuery.DefensesRow",
     "experience": "GetCharacterByIdQuery.ExperienceRow",
     "features": "GetCharacterByIdQuery.FeatureRow",
     "hitDice": "GetCharacterByIdQuery.HitDiceRow",

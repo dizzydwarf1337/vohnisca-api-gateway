@@ -15,23 +15,24 @@ public abstract class DotnetRpcClient : BaseRpcClient
     protected override object BuildParams(Dictionary<string, object>? parameters) =>
         parameters == null ? base.BuildParams(null) : new Dictionary<string, object> { { "request", parameters } };
 
-    // Sends a command whose service-side result is Unit; only success/failure matters.
-    protected async Task<RpcResult<bool>> SendCommand(string method, object payload, string token, string? idempotencyKey = null)
+    // Sends a command whose service-side result is Unit; only success/failure matters. No payload: a method without
+    // parameters, which the service finds only by a call that names none.
+    protected async Task<RpcResult<bool>> SendCommand(string method, object? payload, string token, string? idempotencyKey = null)
     {
-        var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
+        var result = await SendRpcRequest<DefaultRpcResponse>(method, payload is null ? null : ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
         return result.IsSuccess
             ? RpcResult<bool>.Success(true)
             : RpcResult<bool>.Failure(result.Error, ToHttpStatus(result));
     }
 
     // A user's request carries the Idempotency-Key the client sent (AuthorizationBehavior).
-    private static string? KeyOf(object payload) => (payload as IUserRequest)?.IdempotencyKey;
+    private static string? KeyOf(object? payload) => (payload as IUserRequest)?.IdempotencyKey;
 
     // Sends a request and unwraps the service's RpcResponse<T> envelope. idempotencyKey: the user request's key, for a
     // payload built apart from it (it isn't the request, so its key can't be read off it).
-    protected async Task<RpcResult<T>> SendData<T>(string method, object payload, string token, string? idempotencyKey = null, CancellationToken ct = default)
+    protected async Task<RpcResult<T>> SendData<T>(string method, object? payload, string token, string? idempotencyKey = null, CancellationToken ct = default)
     {
-        var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload), ct: ct);
+        var result = await SendRpcRequest<RpcDataResponse<T>>(method, payload is null ? null : ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload), ct: ct);
         if (!result.IsSuccess || result.Data is null)
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result));
         return RpcResult<T>.Success(result.Data.Data);

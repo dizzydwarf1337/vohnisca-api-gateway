@@ -8,4 +8,6 @@ namespace Application.Queries.User.User.Friends.GetFriends;
 public class GetFriendsQuery : UserRequest<PaginationResponse<Friend>>
 {
     public PaginationSpecification Pagination { get; set; }
+    public string? Search { get; set; }
+    public bool OnlyOnline { get; set; }
 }
