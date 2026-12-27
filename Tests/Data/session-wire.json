@@ -129,6 +129,7 @@
     "options": "ChoiceOption",
     "perTarget": "",
     "required": "",
+    "side": "",
     "spellLists": "",
     "templates": "",
     "values": "ChoiceValue",
@@ -174,6 +175,7 @@
     "currentHitPoints": "",
     "deathSaveFailures": "",
     "deathSaveSuccesses": "",
+    "defenses": "SceneView.DefensesView",
     "effects": "SceneView.EffectRow",
     "exhaustion": "",
     "form": "SceneView.FormView",
@@ -205,6 +207,7 @@
     "spellSwaps": "SpellSwapRow",
     "spells": "CharacterView.SpellRow",
     "temporaryHitPoints": "",
+    "traits": "CharacterView.TraitsView",
     "usableFeatures": "FeatureAutomation.Usable"
   },
   "CharacterView.BondRow": {
@@ -356,6 +359,7 @@
     "on": ""
   },
   "CharacterView.ResourceRow": {
+    "byHand": "",
     "catalogKey": "",
     "current": "",
     "label": "",
@@ -451,6 +455,18 @@
     "noSlot": "",
     "saveDc": "",
     "source": ""
+  },
+  "CharacterView.TraitRow": {
+    "catalogKey": "",
+    "description": "",
+    "id": "",
+    "name": ""
+  },
+  "CharacterView.TraitsView": {
+    "breathesWater": "",
+    "features": "CharacterView.TraitRow",
+    "languages": "",
+    "senses": ""
   },
   "CharacterView.WayRow": {
     "cost": "",
@@ -2262,6 +2278,7 @@
     "onStartTurn": "",
     "onlyEnemies": "",
     "onlyTypes": "",
+    "partsWater": "",
     "perFiveFeet": "",
     "pushFeet": "",
     "reachesEthereal": "",
@@ -2403,6 +2420,7 @@
     "occupants": "Modifier",
     "ofForce": "",
     "opensWallFeet": "",
+    "partsWater": "",
     "reachesEthereal": "",
     "seesOut": "",
     "sideOf": "",

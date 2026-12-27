@@ -106,6 +106,7 @@ using Application.Commands.User.Session.ApplySessionAction;
 using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
+using Application.Commands.User.Session.RemoveSessionPlayer;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -129,6 +130,7 @@ public interface ISessionRpcClient
     Task<RpcResult<CampaignHistoryData>> GetCampaignHistory(GetCampaignHistoryQuery request, string token);
     Task<RpcResult<SessionData>> JoinSession(JoinSessionCommand request, string token);
     Task<RpcResult<SessionData>> LeaveSession(LeaveSessionCommand request, string token);
+    Task<RpcResult<SessionData>> RemoveSessionPlayer(RemoveSessionPlayerCommand request, string token);
     Task<RpcResult<SessionData>> SetSessionReady(SetSessionReadyCommand request, string token);
     Task<RpcResult<SessionData>> StartSession(StartSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetSessionJoinable(SetSessionJoinableCommand request, string token);
@@ -447,7 +449,13 @@ public record SessionCharacterData(
     Dictionary<string, int>? Speeds = null, bool Hovers = false,
     List<CharacterClassData>? ClassRows = null, List<CatalogNameRef>? PactBladeRows = null,
     MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null,
-    TokenDefensesData? Defenses = null);
+    TokenDefensesData? Defenses = null,
+    // What it is always able to: its languages, senses (feet), breath under water and the features that work by themselves.
+    SessionTraitsData? Traits = null);
+
+public record SessionTraitsData(List<string> Languages, Dictionary<string, int> Senses, bool BreathesWater, List<SessionTraitData> Features);
+
+public record SessionTraitData(Guid Id, string Name, string Description, string? CatalogKey = null);
 
 // CastId and ActionId: what UseOngoingAction takes; Effect: the effect's name; RangeFeet: how far its one creature may be,
 // or its area's point. Step 12 (Q4): Area — what it fills when aimed (UseOngoingAction AimCol/AimRow); Pick — "creature",
@@ -622,10 +630,10 @@ public record SessionSpellRef(Guid Id, string Name, string? CatalogKey = null);
 public record SessionSlotData(int Level, int Total, int Used, bool Pact);
 
 // 5c: Label ready to show; Pool — spent in any part; Recovers' Amount null and no Dice — all of it. Stage 9: an item's
-// charges are a row of Type "charges", SourceId its instance.
+// charges are a row of Type "charges", SourceId its instance. ByHand: its owner spends it when they like; off, only what brings it on does.
 public record SessionResourceData(string Type, Guid? SourceId, string Label, int Current, int Max, bool Pool,
     List<ResourceRecoveryData> Recovers,
-    string? CatalogKey = null);
+    string? CatalogKey = null, bool ByHand = false);
 
 // Stage 9: Dice — what it regains, rolled ("1d6+1" at dawn).
 public record ResourceRecoveryData(string On, int? Amount, string? Dice = null);
@@ -694,7 +702,9 @@ public record CastChoiceData(Guid Key, int Kind, int When, bool PerTarget, bool 
     int? AnySpellMax = null,
     // Of these classes' lists only (their ids); NoReactionSpell: none cast as a Reaction (Divine Intervention).
     Guid[]? SpellLists = null, bool NoReactionSpell = false,
-    MessageData? LabelMessage = null);
+    MessageData? LabelMessage = null,
+    // A side of the wall the cast raises: how many feet beside it burn (0: only where who stands in its way is pushed).
+    int? Side = null);
 
 public record SpellEffectData(
     string? Attack,
@@ -838,7 +848,9 @@ public record ZoneEffectData(
     // "ice" | "web": what it is made of, for whom that doesn't hinder.
     string? Material = null,
     // "hand" | "weapon" | "flame" | "lights" | "eye" | "hound" | "guardian": a thing conjured, drawn as one.
-    string? Figure = null);
+    string? Figure = null,
+    // The water within it is gone while it lasts (Part Water).
+    bool PartsWater = false);
 
 public record ZoneObjectData(int Ac, List<ZoneLayerData> Layers);
 public record ZoneLayerData(string Name);
