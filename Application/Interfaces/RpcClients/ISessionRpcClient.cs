@@ -446,7 +446,8 @@ public record SessionCharacterData(
     // Step 12 (2): its speeds by mode ("walk", "fly", "swim", "climb", "burrow") as its effects change them; whether it hovers.
     Dictionary<string, int>? Speeds = null, bool Hovers = false,
     List<CharacterClassData>? ClassRows = null, List<CatalogNameRef>? PactBladeRows = null,
-    MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null);
+    MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null,
+    TokenDefensesData? Defenses = null);
 
 // CastId and ActionId: what UseOngoingAction takes; Effect: the effect's name; RangeFeet: how far its one creature may be,
 // or its area's point. Step 12 (Q4): Area — what it fills when aimed (UseOngoingAction AimCol/AimRow); Pick — "creature",
