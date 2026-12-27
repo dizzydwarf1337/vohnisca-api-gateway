@@ -106,6 +106,7 @@ using Application.Commands.User.Session.ApplySessionAction;
 using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
+using Application.Commands.User.Session.RemoveSessionPlayer;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -150,6 +151,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionData>> LeaveSession(LeaveSessionCommand request, string token)
         => SendData<SessionData>("LeaveSession", request, token);
+
+    public Task<RpcResult<SessionData>> RemoveSessionPlayer(RemoveSessionPlayerCommand request, string token)
+        => SendData<SessionData>("RemoveSessionPlayer", request, token);
 
     public Task<RpcResult<SessionData>> SetSessionReady(SetSessionReadyCommand request, string token)
         => SendData<SessionData>("SetSessionReady", request, token);

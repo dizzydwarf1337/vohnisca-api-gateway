@@ -106,6 +106,7 @@ using Application.Commands.User.Session.ApplySessionAction;
 using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
+using Application.Commands.User.Session.RemoveSessionPlayer;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -166,6 +167,11 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/leave")]
     public Task<IActionResult> LeaveSession(Guid id)
         => HandleResponse(new LeaveSessionCommand { SessionId = id });
+
+    [HttpDelete]
+    [Route("sessions/{id:guid}/players/{characterId:guid}")]
+    public Task<IActionResult> RemoveSessionPlayer(Guid id, Guid characterId)
+        => HandleResponse(new RemoveSessionPlayerCommand { SessionId = id, CharacterId = characterId });
 
     [HttpPost]
     [Route("sessions/{id:guid}/ready")]
