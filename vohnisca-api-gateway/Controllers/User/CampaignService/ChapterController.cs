@@ -1,13 +1,16 @@
+using Application.Commands.User.Campaign.Chapter.AcquireChapterLock;
 using Application.Commands.User.Campaign.Chapter.CreateChapter;
 using Application.Commands.User.Campaign.Chapter.DeleteChapter;
 using Application.Commands.User.Campaign.Chapter.GrantChapterAccess;
 using Application.Commands.User.Campaign.Chapter.MoveChapter;
+using Application.Commands.User.Campaign.Chapter.ReleaseChapterLock;
 using Application.Commands.User.Campaign.Chapter.ReorderChapters;
 using Application.Commands.User.Campaign.Chapter.RevokeChapterAccess;
 using Application.Commands.User.Campaign.Chapter.SetChapterVisibility;
 using Application.Commands.User.Campaign.Chapter.SetCurrentChapter;
 using Application.Commands.User.Campaign.Chapter.UpdateChapter;
 using Application.Queries.User.Campaign.Chapter.GetChapter;
+using Application.Queries.User.Campaign.Chapter.GetChapterMaterials;
 using Application.Queries.User.Campaign.Chapter.ListCampaignChapters;
 using Application.Queries.User.Campaign.Note.ListChapterNotes;
 using Microsoft.AspNetCore.Mvc;
@@ -46,13 +49,28 @@ public class ChapterController : BaseController
     }
 
     [HttpDelete("{id:guid}")]
-    public async Task<IActionResult> DeleteChapter(Guid id)
+    public async Task<IActionResult> DeleteChapter(Guid id, [FromQuery] bool withCards = false)
     {
         if (id == Guid.Empty)
             return BadRequest();
 
-        return await HandleResponse(new DeleteChapterCommand { ChapterId = id });
+        return await HandleResponse(new DeleteChapterCommand { ChapterId = id, WithCards = withCards });
     }
+
+    [HttpGet("{id:guid}/materials")]
+    public Task<IActionResult> GetChapterMaterials(Guid id)
+        => HandleResponse(new GetChapterMaterialsQuery { ChapterId = id });
+
+    [HttpPost("{id:guid}/lock")]
+    public Task<IActionResult> AcquireChapterLock(Guid id, AcquireChapterLockCommand command)
+    {
+        command.ChapterId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete("{id:guid}/lock")]
+    public Task<IActionResult> ReleaseChapterLock(Guid id, [FromQuery] Guid token)
+        => HandleResponse(new ReleaseChapterLockCommand { ChapterId = id, LockToken = token });
 
     [HttpPut]
     [Route("{id:guid}/move")]

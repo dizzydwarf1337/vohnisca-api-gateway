@@ -13,7 +13,7 @@ public class RejectItemTakeCommandHandler : IRequestHandler<RejectItemTakeComman
 
     public async Task<ApiResponse<ItemRequestData>> Handle(RejectItemTakeCommand request, CancellationToken cancellationToken)
     {
-        var result = await _campaignRpcClient.RejectItemTake(request.RequestId, request.Token);
+        var result = await _campaignRpcClient.RejectItemTake(request.RequestId, request.Token, request.Reason);
         return result.ToApiResponse(x => x.ItemRequest, "Error rejecting item take");
     }
 }

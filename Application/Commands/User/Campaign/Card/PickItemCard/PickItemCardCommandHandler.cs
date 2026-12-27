@@ -28,7 +28,7 @@ public class PickItemCardCommandHandler : IRequestHandler<PickItemCardCommand, A
         if (!string.Equals(character.Data.Access, OwnerAccess, StringComparison.OrdinalIgnoreCase))
             return ApiResponse<CampaignCardData>.Failure(Errors.CharacterNotYours, 403);
 
-        var result = await _campaignRpcClient.PickItemCard(request.CardId, request.CharacterId, request.Token);
+        var result = await _campaignRpcClient.PickItemCard(request.CardId, request.CharacterId, request.Token, request.Quantity, request.IdempotencyKey);
         return result.ToApiResponse(x => x.Card, "Error picking item card");
     }
 }

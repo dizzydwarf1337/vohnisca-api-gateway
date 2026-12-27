@@ -56,7 +56,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<BackgroundDetail>> GetBackgroundById(Guid id, string token);
     Task<RpcResult<PaginationResponse<FeatureListRow>>> ListFeatures(int page, int pageSize, bool onlySelectableAsFeat, string token);
     Task<RpcResult<FeatureDetail>> GetFeatureById(Guid id, string token);
-    Task<RpcResult<PaginationResponse<ItemListRow>>> ListItems(ListItemsQuery query, string token);
+    Task<RpcResult<ItemListPage>> ListItems(ListItemsQuery query, string token);
     Task<RpcResult<ItemDetail>> GetItemById(Guid id, string token);
     Task<RpcResult<PaginationResponse<SpellListRow>>> ListSpells(ListSpellsQuery query, string token);
     Task<RpcResult<SpellDetail>> GetSpellById(Guid id, string token);
@@ -126,16 +126,16 @@ public record NpcTraitAdded(Guid TraitId);
 public record LibraryStateRef(bool IsMine, bool InLibrary, bool Enabled);
 
 public record WorkshopMapRow(Guid Id, string Name, string Description, string Visibility, OwnerRef? Owner, bool IsMine, List<WorkshopMapLevel> Levels,
-    LibraryStateRef? Library = null);
+    LibraryStateRef? Library = null, List<string>? Labels = null);
 
 public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Rows, string ImageUrl, DateTime SavedAt);
 
 // A level with its scene (the session's own scene JSON, as saved). IsMine: the caller may save it back.
 public record WorkshopMapLevelScene(Guid MapId, string MapName, Guid LevelId, string Name, string Scene, int Cols, int Rows, string ImageUrl, bool IsMine);
 
-public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
+public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double? ChallengeRating, string Visibility, OwnerRef? Owner, string? ImagePath, string? Role = null, bool? IsOwner = null,
     LibraryStateRef? Library = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null, List<string>? Labels = null);
 
 public record WorkshopNpcTrait(Guid Id, string Name, string Description, string? CatalogKey = null);
 

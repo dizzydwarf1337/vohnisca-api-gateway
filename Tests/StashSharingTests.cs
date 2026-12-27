@@ -40,6 +40,19 @@ public class StashSharingTests
         Assert.True(result.IsSuccess); Assert.Equal(saved, result.Value);
     }
 
+    [Fact]
+    public async Task The_players_words_and_the_catalogs_key_pass_through()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("FindItemTake", """{"itemRequest":null}""");
+        host.AnswerData("GetCharacterById", """{"Access":"Owner"}""");
+        host.Answer("RequestItemTake", """{"itemRequest":{"id":"r","itemName":"Torch","itemCatalogKey":"item.torch","status":"pending"} }""");
+        var said = await host.Send(HttpMethod.Post, $"/stashes/{Guid.NewGuid()}/requests", new { characterId = Guid.NewGuid(), quantity = 2, note = "For the cave" }, Guid.NewGuid().ToString());
+        Assert.True(said.Status == 200, said.Text);
+        Assert.Equal("item.torch", said.Body.GetProperty("value").GetProperty("itemCatalogKey").GetString());
+        Assert.Equal(("For the cave", 2), ((string?)host.Given("RequestItemTake")!["note"], (int)host.Given("RequestItemTake")!["quantity"]!));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("not-a-uuid")]

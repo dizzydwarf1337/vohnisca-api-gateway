@@ -446,7 +446,8 @@ public record SessionCharacterData(
     // Step 12 (2): its speeds by mode ("walk", "fly", "swim", "climb", "burrow") as its effects change them; whether it hovers.
     Dictionary<string, int>? Speeds = null, bool Hovers = false,
     List<CharacterClassData>? ClassRows = null, List<CatalogNameRef>? PactBladeRows = null,
-    MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null);
+    MessageData? ArmorClassSourceMessage = null, List<MessageData?>? AutomationProblemsMessage = null,
+    List<CrowdedPlaceData>? CrowdedPlaces = null);
 
 // CastId and ActionId: what UseOngoingAction takes; Effect: the effect's name; RangeFeet: how far its one creature may be,
 // or its area's point. Step 12 (Q4): Area — what it fills when aimed (UseOngoingAction AimCol/AimRow); Pick — "creature",
@@ -564,7 +565,7 @@ public record InventoryRowData(
     // Stage 9 (clarification 19): its activated capabilities as usable features; the light it sheds lit (clarification 16;
     // Light is the weapon property); ThrowRangeFeet: how far ThrowItem takes it (a thrown weapon's long range, else 20).
     List<ItemFeatureData>? Features = null, LightSourceData? LightSource = null, int? ThrowRangeFeet = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null, bool Unidentified = false, bool TakenOff = false);
 
 // Stage 9: a capability of an item, a usable feature with Attunement "none" | "required" | "attuned"; Why: the server's
 // reason it can't be used now. Charges are a resource { type: "charges", sourceId: the instance }.
@@ -938,7 +939,9 @@ public record SceneTokenData(
     List<TokenChoiceData>? Choices = null,
     string? CatalogKey = null, int? NameNumber = null, string? CarriedCatalogKey = null, int? CarriedNameNumber = null,
     // Under deep water; AirSeconds: how long its breath lasts yet (null: it needs none, or it isn't the viewer's).
-    bool Submerged = false, int? AirSeconds = null);
+    bool Submerged = false, int? AirSeconds = null,
+    // The GM's alone: the campaign card an NPC was placed from, to mark its defeat on.
+    Guid? CardId = null);
 
 public record TokenChoiceData(Guid Key, string Label, List<TokenChoiceAnswerData> Answers, int? Value = null);
 public record TokenChoiceAnswerData(int Value, string Name);
@@ -1146,7 +1149,7 @@ public record ItemInfoData(
     List<WeaponPropertyData>? PropertyTexts = null,
     string? CatalogKey = null,
     MessageData? ThrowMessage = null, MessageData? CategoryMessage = null, MessageData? ValueMessage = null,
-    MessageData? DamageMessage = null, MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null);
+    MessageData? DamageMessage = null, MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false);
 
 public record WeaponPropertyData(string Label, string Description);
 

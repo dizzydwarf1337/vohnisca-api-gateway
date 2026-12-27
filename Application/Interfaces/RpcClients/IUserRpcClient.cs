@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Application.Core.Requests;
 using Application.Core.Responses;
 
@@ -18,7 +19,25 @@ public interface IUserRpcClient
     Task<RpcResult<DefaultRpcResponse>> UpdateUserData(UpdateUserDataRequest userData, string token);
     Task<RpcResult<GetUserResult>> GetUser(Guid id, string token);
     Task<RpcResult<DefaultRpcResponse>> DeleteProfilePicture(string token);
+    Task<RpcResult<NotificationPage>> ListMyNotifications(int page, bool unreadOnly, string token);
+    Task<RpcResult<NotificationCount>> UnreadCount(string? locale, string token);
+    Task<RpcResult<bool>> MarkRead(List<Guid>? ids, bool? all, string? seenAt, string token);
+    Task<RpcResult<NotificationSettings>> GetNotificationSettings(string token);
+    Task<RpcResult<NotificationSettings>> SetNotificationSettings(bool? mailEnabled, List<NotificationKind>? kinds, string token);
+    Task<RpcResult<bool>> UnsubscribeFromMail(string key);
 }
+
+// The moments stay the strings they came as: the site sends CreatedAt back to say up to where it has read, to the microsecond.
+public record NotificationRow(Guid Id, string Code, JsonElement Args, string? Link, Guid? CampaignId, Guid? ActorId, int Count, string CreatedAt, string? ReadAt);
+
+public record NotificationPage(int Page, int PageSize, bool HasNextPage, int PagesCount, List<NotificationRow> Items);
+
+public record NotificationCount(int Unread);
+
+// Mail is null for a kind that sends no letters; in a change null leaves what there is.
+public record NotificationKind(string Code, bool? Site, bool? Mail);
+
+public record NotificationSettings(bool MailEnabled, List<NotificationKind> Kinds);
 
 public record GetMeResult(MeData Data, bool IsSuccess = true, string? Error = null, int StatusCode = 200)
     : DefaultRpcResponse(IsSuccess, Error, StatusCode);

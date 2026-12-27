@@ -9,4 +9,6 @@ public class UpdateChapterCommand : UserRequest<ChapterData>
     public string Title { get; set; }
     public string Content { get; set; }
     public string? ContentFormat { get; set; }
+    public int? ExpectedRevision { get; set; }
+    public Guid? LockToken { get; set; }
 }

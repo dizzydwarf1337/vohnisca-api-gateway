@@ -11,6 +11,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 {
     private readonly IHttpContextAccessor _http;
 
+    // A person's words are handed on as they came: an option of a poll may well be a date.
+    protected override Newtonsoft.Json.DateParseHandling Dates => Newtonsoft.Json.DateParseHandling.None;
+
     public CampaignRpcClient(IConfiguration configuration, IHttpContextAccessor http)
         : base(configuration["RpcServices:CampaignService"] ?? throw new Exception("CampaignService URI not set"))
     {
@@ -33,26 +36,29 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     {
         var result = await SendRpcRequest<T>(method, parameters, token: token, headers: PreviewHeaders());
         if (!result.IsSuccess)
-            return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
+            return RpcResult<T>.Failure(result.Error, ToHttpStatus(result));
         return result;
     }
 
-    private static int ToHttpStatus(int rpcCode) => rpcCode switch
+    private static int ToHttpStatus<T>(RpcResult<T> refused) => refused.StatusCode switch
     {
+        _ when IsNotFound(refused) => 404,
         -32001 => 409,
         -32002 => 403,
         -32009 => 409,
         -32003 => 404,
+        -32004 => 404,
         -32006 => 404,
         -32602 => 422,
         -32601 => 404,
         _ => 500
     };
 
-    public Task<RpcResult<CampaignResponse>> CreateCampaign(string title, string? description, string token)
+    public Task<RpcResult<CampaignResponse>> CreateCampaign(string title, string? description, string token, string? stashTitle = null)
     {
         var p = new Dictionary<string, object> { { "title", title } };
         if (description != null) p["description"] = description;
+        if (stashTitle != null) p["stashTitle"] = stashTitle;
         return Send<CampaignResponse>("CreateCampaign", p, token);
     }
 
@@ -84,14 +90,20 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<PaginationResponse<CampaignData>>("ListMyCampaigns", p, token);
     }
 
-    public Task<RpcResult<DefaultRpcResponse>> AddMember(Guid campaignId, Guid targetUserId, string role, string token)
-        => Send<DefaultRpcResponse>("AddMember", new() { { "campaignId", campaignId }, { "targetUserId", targetUserId }, { "role", role } }, token);
+    public Task<RpcResult<DefaultRpcResponse>> AddMember(Guid campaignId, Guid targetUserId, string role, string token, string? template = null)
+        => Send<DefaultRpcResponse>("AddMember", Named(new() { { "campaignId", campaignId }, { "targetUserId", targetUserId }, { "role", role } }, ("template", template)), token);
 
     public Task<RpcResult<DefaultRpcResponse>> RemoveMember(Guid campaignId, Guid targetUserId, string token)
         => Send<DefaultRpcResponse>("RemoveMember", new() { { "campaignId", campaignId }, { "targetUserId", targetUserId } }, token);
 
-    public Task<RpcResult<DefaultRpcResponse>> UpdateMemberRole(Guid campaignId, Guid targetUserId, string role, string token)
-        => Send<DefaultRpcResponse>("UpdateMemberRole", new() { { "campaignId", campaignId }, { "targetUserId", targetUserId }, { "role", role } }, token);
+    public Task<RpcResult<DefaultRpcResponse>> UpdateMemberRole(Guid campaignId, Guid targetUserId, string role, string token, string? template = null)
+        => Send<DefaultRpcResponse>("UpdateMemberRole", Named(new() { { "campaignId", campaignId }, { "targetUserId", targetUserId }, { "role", role } }, ("template", template)), token);
+
+    public async Task<RpcResult<InvitationPreviewResponse>> PreviewInvitation(string key)
+    {
+        var result = await SendRpcRequest<InvitationPreviewResponse>("PreviewInvitation", new() { { "key", key } }, route: "invitation-preview");
+        return result.IsSuccess ? result : RpcResult<InvitationPreviewResponse>.Failure(result.Error, ToHttpStatus(result));
+    }
 
     public Task<RpcResult<MembersResponse>> ListMembers(Guid campaignId, string token)
         => Send<MembersResponse>("ListMembers", new() { { "campaignId", campaignId } }, token);
@@ -108,16 +120,37 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<ChapterResponse>> GetChapter(Guid chapterId, string token)
         => Send<ChapterResponse>("GetChapter", new() { { "chapterId", chapterId } }, token);
 
-    public Task<RpcResult<ChapterResponse>> UpdateChapter(Guid chapterId, string title, string? content, string? contentFormat, string token)
+    public Task<RpcResult<ChapterResponse>> UpdateChapter(Guid chapterId, string title, string? content, string? contentFormat, int? expectedRevision, Guid? lockToken, string token)
     {
         var p = new Dictionary<string, object> { { "chapterId", chapterId }, { "title", title } };
         if (content != null) p["content"] = content;
         if (contentFormat != null) p["contentFormat"] = contentFormat;
+        if (expectedRevision != null) p["expectedRevision"] = expectedRevision;
+        if (lockToken != null) p["lockToken"] = lockToken;
         return Send<ChapterResponse>("UpdateChapter", p, token);
     }
 
-    public Task<RpcResult<DefaultRpcResponse>> DeleteChapter(Guid chapterId, string token)
-        => Send<DefaultRpcResponse>("DeleteChapter", new() { { "chapterId", chapterId } }, token);
+    public Task<RpcResult<JsonElement>> DeleteChapter(Guid chapterId, bool withCards, string token)
+        => Send<JsonElement>("DeleteChapter", new() { { "chapterId", chapterId }, { "withCards", withCards } }, token);
+
+    public Task<RpcResult<JsonElement>> GetChapterMaterials(Guid chapterId, string token)
+        => Send<JsonElement>("GetChapterMaterials", new() { { "chapterId", chapterId } }, token);
+
+    public Task<RpcResult<JsonElement>> AcquireChapterLock(Guid chapterId, Guid? lockToken, bool takeOver, string token)
+    {
+        var p = new Dictionary<string, object> { { "chapterId", chapterId }, { "takeOver", takeOver } };
+        if (lockToken != null) p["token"] = lockToken;
+        return Send<JsonElement>("AcquireChapterLock", p, token);
+    }
+
+    public Task<RpcResult<JsonElement>> ReleaseChapterLock(Guid chapterId, Guid lockToken, string token)
+        => Send<JsonElement>("ReleaseChapterLock", new() { { "chapterId", chapterId }, { "token", lockToken } }, token);
+
+    public Task<RpcResult<JsonElement>> ListTrash(Guid campaignId, string token)
+        => Send<JsonElement>("ListTrash", new() { { "campaignId", campaignId } }, token);
+
+    public Task<RpcResult<JsonElement>> RestoreFromTrash(Guid campaignId, Guid deletionId, string token)
+        => Send<JsonElement>("RestoreFromTrash", new() { { "campaignId", campaignId }, { "deletionId", deletionId } }, token);
 
     public Task<RpcResult<DefaultRpcResponse>> MoveChapter(Guid chapterId, Guid? newParentId, string token)
     {
@@ -213,20 +246,50 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CardResponse>> GetCampaignCard(Guid cardId, string token)
         => Send<CardResponse>("GetCampaignCard", new() { { "cardId", cardId } }, token);
 
-    public Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid refId, string title, string? content, string? contentFormat, Guid? imageId, string token)
+    public Task<RpcResult<CardResponse>> CreateNpcCard(Guid campaignId, Guid? chapterId, Guid? refId, string title, string? content, string? contentFormat, Guid? imageId, string token, bool isPublic, string? gmNote)
     {
         var p = new Dictionary<string, object>
         {
             { "campaignId", campaignId },
-            { "refId", refId },
             { "title", title },
+            { "isPublic", isPublic },
         };
+        if (refId != null) p["refId"] = refId;
         if (chapterId != null) p["chapterId"] = chapterId;
         if (content != null) p["content"] = content;
         if (contentFormat != null) p["contentFormat"] = contentFormat;
         if (imageId != null) p["imageId"] = imageId;
+        if (gmNote != null) p["gmNote"] = gmNote;
         return Send<CardResponse>("CreateNpcCard", p, token);
     }
+
+    public Task<RpcResult<NpcCardSourceResponse>> GetNpcCardSource(Guid cardId, bool forEdit, bool withStatBlock, string? requestKey, string token)
+    {
+        var p = new Dictionary<string, object> { { "cardId", cardId }, { "forEdit", forEdit }, { "withStatBlock", withStatBlock } };
+        if (requestKey != null) p["requestKey"] = requestKey;
+        return Send<NpcCardSourceResponse>("GetNpcCardSource", p, token);
+    }
+
+    public Task<RpcResult<CardResponse>> LinkNpcCardSource(NpcCardLink link, string token)
+    {
+        var p = new Dictionary<string, object>
+        {
+            { "cardId", link.CardId }, { "requestKey", link.RequestKey }, { "npcId", link.NpcId }, { "revision", link.Revision },
+            { "statBlock", link.StatBlock }, { "computed", link.Computed },
+        };
+        if (link.FromNpcId != null) p["fromNpcId"] = link.FromNpcId;
+        if (link.FromName != null) p["fromName"] = link.FromName;
+        return Send<CardResponse>("LinkNpcCardSource", p, token);
+    }
+
+    public Task<RpcResult<NpcCopyAbandoned>> AbandonNpcCopy(Guid cardId, Guid npcId, long revision, string token)
+        => Send<NpcCopyAbandoned>("AbandonNpcCopy", new() { { "cardId", cardId }, { "npcId", npcId }, { "revision", revision } }, token);
+
+    public Task<RpcResult<DefaultRpcResponse>> StoreNpcSource(Guid npcId, long revision, JsonElement statBlock, JsonElement computed, string token)
+        => Send<DefaultRpcResponse>("StoreNpcSource", new() { { "npcId", npcId }, { "revision", revision }, { "statBlock", statBlock }, { "computed", computed } }, token);
+
+    public Task<RpcResult<JsonElement>> ListSourceUses(Guid refId, string token)
+        => Send<JsonElement>("ListSourceUses", new() { { "refId", refId } }, token);
 
     public Task<RpcResult<CardsResponse>> ListItemCards(Guid campaignId, Guid? chapterId, Guid? containerId, int page, int pageSize, string token)
     {
@@ -241,14 +304,14 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<CardsResponse>("ListItemCards", p, token);
     }
 
-    public Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string? containerType, string token)
+    public Task<RpcResult<CardResponse>> CreateItemCard(Guid campaignId, Guid? chapterId, Guid? refId, int quantity, Guid? containerId, string? title, string? content, string? contentFormat, string? containerType, string token)
     {
         var p = new Dictionary<string, object>
         {
             { "campaignId", campaignId },
-            { "refId", refId },
             { "quantity", quantity },
         };
+        if (refId != null) p["refId"] = refId;
         if (chapterId != null) p["chapterId"] = chapterId;
         if (containerId != null) p["containerId"] = containerId;
         if (title != null) p["title"] = title;
@@ -257,6 +320,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         if (containerType != null) p["containerType"] = containerType;
         return Send<CardResponse>("CreateItemCard", p, token);
     }
+
+    public Task<RpcResult<CardResponse>> SetCardSource(Guid cardId, Guid refId, string token)
+        => Send<CardResponse>("SetCardSource", new() { { "cardId", cardId }, { "refId", refId } }, token);
 
     // An empty containerId takes the card out of its container: the campaign service reads it as "none".
     public Task<RpcResult<CardResponse>> MoveItemCard(Guid cardId, Guid? containerId, string token)
@@ -306,8 +372,31 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CardResponse>> SetItemPickable(Guid cardId, Guid[] userIds, string token)
         => Send<CardResponse>("SetItemPickable", new() { { "cardId", cardId }, { "userIds", userIds } }, token);
 
-    public Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token)
-        => Send<CardResponse>("PickItemCard", new() { { "cardId", cardId }, { "characterId", characterId } }, token);
+    public Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token, int? quantity = null, string? key = null)
+        => Send<CardResponse>("PickItemCard", Named(new() { { "cardId", cardId }, { "characterId", characterId } }, ("quantity", quantity), ("idempotencyKey", key)), token);
+
+    public Task<RpcResult<JsonElement>> Item(string method, Dictionary<string, object> parameters, string token)
+        => Send<JsonElement>(method, parameters, token);
+
+    public Task<RpcResult<ItemCardSourceResponse>> GetItemCardSource(Guid cardId, string? requestKey, string token)
+        => Send<ItemCardSourceResponse>("GetItemCardSource", Named(new() { { "cardId", cardId } }, ("requestKey", requestKey)), token);
+
+    public Task<RpcResult<CardResponse>> LinkItemCardSource(ItemCardLink link, string token)
+        => Send<CardResponse>("LinkItemCardSource", Named(new()
+        {
+            { "cardId", link.CardId }, { "requestKey", link.RequestKey }, { "itemId", link.ItemId }, { "revision", link.Revision }, { "name", link.Name },
+        }, ("fromItemId", link.FromItemId), ("fromName", link.FromName)), token);
+
+    public Task<RpcResult<NpcCopyAbandoned>> AbandonItemCopy(Guid cardId, Guid itemId, long revision, string token)
+        => Send<NpcCopyAbandoned>("AbandonItemCopy", new() { { "cardId", cardId }, { "itemId", itemId }, { "revision", revision } }, token);
+
+    // What the client left out isn't sent.
+    private static Dictionary<string, object> Named(Dictionary<string, object> p, params (string Name, object? Value)[] more)
+    {
+        foreach (var (name, value) in more)
+            if (value is not null) p[name] = value;
+        return p;
+    }
 
     // The campaign service compares the period by date (whereDate), so the dates go as yyyy-MM-dd.
     public Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token)
@@ -345,8 +434,8 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<StashDepositResponse>> SubmitStashDeposit(Guid cardId, StashDepositIntent input, string key, string token)
         => Send<StashDepositResponse>("SubmitStashDeposit", DepositInput(cardId, input, key), token);
 
-    public Task<RpcResult<StashDepositResponse>> DecideStashDeposit(Guid depositId, bool approve, string token)
-        => Send<StashDepositResponse>(approve ? "ApproveStashDeposit" : "RejectStashDeposit", new() { ["depositId"] = depositId }, token);
+    public Task<RpcResult<StashDepositResponse>> DecideStashDeposit(Guid depositId, bool approve, string token, string? reason = null)
+        => Send<StashDepositResponse>(approve ? "ApproveStashDeposit" : "RejectStashDeposit", Named(new() { ["depositId"] = depositId }, ("reason", approve ? null : reason)), token);
 
     public Task<RpcResult<StashesResponse>> ListStashes(Guid campaignId, string token)
         => Send<StashesResponse>("ListStashes", new() { { "campaignId", campaignId } }, token);
@@ -363,20 +452,23 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<StashResponse>> GetStash(Guid cardId, string token)
         => Send<StashResponse>("GetStash", new() { { "cardId", cardId } }, token);
 
-    public Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string key, string token)
-        => Send<ItemRequestResponse>("RequestItemTake", new() { { "cardId", cardId }, { "characterId", characterId }, { "idempotencyKey", key } }, token);
+    public Task<RpcResult<ItemRequestResponse>> RequestItemTake(Guid cardId, Guid characterId, string key, string token, int? quantity = null, string? note = null)
+        => Send<ItemRequestResponse>("RequestItemTake", Named(new() { { "cardId", cardId }, { "characterId", characterId }, { "idempotencyKey", key } }, ("quantity", quantity), ("note", note)), token);
 
-    public Task<RpcResult<ItemRequestResponse>> FindItemTake(Guid cardId, Guid characterId, string key, string token)
-        => Send<ItemRequestResponse>("FindItemTake", new() { ["cardId"] = cardId, ["characterId"] = characterId, ["idempotencyKey"] = key }, token);
+    public Task<RpcResult<ItemRequestResponse>> FindItemTake(Guid cardId, Guid characterId, string key, string token, int? quantity = null)
+        => Send<ItemRequestResponse>("FindItemTake", Named(new() { ["cardId"] = cardId, ["characterId"] = characterId, ["idempotencyKey"] = key }, ("quantity", quantity)), token);
 
     public Task<RpcResult<StashResponse>> SetStashApproval(Guid cardId, bool requireApproval, string token)
         => Send<StashResponse>("SetStashApproval", new() { ["cardId"] = cardId, ["requireApproval"] = requireApproval }, token);
 
+    public Task<RpcResult<StashResponse>> SetStashItemsVisibility(Guid cardId, Guid[] itemIds, bool isOpen, string token)
+        => Send<StashResponse>("SetStashItemsVisibility", new() { ["cardId"] = cardId, ["itemIds"] = itemIds, ["isOpen"] = isOpen }, token);
+
     public Task<RpcResult<ItemRequestResponse>> ApproveItemTake(Guid requestId, string token)
         => Send<ItemRequestResponse>("ApproveItemTake", new() { { "requestId", requestId } }, token);
 
-    public Task<RpcResult<ItemRequestResponse>> RejectItemTake(Guid requestId, string token)
-        => Send<ItemRequestResponse>("RejectItemTake", new() { { "requestId", requestId } }, token);
+    public Task<RpcResult<ItemRequestResponse>> RejectItemTake(Guid requestId, string token, string? reason = null)
+        => Send<ItemRequestResponse>("RejectItemTake", Named(new() { { "requestId", requestId } }, ("reason", reason)), token);
 
     // Only the denominations the caller named go out: the campaign service treats an absent one as zero.
     public Task<RpcResult<StashResponse>> AddStashCoins(Guid cardId, Dictionary<string, int> coins, string token)
@@ -412,8 +504,8 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         return Send<CardResponse>("UpdateShopCard", p, token);
     }
 
-    public Task<RpcResult<ShopGoodsResponse>> ListShopGoods(Guid cardId, string token)
-        => Send<ShopGoodsResponse>("ListShopGoods", new() { { "cardId", cardId } }, token);
+    public Task<RpcResult<ShopGoodsResponse>> ListShopGoods(Guid cardId, string token, Guid? characterId = null)
+        => Send<ShopGoodsResponse>("ListShopGoods", Named(new() { { "cardId", cardId } }, ("characterId", characterId)), token);
 
     public Task<RpcResult<ShopGoodResponse>> AddShopGood(Guid cardId, Guid refId, int priceCoins, int? sellPriceCoins, int? stock, bool isBuyable, bool isSellable, string token)
     {
@@ -432,10 +524,13 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     // The campaign service tells an absent key ("leave it as it is") from an explicit null ("no limit") with
     // array_key_exists, so only the keys the caller named go out — stock included, with its null kept.
-    public Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, JsonElement sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token)
+    public Task<RpcResult<ShopGoodResponse>> UpdateShopGood(Guid goodId, int? priceCoins, JsonElement sellPriceCoins, JsonElement stock, bool? isBuyable, bool? isSellable, int? order, string token, JsonElement restockTo = default, bool useCatalogPrice = false)
     {
         var p = new Dictionary<string, object> { { "goodId", goodId } };
-        if (priceCoins != null) p["priceCoins"] = priceCoins;
+        if (useCatalogPrice) p["priceCoins"] = null!;
+        else if (priceCoins != null) p["priceCoins"] = priceCoins;
+        if (restockTo.ValueKind == JsonValueKind.Null) p["restockTo"] = null!;
+        else if (restockTo.ValueKind == JsonValueKind.Number) p["restockTo"] = restockTo.GetInt32();
         if (sellPriceCoins.ValueKind == JsonValueKind.Null) p["sellPriceCoins"] = null!;
         else if (sellPriceCoins.ValueKind == JsonValueKind.Number) p["sellPriceCoins"] = sellPriceCoins.GetInt32();
         if (isBuyable != null) p["isBuyable"] = isBuyable;

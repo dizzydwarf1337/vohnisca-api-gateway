@@ -12,4 +12,14 @@ public class PlaceWorkshopNpcCommand : UserRequest<SessionSceneData>
     public int Row { get; set; }
     public bool Hidden { get; set; }
     public string? Team { get; set; }
+    // What the campaign's card calls it; null: the workshop's name.
+    public string? Name { get; set; }
+    // Up to 20 of the same, each with hit points and a number of its own.
+    public int Count { get; set; } = 1;
+    // The campaign's card it is placed from: the creature is the card's then, NpcId may be left out.
+    public Guid? CardId { get; set; }
+    public NpcFill? Fill { get; set; }
 }
+
+// The numbers the stat block hasn't got. Save: into the stat block too, when it is the user's own.
+public record NpcFill(int? MaxHitPoints = null, int? ArmorClass = null, bool Save = false);

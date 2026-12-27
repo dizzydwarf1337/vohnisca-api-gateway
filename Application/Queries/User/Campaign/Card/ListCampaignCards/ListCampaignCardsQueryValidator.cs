@@ -5,13 +5,15 @@ namespace Application.Queries.User.Campaign.Card.ListCampaignCards;
 
 public class ListCampaignCardsQueryValidator : AbstractValidator<ListCampaignCardsQuery>
 {
+    public const int LargestPage = 100;
+
     public ListCampaignCardsQueryValidator()
     {
         RuleFor(x => x.CampaignId).NotEmpty();
         RuleFor(x => x.Kind).Must(CardKinds.IsKnown)
             .WithMessage($"Kind must be one of {string.Join(", ", CardKinds.All)}.");
         RuleFor(x => x.Page).GreaterThan(0);
-        RuleFor(x => x.PageSize).InclusiveBetween(1, 100);
+        RuleFor(x => x.PageSize).InclusiveBetween(1, LargestPage);
         RuleFor(x => x.Search).MaximumLength(200);
         RuleFor(x => x.Visibility).Must(x => x is null or "all" or "public" or "private");
         RuleFor(x => x.ItemMode).Must(x => x is null or "items" or "containers");

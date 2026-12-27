@@ -60,4 +60,26 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
 
     public Task<RpcResult<DefaultRpcResponse>> DeleteProfilePicture(string token)
         => SendRpcRequest<DefaultRpcResponse>("DeleteProfilePicture", token: token);
+
+    public Task<RpcResult<NotificationPage>> ListMyNotifications(int page, bool unreadOnly, string token)
+        => SendData<NotificationPage>("ListMyNotifications", new { page, unreadOnly }, token);
+
+    public Task<RpcResult<NotificationCount>> UnreadCount(string? locale, string token)
+        => SendData<NotificationCount>("UnreadCount", new { locale }, token);
+
+    public Task<RpcResult<bool>> MarkRead(List<Guid>? ids, bool? all, string? seenAt, string token)
+        => SendCommand("MarkRead", new { ids, all, seenAt }, token);
+
+    // The service reads no parameters here: an empty request would not be found.
+    public async Task<RpcResult<NotificationSettings>> GetNotificationSettings(string token)
+    {
+        var answer = await SendRpcRequest<RpcDataResponse<NotificationSettings>>("GetNotificationSettings", token: token);
+        return answer is { IsSuccess: true, Data: not null }
+            ? RpcResult<NotificationSettings>.Success(answer.Data.Data) : RpcResult<NotificationSettings>.Failure(answer.Error, ToHttpStatus(answer));
+    }
+
+    public Task<RpcResult<NotificationSettings>> SetNotificationSettings(bool? mailEnabled, List<NotificationKind>? kinds, string token)
+        => SendData<NotificationSettings>("SetNotificationSettings", new { mailEnabled, kinds }, token);
+
+    public Task<RpcResult<bool>> UnsubscribeFromMail(string key) => SendCommand("UnsubscribeFromMail", new { key }, token: "");
 }

@@ -20,4 +20,5 @@ public class ListWorkshopNpcsQuery : UserRequest<PaginationResponse<WorkshopNpcR
     public string[]? Roles { get; set; }
     public string[]? CreatureTypes { get; set; }
     public double[]? ChallengeRatings { get; set; }
+    public string[]? Labels { get; set; }
 }

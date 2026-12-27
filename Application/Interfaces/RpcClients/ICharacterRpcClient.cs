@@ -54,6 +54,10 @@ public interface ICharacterRpcClient
     Task<RpcResult<LevelUpPreviewData>> GetLevelUpPreview(GetLevelUpPreviewQuery request, string token);
     Task<RpcResult<List<CreationChoiceRow>>> GetLevelUpOptions(GetLevelUpOptionsQuery request, string token);
 
+    // What the hero adds to a d20 when they haggle; the caller's own hero only.
+    Task<RpcResult<HaggleBonusData>> GetHaggleBonus(Guid characterId, string token);
+    Task<RpcResult<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>> TransferToHero(Application.Commands.User.Campaign.Item.TransferToHero.TransferToHeroCommand request, string token);
+
     // Progression
     Task<RpcResult<bool>> AddClassToCharacter(AddClassToCharacterCommand request, string token);
     Task<RpcResult<bool>> ChooseSubclass(ChooseSubclassCommand request, string token);
@@ -187,6 +191,8 @@ public record SheetSpellGrantRow(
     string? SourceCatalogKey = null, QualifiedNameData? SourceQualified = null,
     MessageData? UsesMessage = null);
 public record SheetMoneyRow(int Copper, int Silver, int Electrum, int Gold, int Platinum);
+public record HaggleBonusData(int Bonus, bool Proficient = false);
+
 public record SheetItemRow(
     Guid ItemId,
     string Name,
@@ -208,7 +214,11 @@ public record SheetItemRow(
     // I-08: its charges (null: it has none).
     ChargesData? Charges = null,
     string? ItemType = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    // What it is isn't known yet; TakenOff: it left its slot, being another kind of thing now.
+    bool Unidentified = false, bool TakenOff = false);
+// More worn on a part of the body ("neck", "ring") than it usually takes: a warning.
+public record CrowdedPlaceData(string Place, int Worn, int Usual);
 // I-08: an instance's charges and its item's rule. Inert: its magic is gone; Uses: what they're spent on and what that
 // costs ("magic" | "bonus" | "reaction" | "free"); Limitations: what the server doesn't do, in the SRD's words.
 // Awaiting: a last charge whose outcome waits for the GM's decision (what is to be decided).
@@ -265,6 +275,8 @@ public record CharacterSheetData(
     Guid? ActiveSessionId,
     string Access,
     SheetResourceRow[]? Resources = null,
+    // Coins kept aside for deals a master has not decided yet: no longer free to spend.
+    int ReservedCopper = 0,
     // Its campaign and the GM's leave for a level (P-06); null out of every campaign.
     SheetCampaignRow? Campaign = null,
     SheetAttunementsRow? Attunement = null,
@@ -275,7 +287,8 @@ public record CharacterSheetData(
     CharacterCampaignMembership[]? CampaignMemberships = null,
     long Version = 0, int TemporaryHitPoints = 0, bool IncompleteFeatHistory = false,
     List<CatalogNameRef>? WeaponMasteryRefs = null,
-    MessageData? ArmorClassSourceMessage = null)
+    MessageData? ArmorClassSourceMessage = null,
+    List<CrowdedPlaceData>? CrowdedPlaces = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
@@ -464,7 +477,24 @@ public record ItemListRow(
     // Pieces a pack of ammunition holds (its price and weight are the pack's); 1 otherwise.
     int PackSize = 1,
     LibraryStateRef? Library = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    // "weapon" | "armor" | "shield" | "potion" | "ring" | "rod" | "scroll" | "wondrous" | "gear".
+    string? CatalogCategory = null,
+    string? FamilyKey = null,
+    bool RequiresAttunement = false,
+    // The viewer's own.
+    List<string>? Labels = null,
+    // Not an item but a family of its forms (Grouped): open it by FamilyKey; it can't be taken.
+    ItemFamilyRef? Family = null);
+public record ItemFamilyRef(
+    string Key, string Name, string CatalogKey, int Count, int Matched, List<string> Rarities, int MinValueInCopper, int MaxValueInCopper);
+// Total: the rows of all the pages. Corrected: nothing has the name asked for, these are the closest.
+public class ItemListPage(int page, int pageSize, bool hasNextPage, int pagesCount, ItemListRow[] items, int total, bool corrected)
+    : PaginationResponse<ItemListRow>(page, pageSize, hasNextPage, pagesCount, items)
+{
+    public int Total { get; init; } = total;
+    public bool Corrected { get; init; } = corrected;
+}
 public record ItemSpellRef(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);
 public record ItemDetail(
     Guid Id,
@@ -491,7 +521,30 @@ public record ItemDetail(
     System.Text.Json.JsonElement? Capabilities = null,
     // F-02: what it is to a spellcaster, as the workshop keeps it.
     System.Text.Json.JsonElement? Spellcasting = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    // As in a list row; a template is a family's head, no item to take.
+    string? CatalogCategory = null,
+    string? FamilyKey = null,
+    bool IsTemplate = false,
+    // The numbers of a weapon or armor and whoever may attune, as an edit sends them back.
+    ItemWeaponData? Weapon = null,
+    ItemArmorData? Armor = null,
+    ItemRequirementsData? Requirements = null,
+    // The classes and species Requirements names.
+    List<ItemNamedRef>? RequirementNames = null,
+    // The plain weapon or armor of the rules it is made of.
+    ItemNamedRef? Base = null,
+    string? AmmunitionType = null,
+    int PackSize = 1,
+    bool IsMine = false,
+    // For ExpectedRevision of an edit.
+    long? Revision = null);
+public record ItemNamedRef(Guid Id, string Name, string? CatalogKey = null);
+public record ItemWeaponData(
+    string DamageDice, string DamageType, string? VersatileDice, List<string> Properties, int? RangeNormal, int? RangeLong,
+    string Category, bool IsMelee, string? Mastery, string? Ammunition);
+public record ItemArmorData(string ArmorType, int BaseArmorClass, int? StrengthRequirement, bool StealthDisadvantage);
+public record ItemRequirementsData(int? MinLevel, Dictionary<string, int> MinAbilityScores, List<Guid> ClassIds, List<Guid> RaceIds);
 
 // ---- Spells ----
 public record MaterialRequirementData(
@@ -556,4 +609,4 @@ public record CatalogItemInfo(
     List<string> Magic,
     string? CatalogKey = null,
     MessageData? CategoryMessage = null, MessageData? ValueMessage = null, MessageData? DamageMessage = null,
-    MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null);
+    MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false);

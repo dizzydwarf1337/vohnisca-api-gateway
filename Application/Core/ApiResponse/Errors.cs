@@ -15,6 +15,10 @@ public static class Errors
     public static readonly ApiError Required = ApiError.Of("validation.required", "The field is required");
 
     public static readonly ApiError CardNotFound = ApiError.Of("card.not-found", "Card not found");
+    public static readonly ApiError NpcChanged = ApiError.Of("npc.changed", "This NPC has been changed since you opened it");
+    public static ApiError SourceShared(int count) => ApiError.Of("card.source-shared", $"{count} cards have this NPC: change them all or this one only", new { Count = count });
+    public static readonly ApiError ItemChanged = ApiError.Of("item.changed", "This item has been changed since you opened it");
+    public static ApiError ItemShared(int count) => ApiError.Of("card.item-shared", $"{count} cards have this item: change them all or this one only", new { Count = count });
     public static readonly ApiError ChapterNotFound = ApiError.Of("chapter.not-found", "Chapter not found");
     public static readonly ApiError CharacterNotFound = ApiError.Of("character.not-found", "Character not found");
     public static readonly ApiError CharacterNotYours = ApiError.Of("character.not-yours", "The character belongs to another user");

@@ -74,12 +74,12 @@ public class StashController : BaseController
 
     [HttpPost]
     [Route("/stash-requests/{id:guid}/reject")]
-    public async Task<IActionResult> RejectItemTake(Guid id)
+    public async Task<IActionResult> RejectItemTake(Guid id, [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] RejectItemTakeCommand? command)
     {
         if (id == Guid.Empty)
             return BadRequest();
 
-        return await HandleResponse(new RejectItemTakeCommand { RequestId = id });
+        return await HandleResponse(new RejectItemTakeCommand { RequestId = id, Reason = command?.Reason });
     }
 
     // One route, two directions: { "operation": "add" | "spend", "coins": { "gp": 10 } }.

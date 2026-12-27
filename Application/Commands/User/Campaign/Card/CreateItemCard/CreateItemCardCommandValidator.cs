@@ -8,9 +8,10 @@ public class CreateItemCardCommandValidator : AbstractValidator<CreateItemCardCo
     public CreateItemCardCommandValidator()
     {
         RuleFor(x => x.CampaignId).NotEmpty();
-        RuleFor(x => x.RefId).NotEmpty();
+        RuleFor(x => x.RefId).NotEqual(Guid.Empty);
         RuleFor(x => x.Quantity).GreaterThanOrEqualTo(1);
         RuleFor(x => x.Title).MaximumLength(255);
+        RuleFor(x => x.Title).NotEmpty().When(x => x.RefId is null);
         RuleFor(x => x.Content).MaximumLength(100000);
         RuleFor(x => x.ContentFormat).Must(ContentFormats.IsKnown)
             .WithMessage("ContentFormat must be 'text' or 'html'.");

@@ -21,7 +21,7 @@ public abstract class DotnetRpcClient : BaseRpcClient
         var result = await SendRpcRequest<DefaultRpcResponse>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload));
         return result.IsSuccess
             ? RpcResult<bool>.Success(true)
-            : RpcResult<bool>.Failure(result.Error, ToHttpStatus(result.StatusCode));
+            : RpcResult<bool>.Failure(result.Error, ToHttpStatus(result));
     }
 
     // A user's request carries the Idempotency-Key the client sent (AuthorizationBehavior).
@@ -33,16 +33,17 @@ public abstract class DotnetRpcClient : BaseRpcClient
     {
         var result = await SendRpcRequest<RpcDataResponse<T>>(method, ToDict(payload), token: token, idempotencyKey: idempotencyKey ?? KeyOf(payload), ct: ct);
         if (!result.IsSuccess || result.Data is null)
-            return RpcResult<T>.Failure(result.Error, ToHttpStatus(result.StatusCode));
+            return RpcResult<T>.Failure(result.Error, ToHttpStatus(result));
         return RpcResult<T>.Success(result.Data.Data);
     }
 
     // The services report domain errors with the LanguageExt error code, which is 0 for a
     // plain Error.New("..."), and transport errors with JSON-RPC codes (negative). Neither
     // is a valid HTTP status, so map them before they become the gateway's response code.
-    protected static int ToHttpStatus(int code) => code switch
+    protected static int ToHttpStatus<T>(RpcResult<T> refused) => refused.StatusCode switch
     {
-        >= 400 and <= 599 => code,
+        _ when IsNotFound(refused) => 404,
+        >= 400 and <= 599 => refused.StatusCode,
         // F-12: the command waits on a Heroic Inspiration decision (nothing of it done yet).
         202 => 202,
         0 => 400,

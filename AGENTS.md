@@ -70,13 +70,26 @@
 
 ## Кампании: карточки и виды
 
-- Карточки: `CampaignCardController` — `GET /campaigns/{id}/cards?kind=&chapterId=` (нет параметра — вся кампания,
+- Карточки: `CampaignCardController` — `GET /campaigns/{id}/cards?kind=&chapterId=` (без `paged` список приходит целиком; нет параметра — вся кампания,
   `chapterId=` — только кампанийные, с id — одна глава), `GET|PUT /campaign-cards/{id}`, видимость, доступ,
   `PUT /campaign-cards/{id}/chapter`, `POST /campaign-item-cards/{id}/{move,give,pickable,pick}`,
   `POST /campaigns/{id}/{npc,item,scene,shop}-cards`.
 - История: `GET /campaigns/{id}/history`. Общаки: `StashController` (`/campaigns/{id}/stashes`, `/stashes/{id}`,
   заявки, казна). Магазины: `ShopController`. Сцены: `SceneController`. Форум: `DiscussionController`
   (`/campaigns/{id}/threads`, `/chapters/{id}/threads`, `/threads/{id}`, `/posts/{id}`, pin/lock/hide/read).
+- NPC одним документом: `GET|PUT /npcs/{id}/stat-block`, `POST /npcs/stat-block[/preview]`, `POST /npcs/drafts/{class,random}`,
+  `POST /npcs/parts`, `GET /npcs/cr-guide`, `GET /npcs/{id}/similar` - тело и ответ проходят как есть (`WorkshopBuilderRequest`).
+- Стат-блок карточки NPC: `GET|PUT /campaign-cards/{id}/stat-block` — два сервиса, порядок шагов и уборка лишней копии в
+  `SaveCardStatBlockCommandHandler`. Где стоит запись мастерской: `GET /sources/{refId}/uses`.
+- Путь вещи: `CampaignItemController` - `/campaign-item-cards/{id}/{take-back,requests,unidentified,identify,curse,curse/reveal}`,
+  `/campaign-cards/{id}/{hidden-contents,open}`, `/campaigns/{id}/{loot,item-requests}`, `/item-requests/{id}/cancel`,
+  `/item-instances/{id}/identify`. Параметры и ответ - campaign-service, здесь только проверка, что персонаж свой (`SendItemCommand`).
+- Торговля и общая касса: `CampaignTradeController` - корзина `/campaign-shop-cards/{id}/deals`, `/shop-deals/{id}/{decisions,cancel}`, прилавок
+  (`goods/batch`, `restock`, `cash`, `offers`, `services`, `haggle`), `/campaigns/{id}/{ready-shops,decisions,hero-transfers}`, монеты хранилищ. Тела и
+  ответы - campaign-service; из листа персонажа берутся рюкзак (`bag-quote`), отметка, что вещь нельзя продать, и бонус торга: клиенту в них не верить.
+- Предмет карточки: `GET|PUT /campaign-cards/{id}/item` (multipart, `payload` + `file`) — порядок шагов в `SaveCardItemCommandHandler`.
+- Предметы мастерской: `GET /items/options?itemId=` (что разрешено форме), `POST /items/loot` (добыча, не сохраняется) - как есть;
+  поля `weapon`, `armor`, `requirements` в `POST|PUT /items` уходят непрочитанными, их проверяет мастерская.
 - Конструкторы воркшопа из кампании: `POST /workshop/npcs/{bestiary,character,draft}`, `POST /workshop/items`,
   `POST /workshop/maps`, `POST /workshop/maps/{id}/levels`.
 - Валидаторы написаны и зарегистрированы, но отказ проверки проглатывается конвейером (предсуществующий дефект,

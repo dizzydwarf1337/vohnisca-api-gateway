@@ -1,3 +1,4 @@
+using Application.Commands.User.Workshop.ClassBuilder;
 using Application.Queries.User.Catalog.GetBackgroundById;
 using Application.Queries.User.Catalog.GetCatalogNames;
 using Application.Queries.User.Catalog.GetCatalogTexts;
@@ -157,13 +158,49 @@ public class ItemController : BaseController
     [HttpGet("")]
     [HttpGet("/workshop/items")]
     public Task<IActionResult> ListItems([FromQuery] int page = 1, [FromQuery] int pageSize = 100,
-        [FromQuery] string? scope = null, [FromQuery] string? search = null)
-        => HandleResponse(new ListItemsQuery { Page = page, PageSize = pageSize, Scope = scope, Search = search, Locale = Locale });
+        [FromQuery] string? scope = null, [FromQuery] string? search = null,
+        [FromQuery] string? match = null, [FromQuery] bool grouped = false, [FromQuery] string? familyKey = null,
+        [FromQuery] string[]? categories = null, [FromQuery] string[]? rarities = null, [FromQuery] bool? requiresAttunement = null,
+        [FromQuery] int? minValueInCopper = null, [FromQuery] int? maxValueInCopper = null, [FromQuery] string[]? labels = null)
+        => HandleResponse(new ListItemsQuery
+        {
+            Page = page, PageSize = pageSize, Scope = scope, Search = search, Locale = Locale,
+            Match = match, Grouped = grouped, FamilyKey = familyKey, Categories = categories, Rarities = rarities,
+            RequiresAttunement = requiresAttunement, MinValueInCopper = minValueInCopper, MaxValueInCopper = maxValueInCopper, Labels = labels,
+        });
 
     [HttpGet("{id:guid}")]
     [HttpGet("/workshop/items/{id:guid}")]
     public Task<IActionResult> GetItem(Guid id)
         => HandleResponse(new GetItemByIdQuery { Id = id });
+
+    // What the item's form may offer; itemId: the one that is edited or copied.
+    [HttpGet("options")]
+    [HttpGet("/workshop/items/options")]
+    public Task<IActionResult> GetItemOptions([FromQuery] Guid? itemId = null)
+        => HandleResponse(new WorkshopBuilderRequest { Method = "GetItemOptions", Body = JsonSerializer.SerializeToElement(new { itemId }) });
+
+    // What a party finds: rolled, not saved. The body is the workshop's (RollLoot).
+    [HttpPost("loot")]
+    [HttpPost("/workshop/items/loot")]
+    public Task<IActionResult> RollLoot([FromBody] JsonElement body)
+        => HandleResponse(new WorkshopBuilderRequest { Method = "RollLoot", Body = body });
+
+    // The workshop's own shops, ready to be taken into a campaign. A filter that is not set is not sent: an empty one is refused.
+    [HttpGet("/workshop/ready-shops")]
+    public Task<IActionResult> ListReadyShops([FromQuery] string? kind, [FromQuery] string? settlement, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        => HandleResponse(new WorkshopBuilderRequest
+        {
+            Method = "ListReadyShops",
+            Body = JsonSerializer.SerializeToElement(new Dictionary<string, object?>
+            {
+                ["kind"] = kind, ["settlement"] = settlement, ["search"] = search, ["locale"] = Locale, ["page"] = page, ["pageSize"] = pageSize,
+            }.Where(p => p.Value is not (null or "")).ToDictionary()),
+        });
+
+    [HttpGet("/workshop/ready-shops/{key}")]
+    public Task<IActionResult> GetReadyShop(string key)
+        => HandleResponse(new WorkshopBuilderRequest { Method = "GetReadyShop", Body = JsonSerializer.SerializeToElement(new { key, locale = Locale ?? "en" }) });
 
     [HttpGet("{id:guid}/info")]
     public Task<IActionResult> GetItemInfo(Guid id)

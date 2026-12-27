@@ -8,6 +8,7 @@ namespace Application.Queries.User.Campaign.Card.ListCampaignCards;
 
 public class ListCampaignCardsQueryHandler : IRequestHandler<ListCampaignCardsQuery, ApiResponse<object>>
 {
+    private const string Failed = "Error listing campaign cards";
     private readonly ICampaignRpcClient _campaignRpcClient;
     private readonly IWorkshopRpcClient _workshop;
     private readonly ILogger<ListCampaignCardsQueryHandler> _logger;
@@ -27,8 +28,19 @@ public class ListCampaignCardsQueryHandler : IRequestHandler<ListCampaignCardsQu
         if (request.ChallengeRatings is not null) filters["challengeRatings"] = request.ChallengeRatings;
         if (request.ItemMode is not null) filters["itemMode"] = request.ItemMode;
         if (request.FilterContainer) filters["containerId"] = request.ContainerId!;
-        var result = await _campaignRpcClient.ListCampaignCards(request.CampaignId, request.Kind, request.ChapterId,
-            request.AllChapters, request.Page, request.PageSize, request.Token, filters);
-        return result.ToApiResponse<CardsResponse, object>(x => request.Paged ? x : x.Items, "Error listing campaign cards");
+        Task<RpcResult<CardsResponse>> Page(int page, int pageSize) => _campaignRpcClient.ListCampaignCards(request.CampaignId, request.Kind,
+            request.ChapterId, request.AllChapters, page, pageSize, request.Token, filters);
+        if (request.Paged)
+            return (await Page(request.Page, request.PageSize)).ToApiResponse<CardsResponse, object>(x => x, Failed);
+
+        // A bare list has nowhere to say that there is more: it is always all of them.
+        var cards = new List<CampaignCardData>();
+        for (var page = 1; ; page++)
+        {
+            var result = await Page(page, ListCampaignCardsQueryValidator.LargestPage);
+            if (result.Data is not { } read) return result.ToApiResponse<CardsResponse, object>(x => x.Items, Failed);
+            cards.AddRange(read.Items);
+            if (!read.HasNextPage) return ApiResponse<object>.Success(cards);
+        }
     }
 }

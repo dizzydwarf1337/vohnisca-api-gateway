@@ -68,4 +68,10 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
             getErrorMessage: r => string.IsNullOrWhiteSpace(r.Message) ? null : r.Message
         );
     }
+
+    public async Task<RpcResult<FoundPeople>> FindPeople(string name, string token)
+    {
+        var result = await SendRpcRequest<FoundPeople>("FindPeople", new Dictionary<string, object> { { "name", name } }, token: token);
+        return result.IsSuccess ? result : RpcResult<FoundPeople>.Failure(result.Error, result.StatusCode switch { -32006 => 401, -32007 => 429, -32602 => 422, _ => 500 });
+    }
 }

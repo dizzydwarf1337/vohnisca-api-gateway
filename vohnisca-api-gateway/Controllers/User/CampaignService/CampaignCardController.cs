@@ -10,13 +10,17 @@ using Application.Commands.User.Campaign.Card.MoveItemCard;
 using Application.Commands.User.Campaign.Card.PickItemCard;
 using Application.Commands.User.Campaign.Card.ReorderCampaignCards;
 using Application.Commands.User.Campaign.Card.RevokeCampaignCardAccess;
+using Application.Commands.User.Campaign.Card.SaveCardStatBlock;
 using Application.Commands.User.Campaign.Card.SetCampaignCardChapter;
 using Application.Commands.User.Campaign.Card.SetCampaignCardVisibility;
+using Application.Commands.User.Campaign.Card.SetCardSource;
 using Application.Commands.User.Campaign.Card.SetItemPickable;
 using Application.Commands.User.Campaign.Card.UpdateCampaignCard;
 using Application.Queries.User.Campaign.Card.GetCampaignCard;
+using Application.Queries.User.Campaign.Card.GetCardStatBlock;
 using Application.Queries.User.Campaign.Card.ListCampaignCards;
 using Application.Queries.User.Campaign.Card.ListItemCards;
+using Application.Queries.User.Campaign.Card.ListSourceUses;
 using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.CampaignService;
@@ -102,6 +106,29 @@ public class CampaignCardController : BaseController
         return await HandleResponse(command);
     }
 
+    [HttpPut("{id:guid}/source")]
+    public Task<IActionResult> SetCardSource(Guid id, SetCardSourceCommand command)
+    {
+        command.CardId = id;
+        return HandleResponse(command);
+    }
+
+    // The stat block of an NPC card, edited from the card: saving somebody else's creature makes a copy of one's own.
+    [HttpGet("{id:guid}/stat-block")]
+    public Task<IActionResult> GetStatBlock(Guid id) => HandleResponse(new GetCardStatBlockQuery { CardId = id, Locale = Locale });
+
+    [HttpPut("{id:guid}/stat-block")]
+    public Task<IActionResult> SaveStatBlock(Guid id, SaveCardStatBlockCommand command)
+    {
+        command.CardId = id;
+        command.Locale = Locale;
+        return HandleResponse(command);
+    }
+
+    // The cards of a workshop entry the user may see, and how many others there are.
+    [HttpGet("/sources/{refId:guid}/uses")]
+    public Task<IActionResult> ListSourceUses(Guid refId) => HandleResponse(new ListSourceUsesQuery { RefId = refId });
+
     [HttpPost]
     [Route("/campaign-item-cards/{id:guid}/move")]
     public async Task<IActionResult> MoveItemCard(Guid id, MoveItemCardCommand command)
@@ -124,6 +151,9 @@ public class CampaignCardController : BaseController
 
         command.CardId = id;
 
+        if (command.Targets is { } targets)
+            return await HandleResponse(new Application.Commands.User.Campaign.Item.SendItem.SendItemCommand
+            { Method = "GiveItem", Answer = "card", Parameters = new() { ["cardId"] = id, ["targets"] = targets } });
         return await HandleResponse(command);
     }
 
