@@ -13,16 +13,26 @@ public class UserServiceContractTests
 
     public static TheoryData<string, string, string> Reads => new()
     {
-        { "/user/settings", "GetSettings", """{"isPrivate":true,"hideOnline":true,"hideCampaigns":false,"hideStats":true,"friendRequests":"friendsOfFriends","notifyFriendRequests":true,"notifyFriendAccepted":false}""" },
+        { "/user/settings", "GetSettings", """{"isPrivate":true,"hideOnline":true,"hideCampaigns":false,"hideStats":true,"friendRequests":"friendsOfFriends","notifyFriendRequests":true,"notifyFriendAccepted":false,"locale":"ru","timeZone":"Europe/Warsaw","notifySessions":true,"mailSessions":false,"mailReminders":true,"reminderLeads":[60,1440]}""" },
         { "/user/search?search=li", "SearchUsers", $$"""[{ {{Person}},"relation":"requestReceived","canRequest":false,"requestId":"{{Id}}"}]""" },
         { $"/user/{Id}/stats", "GetUserStats", $$"""{"sessions":3,"sessionsAsGm":1,"sessionsAsPlayer":2,"minutes":540,"campaignsPlayed":2,"charactersPlayed":1,"diceRolled":90,"twenties":5,"ones":4,"fights":6,"friends":7,"firstPlayedAt":"2026-01-02T03:04:05Z","lastPlayedAt":"2026-05-02T03:04:05Z","months":[{"year":2026,"number":5,"sessions":1,"minutes":180}],"campaigns":[{"id":"{{Id}}","title":"Паром","sessions":2,"minutes":360,"lastPlayedAt":"2026-05-02T03:04:05Z"}]}""" },
         { $"/user/{Id}", "GetUser", $$"""{ {{Person}},"bio":"b","createdAt":"2026-01-02T03:04:05Z","isFriends":false,"isClosed":true,"relation":"requestSent","requestId":"{{Id}}","canRequest":true,"statsVisible":true,"isOnline":true,"lastSeen":"2026-05-02T03:04:05Z"}""" },
         { "/user/get-me", "GetMe", $$"""{ {{Person}},"email":"a@b.c","bio":"b","isPrivate":true,"createdAt":"2026-01-02T03:04:05Z","hasUnreadNotifications":true,"hasUnreadMessages":true,"friendsOnline":1,"friends":2,"pendingRequests":3,"unreadNotifications":4,"unreadMessages":5}""" },
         { "/user/blocked", "GetBlockedUsers", $$"""[{ {{Person}},"blockedAt":"2026-01-02T03:04:05Z"}]""" },
-        { "/notifications?page=2&pageSize=5", "GetNotifications", $$"""{"page":2,"pageSize":5,"hasNextPage":true,"pagesCount":3,"items":[{"id":"{{Id}}","kind":"friendRequest","title":"t","content":"c","isRead":true,"createdAt":"2026-01-02T03:04:05Z","actor":{ {{Person}} } }]}""" },
+        { "/notifications?page=2&pageSize=5", "GetNotifications", $$"""{"page":2,"pageSize":5,"hasNextPage":true,"pagesCount":3,"items":[{"id":"{{Id}}","kind":"friendRequest","title":"t","content":"c","isRead":true,"createdAt":"2026-01-02T03:04:05Z","actor":{ {{Person}} },"subjectId":"{{Id}}","args":{"campaign":"Паром","startsAt":"2026-01-02T03:04:05Z"} }]}""" },
+        { "/schedule?from=2026-05-01T00:00:00Z&to=2026-06-01T00:00:00Z", "GetSchedule", $$"""{"campaigns":[{"id":"{{Id}}","title":"Паром","canPlan":true,"people":[{{Player}}]}],"sessions":[{{Session}}],"polls":[{{Poll}}],"busy":[{"id":"{{Id}}","from":"2026-05-02T18:00:00Z","to":"2026-05-03T18:00:00Z","note":"n"}]}""" },
+        { $"/schedule/upcoming?campaignId={Id}&take=2", "GetUpcomingSessions", $"[{Session}]" },
+        { $"/schedule/sessions/{Id}", "GetPlannedSession", Session },
+        { $"/schedule/polls/{Id}", "GetSessionPoll", Poll },
+        { $"/schedule/campaigns/{Id}/availability?from=2026-05-01T00:00:00Z&to=2026-06-01T00:00:00Z", "GetPartyAvailability", $$"""[{"userId":"{{Id}}","role":"master","busy":[{"from":"2026-05-02T18:00:00Z","to":"2026-05-03T18:00:00Z"}]}]""" },
+        { "/schedule/calendar-key", "GetCalendarKey", "\"abc\"" },
         { "/chats", "GetChats", $$"""[{"id":"{{Id}}","with":{ {{Person}},"isOnline":true,"lastSeen":"2026-05-02T03:04:05Z"},"lastMessage":{{Message}},"unread":2,"canWrite":true}]""" },
         { $"/chats/{Id}/messages?before={Other}", "GetMessages", $$"""{"messages":[{{Message}}],"hasMore":true}""" },
     };
+
+    private const string Player = $$"""{ {{Person}},"role":"player","plays":true}""";
+    private const string Session = $$"""{"id":"{{Id}}","campaignId":"{{Other}}","campaign":"Паром","title":"t","notes":"n","place":"p","startsAt":"2026-05-02T18:00:00Z","minutes":240,"timeZone":"Europe/Warsaw","minPlayers":3,"answerHours":48,"answerBy":"2026-04-30T18:00:00Z","state":"cancelled","cancelReason":"r","series":{"id":"{{Id}}","repeat":"weekly","every":2,"days":["friday"],"until":"2026-06-01","count":5,"stopped":true},"plannedBy":"{{Other}}","canPlan":true,"myAnswer":"maybe","myComment":"c","answers":[{"person":{{Player}},"answer":"going","comment":"c","answeredAt":"2026-04-02T03:04:05Z"}],"nudgedAt":"2026-04-02T03:04:05Z"}""";
+    private const string Poll = $$"""{"id":"{{Id}}","campaignId":"{{Other}}","campaign":"Паром","title":"t","notes":"n","minutes":240,"timeZone":"UTC","createdAt":"2026-04-02T03:04:05Z","closesAt":"2026-04-03T03:04:05Z","takesVotes":true,"state":"open","sessionId":"{{Id}}","startedBy":"{{Other}}","canSettle":true,"canDrop":true,"people":[{{Player}}],"options":[{"id":"{{Id}}","startsAt":"2026-05-02T18:00:00Z","votes":[{"userId":"{{Other}}","vote":"ifNeeded"}]}]}""";
 
     private const string Message = $$"""{"id":"{{Id}}","chatId":"{{Id}}","senderId":"{{Other}}","content":"привет","sentAt":"2026-05-02T03:04:05Z","isDeleted":true,"isRead":true}""";
 
@@ -40,6 +50,8 @@ public class UserServiceContractTests
     [InlineData("GET", "/user/get-me", "GetMe")]
     [InlineData("GET", "/user/blocked", "GetBlockedUsers")]
     [InlineData("GET", "/chats", "GetChats")]
+    [InlineData("GET", "/schedule/calendar-key", "GetCalendarKey")]
+    [InlineData("PUT", "/schedule/calendar-key", "RenewCalendarKey")]
     [InlineData("PUT", "/notifications/read-all", "MarkAllNotificationsAsRead")]
     public async Task A_method_without_parameters_is_asked_with_none(string verb, string path, string method)
     {
@@ -99,6 +111,56 @@ public class UserServiceContractTests
         }
         Assert.False(host.Given("UpdateSettings")!.ContainsKey("isPrivate"));
         Assert.Equal((Other, "привет"), ((string?)host.Given("SendMessage")!["id"], (string?)host.Given("SendMessage")!["content"]));
+    }
+
+    [Fact]
+    public async Task The_schedule_is_changed_by_what_the_browser_sent()
+    {
+        await using var host = await GatewayHost.Start();
+        foreach (var method in new[] { "ChangeSession", "CancelSession", "RestoreSession", "AnswerSession", "VotePoll", "DropPoll", "DeleteBusyTime" }) host.AnswerData(method, "{}");
+        foreach (var method in new[] { "PlanSession", "StartPoll", "SettlePoll", "AddBusyTime" }) host.AnswerData(method, $"\"{Other}\"");
+        host.AnswerData("NudgeSession", "2");
+
+        const string at = "2026-05-02T18:00:00+02:00";
+        var plan = new { campaignId = Id, title = "t", startsAt = at, timeZone = "Europe/Warsaw", minutes = 240, minPlayers = 3, answerHours = 48, repeat = new { kind = "weekly", every = 2, days = new[] { "friday" }, until = "2026-06-01" } };
+        foreach (var (verb, path, body, method, sent) in new (HttpMethod, string, object?, string, string)[]
+                 {
+                     (HttpMethod.Post, "/schedule/sessions", plan, "PlanSession", $$$"""{"campaignId":"{{{Id}}}","title":"t","minutes":240,"minPlayers":3,"answerHours":48,"timeZone":"Europe/Warsaw"}"""),
+                     (HttpMethod.Put, $"/schedule/sessions/{Id}", new { title = "t", startsAt = at, timeZone = "UTC", minutes = 60, following = true }, "ChangeSession", $$"""{"id":"{{Id}}","title":"t","minutes":60,"following":true}"""),
+                     (HttpMethod.Put, $"/schedule/sessions/{Id}/cancel", new { reason = "r", following = true }, "CancelSession", $$"""{"id":"{{Id}}","reason":"r","following":true}"""),
+                     (HttpMethod.Put, $"/schedule/sessions/{Id}/restore", null, "RestoreSession", $$"""{"id":"{{Id}}"}"""),
+                     (HttpMethod.Put, $"/schedule/sessions/{Id}/answer", new { answer = "notGoing", comment = "c" }, "AnswerSession", $$"""{"id":"{{Id}}","answer":"notGoing","comment":"c","following":false}"""),
+                     (HttpMethod.Post, $"/schedule/sessions/{Id}/nudge", null, "NudgeSession", $$"""{"id":"{{Id}}"}"""),
+                     (HttpMethod.Post, "/schedule/polls", new { campaignId = Id, minutes = 60, timeZone = "UTC", times = new[] { at } }, "StartPoll", $$"""{"campaignId":"{{Id}}","minutes":60}"""),
+                     (HttpMethod.Put, $"/schedule/polls/{Id}/votes", new { votes = new[] { new { optionId = Other, kind = "yes" } } }, "VotePoll", $$"""{"id":"{{Id}}"}"""),
+                     (HttpMethod.Put, $"/schedule/polls/{Id}/settle", new { optionId = Other, place = "p" }, "SettlePoll", $$"""{"id":"{{Id}}","optionId":"{{Other}}","place":"p"}"""),
+                     (HttpMethod.Delete, $"/schedule/polls/{Id}", null, "DropPoll", $$"""{"id":"{{Id}}"}"""),
+                     (HttpMethod.Post, "/schedule/busy", new { from = at, to = at, note = "n" }, "AddBusyTime", """{"note":"n"}"""),
+                     (HttpMethod.Delete, $"/schedule/busy/{Id}", null, "DeleteBusyTime", $$"""{"id":"{{Id}}"}"""),
+                 })
+        {
+            var answer = await host.Send(verb, path, body);
+            Assert.True(answer.Status == 200, $"{path}: {answer.Text}");
+            var given = host.Given(method)!;
+            foreach (var (name, value) in JsonNode.Parse(sent)!.AsObject())
+                Assert.True(JsonNode.DeepEquals(value, given[name]), $"{method}.{name}: {given.ToJsonString()}");
+        }
+        var planned = host.Given("PlanSession")!;
+        Assert.Equal(DateTimeOffset.Parse(at), (DateTimeOffset)planned["startsAt"]!);
+        // What a record holds goes by its own names: the service reads them in any case.
+        var repeat = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(planned["repeat"]!.ToJsonString())!.ToDictionary(p => p.Key.ToLowerInvariant(), p => p.Value.ToString());
+        Assert.Equal(("weekly", "2", "2026-06-01"), (repeat["kind"], repeat["every"], repeat["until"]));
+    }
+
+    [Fact]
+    public async Task A_calendar_is_a_file_by_its_key_without_a_token()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("GetCalendar", "\"BEGIN:VCALENDAR\\r\\n\"");
+        using var anonymous = host.Anonymous();
+        using var file = await anonymous.GetAsync("/public/calendar/abc.ics");
+        Assert.Equal(("text/calendar", "BEGIN:VCALENDAR\r\n"), (file.Content.Headers.ContentType!.MediaType, await file.Content.ReadAsStringAsync()));
+        Assert.Equal("abc", (string?)host.Given("GetCalendar")!["key"]);
     }
 
     [Fact]

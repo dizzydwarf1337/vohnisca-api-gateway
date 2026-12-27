@@ -100,6 +100,9 @@ public sealed class GatewayHost : IAsyncDisposable
         return ((int)answer.StatusCode, text, JsonDocument.Parse(text).RootElement);
     }
 
+    // Whoever isn't signed in.
+    public HttpClient Anonymous() => new(new HttpClientHandler { UseProxy = false }) { BaseAddress = Client.BaseAddress };
+
     public JsonObject? Given(string method) => Asked.LastOrDefault(a => a.Method == method).Params;
 
     public async ValueTask DisposeAsync()
