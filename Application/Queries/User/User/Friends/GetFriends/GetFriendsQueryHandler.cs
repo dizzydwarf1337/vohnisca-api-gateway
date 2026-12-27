@@ -15,7 +15,7 @@ public class GetFriendsQueryHandler : IRequestHandler<GetFriendsQuery, ApiRespon
     public async Task<ApiResponse<PaginationResponse<Friend>>> Handle(GetFriendsQuery request,
         CancellationToken cancellationToken)
     {
-        var result = await _userRpcClient.GetFriends(request.Pagination, request.Token);
+        var result = await _userRpcClient.GetFriends(request, request.Token);
         return result.ToApiResponse(x => x.Data, "Error while loading friends");
     }
 }
