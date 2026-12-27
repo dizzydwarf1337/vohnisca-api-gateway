@@ -275,7 +275,8 @@ public record CharacterSheetData(
     CharacterCampaignMembership[]? CampaignMemberships = null,
     long Version = 0, int TemporaryHitPoints = 0, bool IncompleteFeatHistory = false,
     List<CatalogNameRef>? WeaponMasteryRefs = null,
-    MessageData? ArmorClassSourceMessage = null)
+    MessageData? ArmorClassSourceMessage = null,
+    TokenDefensesData? Defenses = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
