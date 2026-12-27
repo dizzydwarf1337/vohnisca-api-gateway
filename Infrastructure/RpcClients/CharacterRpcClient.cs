@@ -62,8 +62,11 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<bool>> AddClassToCharacter(AddClassToCharacterCommand request, string token)
         => SendCommand("AddClassToCharacter", request, token);
 
-    public Task<RpcResult<HaggleBonusData>> GetHaggleBonus(Guid characterId, string token)
-        => SendData<HaggleBonusData>("GetHaggleBonus", new { characterId }, token);
+    public Task<RpcResult<CheckBonusData>> GetHaggleBonus(Guid characterId, string token)
+        => SendData<CheckBonusData>("GetHaggleBonus", new { characterId }, token);
+
+    public Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string skill, string token)
+        => SendData<CheckBonusData>("GetCheckBonus", new { characterId, skill }, token);
 
     public Task<RpcResult<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>> TransferToHero(Application.Commands.User.Campaign.Item.TransferToHero.TransferToHeroCommand request, string token)
         => SendData<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>("TransferToHero", new
