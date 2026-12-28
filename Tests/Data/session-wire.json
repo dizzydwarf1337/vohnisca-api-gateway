@@ -1703,6 +1703,10 @@
     "keyName": "",
     "locked": ""
   },
+  "SceneView.LootView": {
+    "contents": "SceneView.ContainedItemView",
+    "searched": ""
+  },
   "SceneView.MovementView": {
     "closed": "",
     "ignoresDifficultTerrain": "",
@@ -1820,6 +1824,7 @@
     "legendaryResistance": "NpcActions.LegendaryView",
     "lightBright": "",
     "lightDim": "",
+    "loot": "SceneView.LootView",
     "magicalSightFeet": "",
     "maxHp": "",
     "movement": "SceneView.MovementView",
