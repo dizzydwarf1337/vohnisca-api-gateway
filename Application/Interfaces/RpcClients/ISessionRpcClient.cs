@@ -1147,7 +1147,9 @@ public record CombatantData(
         List<Guid>? InitiativeAllies = null, Guid? InitiativeOfferedTo = null, bool HasteAvailable = false,
     // Thief's Reflexes, in the first round: the initiative of its second turn.
     int? SecondTurnAt = null,
-    string? CatalogKey = null, int? NameNumber = null, string? ReadyMoveCatalogKey = null);
+    string? CatalogKey = null, int? NameNumber = null, string? ReadyMoveCatalogKey = null,
+    // This turn: the main hand struck in the Attack action; the extra attack of the Light property is made.
+    bool MainHandAttacked = false, bool LightAttackMade = false);
 
 // "attack" (a handling of the Attack action under way) | "free" (the turn's free interaction) | "utilize" | "none".
 public record GearCostData(string Weapon, string Object, string Shield, bool AttackCanBegin, int WeaponHandlingsLeft);
