@@ -11,4 +11,6 @@ public class SearchCommand : UserRequest<CombatResultData>
     public string Skill { get; set; } = string.Empty;
     public int? Dc { get; set; }
     public int? Bonus { get; set; }
+    // "normal", "advantage" or "disadvantage".
+    public string Mode { get; set; } = "normal";
 }

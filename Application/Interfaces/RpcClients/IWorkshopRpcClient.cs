@@ -5,6 +5,7 @@ using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
 using Application.Commands.User.Workshop.CreateMap;
 using Application.Commands.User.Workshop.CreateNpc;
+using Application.Commands.User.Workshop.AddMapPicture;
 using Application.Commands.User.Workshop.SaveMapLevel;
 using Application.Commands.User.Workshop.DeleteMap;
 using Application.Commands.User.Workshop.DeleteNpc;
@@ -86,6 +87,7 @@ public interface IWorkshopRpcClient
     Task<RpcResult<bool>> MoveMapLevel(MoveMapLevelCommand request, string token);
     Task<RpcResult<bool>> RemoveMapLevel(RemoveMapLevelCommand request, string token);
     Task<RpcResult<WorkshopMapLevelSaved>> SaveMapLevel(SaveMapLevelCommand request, string token);
+    Task<RpcResult<string>> AddMapPicture(AddMapPictureCommand request, string token);
     Task<RpcResult<CreatedContent>> CreateNpc(CreateNpcCommand request, string token);
     Task<RpcResult<bool>> UpdateNpcDetails(UpdateNpcDetailsCommand request, string token);
     Task<RpcResult<bool>> SetNpcAbilityScores(SetNpcAbilityScoresCommand request, string token);

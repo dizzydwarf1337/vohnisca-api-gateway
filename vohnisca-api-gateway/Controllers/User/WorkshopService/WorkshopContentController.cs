@@ -6,6 +6,7 @@ using Application.Commands.User.Workshop.DeleteMap;
 using Application.Commands.User.Workshop.RenameMapLevel;
 using Application.Commands.User.Workshop.MoveMapLevel;
 using Application.Commands.User.Workshop.RemoveMapLevel;
+using Application.Commands.User.Workshop.AddMapPicture;
 using Application.Commands.User.Workshop.SaveMapLevel;
 using Application.Commands.User.Workshop.CreateNpc;
 using Application.Commands.User.Workshop.UpdateNpcDetails;
@@ -65,6 +66,14 @@ public class MapController : BaseController
     {
         command.MapId = id;
         return HandleResponse(command);
+    }
+
+    // Multipart: "file" or "imageId" - the background of a level being drawn. The answer is its address, for the scene.
+    [HttpPost("/workshop/maps/{id:guid}/picture")]
+    public async Task<IActionResult> AddPicture(Guid id, [FromForm] IFormFile? file)
+    {
+        var (bytes, contentType, url) = await PictureAsync(file, "reference");
+        return await HandleResponse(new AddMapPictureCommand { MapId = id, Image = bytes, ImageContentType = contentType, LibraryImageUrl = url });
     }
 
     [HttpPut("{id:guid}")]

@@ -5,6 +5,7 @@ using Application.Commands.User.Workshop.AddNpcAction;
 using Application.Commands.User.Workshop.AddNpcTrait;
 using Application.Commands.User.Workshop.CreateMap;
 using Application.Commands.User.Workshop.CreateNpc;
+using Application.Commands.User.Workshop.AddMapPicture;
 using Application.Commands.User.Workshop.SaveMapLevel;
 using Application.Commands.User.Workshop.DeleteMap;
 using Application.Commands.User.Workshop.DeleteNpc;
@@ -212,6 +213,9 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
 
     public Task<RpcResult<WorkshopMapLevelSaved>> SaveMapLevel(SaveMapLevelCommand request, string token)
         => SendData<WorkshopMapLevelSaved>("SaveMapLevel", request, token);
+
+    public Task<RpcResult<string>> AddMapPicture(AddMapPictureCommand request, string token)
+        => SendData<string>("AddMapPicture", request, token);
 
     public Task<RpcResult<PaginationResponse<WorkshopMapRow>>> ListWorkshopMaps(ListWorkshopMapsQuery request, string token)
         => SendData<PaginationResponse<WorkshopMapRow>>("ListMaps", new
