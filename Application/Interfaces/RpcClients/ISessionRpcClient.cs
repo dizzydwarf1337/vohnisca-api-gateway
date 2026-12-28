@@ -470,7 +470,9 @@ public record SessionCharacterData(
     List<CrowdedPlaceData>? CrowdedPlaces = null,
     TokenDefensesData? Defenses = null,
     // What it is always able to: its languages, senses (feet), breath under water and the features that work by themselves.
-    SessionTraitsData? Traits = null);
+    SessionTraitsData? Traits = null,
+    // What it adds to each check, by the name it is rolled by ("skill:Stealth", "save:Wisdom", "tool:ThievesTools").
+    Dictionary<string, int>? CheckModifiers = null);
 
 public record SessionTraitsData(List<string> Languages, Dictionary<string, int> Senses, bool BreathesWater, List<SessionTraitData> Features);
 

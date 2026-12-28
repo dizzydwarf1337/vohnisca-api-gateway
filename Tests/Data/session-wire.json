@@ -164,6 +164,7 @@
     "avatarUrl": "",
     "bonds": "CharacterView.BondRow",
     "castModifiers": "CharacterView.CastModifierRow",
+    "checkModifiers": "",
     "classActions": "",
     "classRows": "CharacterView.ClassRow",
     "classes": "",

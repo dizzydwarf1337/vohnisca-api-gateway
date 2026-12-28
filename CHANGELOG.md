@@ -11,6 +11,9 @@
 - Стол: `POST sessions/{id}/heroic-on-failure` и `many-slots-a-turn` - настройки сессии, `combat/give-turn` и
   `combat/restore-turn` - мастер передаёт ход и возвращает потраченное, `GET sessions/{id}/characters/{characterId}/sheet` -
   лист сопартийца для просмотра, `GET sessions/{id}/effects/{sourceId}` - что написано об эффекте.
+- `POST workshop/maps/{id}/picture`: фон сцены для редактора карт мастерской.
+- Стол: `checkModifiers` у персонажа - модификатор каждой проверки, навыка и спасброска; `mode` у «Поиска» и «Изучения» -
+  преимущество или помеха.
 - Свои черты: `workshop/feats` - список с поиском, чтение, создание, правка, видимость, удаление.
 - Отдых с листа меняет выбранное: `GET characters/{id}/rest/swaps` - что можно сменить, `swaps` в `POST characters/{id}/rest` - смена.
 - Расписание сессий (`/schedule`) и подписка на календарь (`/public/calendar/{key}.ics`).
