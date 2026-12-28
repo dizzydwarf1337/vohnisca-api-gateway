@@ -16,6 +16,7 @@ public class CatalogLanguageTests
         { "GET", "/items?search=меч", "ListItems" }, { "GET", "/workshop/items?search=меч", "ListItems" }, { "GET", "/spells?search=шар", "ListSpells" },
         { "GET", "/npcs?search=волк", "ListNpcs" }, { "GET", "/workshop/npcs?search=волк", "ListNpcs" },
         { "GET", "/workshop/classes?search=маг", "ListClasses" }, { "GET", "/workshop/subclasses?search=маг", "ListSubclasses" },
+        { "GET", "/workshop/feats?search=маг", "ListFeats" },
         { "GET", $"/sessions/{Id}/characters/{Id}/templates?sourceId={Id}&key={Id}&search=волк", "ListTemplates" },
         { "GET", $"/sessions/{Id}/tokens/{Id}/actions/{Id}/templates?key={Id}&search=волк", "ListActionTemplates" },
         { "POST", $"/npcs/{Id}/copy?", "CopyNpc" }, { "GET", "/workshop/catalog/names?", "GetCatalogNames" },

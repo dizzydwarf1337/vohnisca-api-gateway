@@ -6,7 +6,7 @@ using MediatR;
 
 namespace Application.Commands.User.Workshop.ClassBuilder;
 
-// The workshop builders' calls (classes, subclasses, libraries, mechanics, and from stage 01 the NPC
+// The workshop builders' calls (classes, subclasses, feats, libraries, mechanics, and from stage 01 the NPC
 // bestiary/character halves): a builder payload is deep and the workshop checks it, so the request and
 // the answer pass through as JSON (camelCase both ways).
 public class WorkshopBuilderRequest : UserRequest<JsonElement?>
@@ -18,6 +18,7 @@ public class WorkshopBuilderRequest : UserRequest<JsonElement?>
     [
         "ListClasses", "GetClassById", "CreateClass", "UpdateClass", "SetClassVisibility", "DeleteClass",
         "ListSubclasses", "GetSubclassById", "CreateSubclass", "UpdateSubclass", "SetSubclassVisibility", "DeleteSubclass",
+        "ListFeats", "GetFeatById", "CreateFeat", "UpdateFeat", "SetFeatVisibility", "DeleteFeat",
         "ListLibrary", "AddToLibrary", "RemoveFromLibrary", "SetLibraryEnabled", "SetContentLabels", "ListContentLabels", "ListFeatureMechanics",
         "CreateNpcBestiary", "CreateNpcCharacter", "CopyNpc", "UpdateNpcAction", "UpdateNpcTrait",
         "GetNpcStatBlock", "SaveNpcStatBlock", "PreviewNpcStatBlock", "CrGuide", "DraftNpcByClass", "ListNpcParts", "RollRandomNpc", "SimilarNpc",

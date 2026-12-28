@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.WorkshopService;
 
-// The class builder in the workshop: users' classes and the subclasses made for any class,
+// The class builder in the workshop: users' classes, the subclasses made for any class and feats,
 // private until published; search by scope (available, system, mine, global, library, all);
 // the user's library (on/off: what creation and level up offer); the mechanics a feature can
 // work as. Bodies pass through to the workshop (WorkshopBuilderRequest).
@@ -66,6 +66,28 @@ public class ClassBuilderController : BaseController
 
     [HttpDelete("subclasses/{id:guid}")]
     public Task<IActionResult> DeleteSubclass(Guid id) => Call("DeleteSubclass", new { id });
+
+    // ---- Feats ----
+
+    [HttpGet("feats")]
+    public Task<IActionResult> ListFeats([FromQuery] string? category, [FromQuery] string? scope, [FromQuery] string? search,
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
+        => Call("ListFeats", new { category, scope, search, locale = Locale, pagination = Page(page, pageSize) });
+
+    [HttpGet("feats/{id:guid}")]
+    public Task<IActionResult> GetFeat(Guid id) => Call("GetFeatById", new { id });
+
+    [HttpPost("feats")]
+    public Task<IActionResult> CreateFeat([FromBody] JsonElement body) => Call("CreateFeat", body);
+
+    [HttpPut("feats/{id:guid}")]
+    public Task<IActionResult> UpdateFeat(Guid id, [FromBody] JsonElement body) => Call("UpdateFeat", body, ("id", id));
+
+    [HttpPut("feats/{id:guid}/visibility")]
+    public Task<IActionResult> SetFeatVisibility(Guid id, [FromBody] JsonElement body) => Call("SetFeatVisibility", body, ("id", id));
+
+    [HttpDelete("feats/{id:guid}")]
+    public Task<IActionResult> DeleteFeat(Guid id) => Call("DeleteFeat", new { id });
 
     // ---- Library ----
 
