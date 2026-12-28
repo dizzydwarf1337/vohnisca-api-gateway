@@ -56,7 +56,8 @@
     "catalogKey": "",
     "itemId": "",
     "name": "",
-    "quantity": ""
+    "quantity": "",
+    "toChoose": ""
   },
   "GetCharacterByIdQuery.AbilityRow": {
     "ability": "",
@@ -249,6 +250,7 @@
     "pendingAbilityScoreImprovements": "GetCharacterByIdQuery.PendingAsiRow",
     "proficiencyBonus": "",
     "race": "GetCharacterByIdQuery.RaceRef",
+    "reservedCopper": "",
     "resources": "GetCharacterByIdQuery.ResourceRow",
     "senses": "",
     "size": "",

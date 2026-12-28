@@ -32,6 +32,7 @@ using Application.Commands.User.Character.RestCharacter;
 using Application.Queries.User.Character.GetCreationOptions;
 using Application.Queries.User.Character.GetLevelUpOptions;
 using Application.Queries.User.Character.GetLearnableSpells;
+using Application.Queries.User.Character.GetRestSwaps;
 using Application.Queries.User.Character.GetSharedCharactersList;
 using Application.Queries.User.Character.ListCharacters;
 using System.Text.Json;
@@ -67,6 +68,11 @@ public class CharacterController : BaseController
         command.CharacterId = id;
         return HandleResponse(command);
     }
+
+    // What a rest away from a table lets the character change, sent back with the rest.
+    [HttpGet("{id:guid}/rest/swaps")]
+    public Task<IActionResult> GetRestSwaps(Guid id, [FromQuery] bool longRest, [FromQuery] Guid? campaignId = null)
+        => HandleResponse(new GetRestSwapsQuery { CharacterId = id, LongRest = longRest, CampaignId = campaignId });
 
     [HttpGet("{id:guid}/progression")]
     public Task<IActionResult> GetCharacterProgression(Guid id)

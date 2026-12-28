@@ -2097,6 +2097,7 @@
     "key": "",
     "label": "",
     "now": "SpellSwapRow.Named",
+    "ofWeapons": "",
     "offered": "SpellSwapRow.Named",
     "pending": "CharacterView.RestDecision",
     "sameLevel": "",

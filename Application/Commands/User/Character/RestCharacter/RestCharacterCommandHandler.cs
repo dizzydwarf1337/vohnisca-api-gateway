@@ -19,14 +19,7 @@ public class RestCharacterCommandHandler(ICharacterRpcClient client, IValidator<
         if (!validation.IsValid)
             return ApiResponse<bool>.Failure(ValidationErrors.Of(validation.Errors, validation.ToString()), 400);
 
-        request.VerifiedMasterCampaignId = null;
-        if (request.CampaignId is { } campaign && request.UserId is { } user && campaigns is not null)
-        {
-            var members = await campaigns.ListMembers(campaign, request.Token!);
-            if (members.IsSuccess && members.Data?.Members.Any(m => m.Role == "master" &&
-                Guid.TryParse(m.UserId, out var member) && member == user) == true)
-                request.VerifiedMasterCampaignId = campaign;
-        }
+        request.VerifiedMasterCampaignId = await CampaignMaster.Verified(campaigns, request.CampaignId, request.UserId, request.Token!);
         var result = await client.RestCharacter(request, operationId, request.Token!);
         return result.ToApiResponse(x => x, "Error resting character");
     }

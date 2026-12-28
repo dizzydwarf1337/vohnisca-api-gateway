@@ -87,6 +87,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> UnlearnSpell(UnlearnSpellCommand request, string token);
     Task<RpcResult<bool>> PrepareSpell(PrepareSpellCommand request, string token);
     Task<RpcResult<bool>> UnprepareSpell(UnprepareSpellCommand request, string token);
+    Task<RpcResult<List<RestSwapRow>>> GetRestSwaps(Guid characterId, bool longRest, Guid? verifiedMasterCampaignId, string token);
     Task<RpcResult<List<LearnableSpellClassRow>>> GetLearnableSpells(Guid characterId, string token);
 
     // Sharing
@@ -114,7 +115,7 @@ public record CatalogNameRef(string Name, string? CatalogKey = null);
 public record MessageData(string? Code, string Text, System.Text.Json.JsonElement? Args);
 // A name made of others, "Magic Initiate (Cleric)": what it starts with, and what stands in the parentheses.
 public record QualifiedNameData(string Name, string? CatalogKey, List<CatalogNameRef> Of);
-public record EquipmentItemRef(Guid ItemId, string Name, string? CatalogKey, int Quantity);
+public record EquipmentItemRef(Guid ItemId, string Name, string? CatalogKey, int Quantity, bool ToChoose = false);
 public record OwnerRef(Guid Id, string UserName, string ProfilePicturePath);
 public record WorkshopMapLevelSaved(Guid MapId, string MapName, Guid LevelId, string LevelName);
 public record CatalogFeatureRef(Guid Id, string Name, string Description, string? CatalogKey = null);
@@ -339,6 +340,10 @@ public record CreationChoiceRow(
     string? Owner = null,
     string? ChoiceCatalogKey = null, QualifiedNameData? ChoiceQualified = null,
     MessageData? LabelMessage = null, MessageData? HintMessage = null);
+
+// ---- What a rest away from a table lets the character change: a spell, or a weapon's mastery (OfWeapons) ----
+public record RestSwapOption(Guid Id, string Name, int Level, string? CatalogKey = null);
+public record RestSwapRow(Guid SourceId, Guid Key, string Label, List<RestSwapOption> Now, List<RestSwapOption> Offered, bool SameLevel = false, bool OfWeapons = false);
 
 // ---- Learnable spells (per spellcasting class; Max* of 0 = no limit) ----
 public record LearnableSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);

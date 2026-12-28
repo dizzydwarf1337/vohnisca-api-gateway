@@ -56,7 +56,7 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token)
         => SendCommand("RestCharacter", new
         {
-            request.CharacterId, request.LongRest, request.HitDice, request.ExpectedVersion, request.VerifiedMasterCampaignId, OperationId = operationId
+            request.CharacterId, request.LongRest, request.HitDice, request.Swaps, request.ExpectedVersion, request.VerifiedMasterCampaignId, OperationId = operationId
         }, token, request.IdempotencyKey);
 
     public Task<RpcResult<bool>> AddClassToCharacter(AddClassToCharacterCommand request, string token)
@@ -136,6 +136,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
 
     public Task<RpcResult<bool>> UnprepareSpell(UnprepareSpellCommand request, string token)
         => SendCommand("UnprepareSpell", request, token);
+
+    public Task<RpcResult<List<RestSwapRow>>> GetRestSwaps(Guid characterId, bool longRest, Guid? verifiedMasterCampaignId, string token)
+        => SendData<List<RestSwapRow>>("GetRestSwaps", new { CharacterId = characterId, LongRest = longRest, VerifiedMasterCampaignId = verifiedMasterCampaignId }, token);
 
     public Task<RpcResult<List<LearnableSpellClassRow>>> GetLearnableSpells(Guid characterId, string token)
         => SendData<List<LearnableSpellClassRow>>("GetLearnableSpells", new { CharacterId = characterId }, token);

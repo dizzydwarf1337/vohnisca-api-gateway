@@ -151,6 +151,15 @@ public class RestCharacterContractTests
     }
 
     [Fact]
+    public void Body_carries_what_the_rest_changes()
+    {
+        var (source, key, old, @new) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var request = JsonSerializer.Deserialize<RestCharacterCommand>(
+            $$"""{"longRest":true,"expectedVersion":2,"swaps":[{"sourceId":"{{source}}","key":"{{key}}","entityId":"{{@new}}","replaces":"{{old}}"}]}""", Web)!;
+        Assert.Equal([new RestCharacterCommand.Swap(source, key, @new, old)], request.Swaps!);
+    }
+
+    [Fact]
     public async Task Invalid_key_version_and_dice_do_not_reach_the_character_service()
     {
         var client = DispatchProxy.Create<ICharacterRpcClient, CharacterProxy>();

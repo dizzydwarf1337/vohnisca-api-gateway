@@ -11,4 +11,8 @@ public class RestCharacterCommand : UserRequest<bool>
     public Guid? CampaignId { get; set; }
     [JsonIgnore] public Guid? VerifiedMasterCampaignId { get; set; }
     public List<int>? HitDice { get; set; }
+    // What it changes as the rest ends (GET characters/{id}/rest/swaps): Replaces for EntityId.
+    public List<Swap>? Swaps { get; set; }
+
+    public sealed record Swap(Guid SourceId, Guid Key, Guid EntityId, Guid Replaces);
 }

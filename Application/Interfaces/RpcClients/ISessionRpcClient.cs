@@ -487,7 +487,7 @@ public record RestChoiceData(Guid SourceId, string SourceName, CastChoiceData Ch
 
 // One of Now let go for one of Offered: Pending, picked in this rest (EntityId for Replaces), is taken as the rest ends.
 public record SpellSwapData(Guid SourceId, Guid Key, string Label, List<SwappedSpellData> Now, List<SwappedSpellData> Offered,
-    RestDecisionData? Pending = null, bool SameLevel = false);
+    RestDecisionData? Pending = null, bool SameLevel = false, bool OfWeapons = false);
 public record SwappedSpellData(Guid Id, string Name, int Level, string? CatalogKey = null);
 
 // Exactly one of the two: OptionId for an Option choice, Value for the others; known-forms: EntityId, and Replaces.
