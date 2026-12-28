@@ -8,6 +8,7 @@
 - Стол: `keepImage` в `PUT sessions/{id}/scene` оставляет прежний фон, без него новая сцена без картинки - пустая; `newAttack` в
   `PUT sessions/{id}/scene/tokens/{tokenId}` добавляет НПС атаку; `viewer.watches` - видит ли человек игру.
 - НПС из карточки кампании встаёт на стол с картинкой карточки.
+- `PUT campaigns/{id}/session-settings`: `heroicOnFailure` и `manySlotsATurn` - с чем откроется следующая сессия.
 - Стол: `POST sessions/{id}/heroic-on-failure` и `many-slots-a-turn` - настройки сессии, `combat/give-turn` и
   `combat/restore-turn` - мастер передаёт ход и возвращает потраченное, `GET sessions/{id}/characters/{characterId}/sheet` -
   лист сопартийца для просмотра, `GET sessions/{id}/effects/{sourceId}` - что написано об эффекте.
