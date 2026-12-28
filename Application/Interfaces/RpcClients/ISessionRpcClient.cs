@@ -839,7 +839,10 @@ public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened,
     // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest).
     string? Look = null);
 
-// What the GM sets on a lock, and in a container.
+// Contents: for the players once someone searched the body.
+public record TokenLootData(List<ContainedItemData>? Contents, bool Searched);
+
+// What the GM sets on a lock, and in a container (or on an NPC).
 public record LockSettingsData(bool Locked, int Dc, int? BreakDc, Guid? KeyItemId);
 
 public record ContentRowData(Guid ItemId, int Quantity);
@@ -976,7 +979,9 @@ public record SceneTokenData(
     // Under deep water; AirSeconds: how long its breath lasts yet (null: it needs none, or it isn't the viewer's).
     bool Submerged = false, int? AirSeconds = null,
     // The GM's alone: the campaign card an NPC was placed from, to mark its defeat on.
-    Guid? CardId = null);
+    Guid? CardId = null,
+    // What an NPC has on it: the GM's always, everyone's of its dead body.
+    TokenLootData? Loot = null);
 
 public record TokenChoiceData(Guid Key, string Label, List<TokenChoiceAnswerData> Answers, int? Value = null);
 public record TokenChoiceAnswerData(int Value, string Name);

@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- Стол: `loot` у токена НПС - что на нём лежит; `containers/{tokenId}/open`, `take` и `contents` принимают и НПС.
 - Стол: `keepImage` в `PUT sessions/{id}/scene` оставляет прежний фон, без него новая сцена без картинки - пустая; `newAttack` в
   `PUT sessions/{id}/scene/tokens/{tokenId}` добавляет НПС атаку; `viewer.watches` - видит ли человек игру.
 - НПС из карточки кампании встаёт на стол с картинкой карточки.
