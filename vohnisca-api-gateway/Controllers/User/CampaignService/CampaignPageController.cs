@@ -8,7 +8,8 @@ namespace vohnisca_api_gateway.Controllers.User.CampaignService;
 public class CampaignPageController : CampaignPassController
 {
     public record QuestBody(string Title, string? Text, Guid? ChapterId, string? Status, JsonElement? Goals, int? ExpectedRevision = null,
-        bool? IsSolo = null, Guid? CharacterId = null, JsonElement? Rewards = null, JsonElement? Attitudes = null);
+        bool? IsSolo = null, Guid? CharacterId = null, JsonElement? Rewards = null, JsonElement? Attitudes = null, List<Guid>? CharacterIds = null);
+    public record GiveBody(bool IsSolo, Guid? CharacterId = null, List<Guid>? CharacterIds = null);
     public record CompleteBody(List<Guid>? CharacterIds = null, Guid? StashId = null);
     public record GoalBody(bool? Done = null, bool? Hidden = null);
     public record StatusBody(string Status);
@@ -96,10 +97,18 @@ public class CampaignPageController : CampaignPassController
     private Task<IActionResult> SaveQuest((string, object?) where, QuestBody body)
         => Send("SaveQuest", "quest", null, where, ("title", body.Title), ("text", body.Text), ("chapterId", body.ChapterId), ("status", body.Status),
             ("goals", body.Goals), ("expectedRevision", body.ExpectedRevision), ("isSolo", body.IsSolo), ("characterId", body.CharacterId),
-            ("rewards", body.Rewards), ("attitudes", body.Attitudes));
+            ("characterIds", body.CharacterIds), ("rewards", body.Rewards), ("attitudes", body.Attitudes));
 
     [HttpPut("/quests/{questId:guid}/status")]
     public Task<IActionResult> SetQuestStatus(Guid questId, StatusBody body) => Send("SetQuestStatus", "quest", null, ("questId", questId), ("status", body.Status));
+
+    // For a hero, for some of them, or, with neither named, for the whole campaign.
+    [HttpPost("/quests/{questId:guid}/give")]
+    public Task<IActionResult> GiveQuest(Guid questId, GiveBody body)
+        => Send("GiveQuest", "quest", null, ("questId", questId), ("isSolo", body.IsSolo), ("characterId", body.CharacterId), ("characterIds", body.CharacterIds));
+
+    [HttpPost("/quests/{questId:guid}/goals/{goalId:guid}/deliver")]
+    public Task<IActionResult> DeliverQuestItem(Guid questId, Guid goalId) => Send("DeliverQuestItem", "quest", null, ("questId", questId), ("goalId", goalId));
 
     [HttpPost("/quests/{questId:guid}/complete")]
     public Task<IActionResult> CompleteQuest(Guid questId, CompleteBody body)
