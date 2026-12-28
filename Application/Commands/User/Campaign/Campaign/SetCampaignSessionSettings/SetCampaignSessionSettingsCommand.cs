@@ -10,4 +10,6 @@ public class SetCampaignSessionSettingsCommand : UserRequest<CampaignData>
     public Guid CampaignId { get; set; }
     public bool? CarryingAffectsMovement { get; set; }
     public bool? RequireSpellComponents { get; set; }
+    public bool? HeroicOnFailure { get; set; }
+    public bool? ManySlotsATurn { get; set; }
 }

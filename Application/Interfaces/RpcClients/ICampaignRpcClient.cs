@@ -70,7 +70,8 @@ public interface ICampaignRpcClient
     Task<RpcResult<StashDepositResponse>> FindItemReturn(Guid cardId, string key, string token);
     Task<RpcResult<CampaignClockResponse>> GetCampaignClock(Guid campaignId, string token);
     Task<RpcResult<CampaignClockResponse>> AdvanceCampaignClock(Guid campaignId, double seconds, string token);
-    Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token);
+    Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token,
+        bool? heroicOnFailure = null, bool? manySlotsATurn = null);
     Task<RpcResult<CampaignClockResponse>> ForceReleaseCampaignClock(Guid campaignId, string token);
     Task<RpcResult<CardResponse>> SetItemPickable(Guid cardId, Guid[] userIds, string token);
     Task<RpcResult<CardResponse>> PickItemCard(Guid cardId, Guid characterId, string token, int? quantity = null, string? key = null);
@@ -267,7 +268,8 @@ public record CampaignData(
     // Whoever asks to join is let in at once.
     bool AutoAdmit = false);
 
-public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false);
+public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false,
+    bool HeroicOnFailure = false, bool ManySlotsATurn = false);
 
 public record MemberData(string UserId, string Role, string? Username = null, bool IsPlayer = false);
 

@@ -12,6 +12,7 @@ public class SetCampaignSessionSettingsCommandHandler : IRequestHandler<SetCampa
         => _campaignRpcClient = campaignRpcClient;
 
     public async Task<ApiResponse<CampaignData>> Handle(SetCampaignSessionSettingsCommand request, CancellationToken cancellationToken)
-        => (await _campaignRpcClient.SetCampaignSessionSettings(request.CampaignId, request.CarryingAffectsMovement, request.RequireSpellComponents, request.Token))
+        => (await _campaignRpcClient.SetCampaignSessionSettings(request.CampaignId, request.CarryingAffectsMovement, request.RequireSpellComponents, request.Token,
+                request.HeroicOnFailure, request.ManySlotsATurn))
             .ToApiResponse(x => x.Campaign, "Error setting the campaign's session settings");
 }

@@ -358,11 +358,14 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
         => Send<CampaignClockResponse>("AdvanceCampaignClock", new() { { "campaignId", campaignId }, { "seconds", seconds } }, token);
 
     // A setting left out (null) is not sent: the campaign service keeps it.
-    public Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token)
+    public Task<RpcResult<CampaignResponse>> SetCampaignSessionSettings(Guid campaignId, bool? carryingAffectsMovement, bool? requireSpellComponents, string token,
+        bool? heroicOnFailure = null, bool? manySlotsATurn = null)
     {
         var parameters = new Dictionary<string, object> { { "campaignId", campaignId } };
         if (carryingAffectsMovement is { } carrying) parameters["carryingAffectsMovement"] = carrying;
         if (requireSpellComponents is { } components) parameters["requireSpellComponents"] = components;
+        if (heroicOnFailure is { } heroic) parameters["heroicOnFailure"] = heroic;
+        if (manySlotsATurn is { } slots) parameters["manySlotsATurn"] = slots;
         return Send<CampaignResponse>("SetCampaignSessionSettings", parameters, token);
     }
 
