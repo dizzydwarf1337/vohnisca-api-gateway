@@ -11,8 +11,9 @@ public class SetSceneCommand : UserRequest<SessionSceneData>
     public int Cols { get; set; }
     public int Rows { get; set; }
     public bool Fog { get; set; }
-    // The background; kept from the current scene when not sent.
+    // The background; none sent: the current scene's stays with KeepImage, else the new one has none.
     public byte[]? Image { get; set; }
     public string? ImageContentType { get; set; }
     public string? LibraryImageUrl { get; set; }
+    public bool KeepImage { get; set; }
 }

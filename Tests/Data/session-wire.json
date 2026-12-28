@@ -542,6 +542,7 @@
     "magicAction": "",
     "masteries": "",
     "mastery": "",
+    "moreDice": "",
     "name": "",
     "pact": "",
     "qualified": "QualifiedName",
@@ -661,7 +662,6 @@
     "movementLeft": "",
     "name": "",
     "nameNumber": "",
-    "offHandReady": "",
     "ownerUserId": "",
     "pactAttacksLeft": "",
     "reactionUsed": "",
@@ -1682,7 +1682,8 @@
     "name": "",
     "notes": "",
     "notesCatalogKey": "",
-    "secondsLeft": ""
+    "secondsLeft": "",
+    "sourceId": ""
   },
   "SceneView.FormView": {
     "catalogKey": "",
@@ -1932,12 +1933,14 @@
     "gmUserId": "",
     "held": "SessionView.HeldView",
     "helped": "",
+    "heroicOnFailure": "",
     "id": "",
     "influences": "InfluenceAttempt",
     "joinable": "",
     "legendaryByGm": "",
     "log": "SessionView.LogView",
     "longRest": "",
+    "manySlotsATurn": "",
     "openedAt": "",
     "players": "SessionView.PlayerView",
     "readied": "",
@@ -2034,7 +2037,8 @@
   },
   "SessionView.ViewerAccess": {
     "gm": "",
-    "table": ""
+    "table": "",
+    "watches": ""
   },
   "ShatterSpec": {
     "area": "AreaSpec",
@@ -2055,6 +2059,7 @@
     "count": "",
     "die": "",
     "flat": "",
+    "more": "",
     "sides": ""
   },
   "SpellDuration": {

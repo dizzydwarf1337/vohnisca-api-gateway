@@ -1,3 +1,7 @@
+using Application.Commands.User.Session.SetHeroicOnFailure;
+using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.GiveTurn;
+using Application.Commands.User.Session.RestoreTurn;
 using Application.Commands.User.Session.SetBreakableWalls;
 using Application.Commands.User.Session.SetWallPiece;
 using Application.Commands.User.Session.SetObjectToughness;
@@ -19,6 +23,8 @@ using Application.Commands.User.Session.UnlockLock;
 using Application.Commands.User.Session.GatherSpill;
 using Application.Commands.User.Session.IgniteSceneTerrain;
 using Application.Commands.User.Session.SetSceneWalls;
+using Application.Queries.User.Session.GetEffectInfo;
+using Application.Queries.User.Session.GetPartySheet;
 using Application.Queries.User.Session.GetSpellInfo;
 using Application.Queries.User.Session.GetItemInfo;
 using Application.Commands.User.Session.SetLongRest;
@@ -137,6 +143,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionData>> GetSession(GetSessionQuery request, string token)
         => SendData<SessionData>("GetSession", request, token);
 
+    public Task<RpcResult<SessionCharacterData>> GetPartySheet(GetPartySheetQuery request, string token)
+        => SendData<SessionCharacterData>("GetPartySheet", request, token);
+
     public Task<RpcResult<List<SessionNoticeData>>> ListMySessions(ListMySessionsQuery request, string token)
         => SendData<List<SessionNoticeData>>("ListMySessions", request, token);
 
@@ -173,6 +182,12 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionData>> SetLegendaryByGm(Application.Commands.User.Session.SetLegendaryByGm.SetLegendaryByGmCommand request, string token)
         => SendData<SessionData>("SetLegendaryByGm", request, token);
 
+    public Task<RpcResult<SessionData>> SetHeroicOnFailure(SetHeroicOnFailureCommand request, string token)
+        => SendData<SessionData>("SetHeroicOnFailure", request, token);
+
+    public Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token)
+        => SendData<SessionData>("SetManySlotsATurn", request, token);
+
     // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement); its key passes on with it (R-01).
     public Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token)
         => SendData<SessionData>("ApplySessionAction",
@@ -192,6 +207,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> SetSceneWalls(SetSceneWallsCommand request, string token)
         => SendData<SessionSceneData>("SetSceneWalls", request, token);
+
+    public Task<RpcResult<EffectInfoData>> GetEffectInfo(GetEffectInfoQuery request, string token)
+        => SendData<EffectInfoData>("GetEffectInfo", request, token);
 
     public Task<RpcResult<SpellInfoData>> GetSpellInfo(GetSpellInfoQuery request, string token)
         => SendData<SpellInfoData>("GetSpellInfo", request, token);
@@ -368,6 +386,12 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionEncounterData>> EndTurn(EndTurnCommand request, string token)
         => SendData<SessionEncounterData>("EndTurn", request, token);
+
+    public Task<RpcResult<SessionEncounterData>> GiveTurn(GiveTurnCommand request, string token)
+        => SendData<SessionEncounterData>("GiveTurn", request, token);
+
+    public Task<RpcResult<SessionEncounterData>> RestoreTurn(RestoreTurnCommand request, string token)
+        => SendData<SessionEncounterData>("RestoreTurn", request, token);
 
     public Task<RpcResult<bool>> EndCombat(EndCombatCommand request, string token)
         => SendData<bool>("EndCombat", request, token);

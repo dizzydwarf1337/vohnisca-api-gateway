@@ -19,6 +19,10 @@ public class PlaceWorkshopNpcCommand : UserRequest<SessionSceneData>
     // The campaign's card it is placed from: the creature is the card's then, NpcId may be left out.
     public Guid? CardId { get; set; }
     public NpcFill? Fill { get; set; }
+    // The card's own picture, which the gateway puts here itself; none: the creature's.
+    public byte[]? Image { get; set; }
+    public string? ImageContentType { get; set; }
+    public string? LibraryImageUrl { get; set; }
 }
 
 // The numbers the stat block hasn't got. Save: into the stat block too, when it is the user's own.

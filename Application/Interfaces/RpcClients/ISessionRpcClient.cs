@@ -1,3 +1,7 @@
+using Application.Commands.User.Session.SetHeroicOnFailure;
+using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.GiveTurn;
+using Application.Commands.User.Session.RestoreTurn;
 using Application.Commands.User.Session.SetBreakableWalls;
 using Application.Commands.User.Session.SetWallPiece;
 using Application.Commands.User.Session.SetObjectToughness;
@@ -19,6 +23,8 @@ using Application.Commands.User.Session.UnlockLock;
 using Application.Commands.User.Session.GatherSpill;
 using Application.Commands.User.Session.IgniteSceneTerrain;
 using Application.Commands.User.Session.SetSceneWalls;
+using Application.Queries.User.Session.GetEffectInfo;
+using Application.Queries.User.Session.GetPartySheet;
 using Application.Queries.User.Session.GetSpellInfo;
 using Application.Queries.User.Session.GetItemInfo;
 using Application.Commands.User.Session.SetLongRest;
@@ -125,6 +131,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> OpenSession(OpenSessionCommand request, string token);
     Task<RpcResult<CampaignSessionData>> GetCampaignSession(GetCampaignSessionQuery request, string token);
     Task<RpcResult<SessionData>> GetSession(GetSessionQuery request, string token);
+    Task<RpcResult<SessionCharacterData>> GetPartySheet(GetPartySheetQuery request, string token);
     Task<RpcResult<List<SessionNoticeData>>> ListMySessions(ListMySessionsQuery request, string token);
     Task<RpcResult<SessionDashboardData>> GetSessionDashboard(GetSessionDashboardQuery request, string token);
     Task<RpcResult<CampaignHistoryData>> GetCampaignHistory(GetCampaignHistoryQuery request, string token);
@@ -137,6 +144,8 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> SetCarryingAffectsMovement(Application.Commands.User.Session.SetCarryingAffectsMovement.SetCarryingAffectsMovementCommand request, string token);
     Task<RpcResult<SessionData>> SetRequireSpellComponents(Application.Commands.User.Session.SetRequireSpellComponents.SetRequireSpellComponentsCommand request, string token);
     Task<RpcResult<SessionData>> SetLegendaryByGm(Application.Commands.User.Session.SetLegendaryByGm.SetLegendaryByGmCommand request, string token);
+    Task<RpcResult<SessionData>> SetHeroicOnFailure(SetHeroicOnFailureCommand request, string token);
+    Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token);
     Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token);
     Task<RpcResult<bool>> EndSession(EndSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetShortRest(SetShortRestCommand request, string token);
@@ -195,6 +204,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> GatherSpill(GatherSpillCommand request, string token);
     Task<RpcResult<SessionSceneData>> IgniteSceneTerrain(IgniteSceneTerrainCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetSceneWalls(SetSceneWallsCommand request, string token);
+    Task<RpcResult<EffectInfoData>> GetEffectInfo(GetEffectInfoQuery request, string token);
     Task<RpcResult<SpellInfoData>> GetSpellInfo(GetSpellInfoQuery request, string token);
     Task<RpcResult<ItemInfoData>> GetItemInfo(GetItemInfoQuery request, string token);
     Task<RpcResult<SessionSceneData>> SetScene(SetSceneCommand request, string token);
@@ -228,6 +238,8 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionEncounterData>> RemoveCombatant(RemoveCombatantCommand request, string token);
     Task<RpcResult<SessionEncounterData>> SetInitiative(SetInitiativeCommand request, string token);
     Task<RpcResult<SessionEncounterData>> EndTurn(EndTurnCommand request, string token);
+    Task<RpcResult<SessionEncounterData>> GiveTurn(GiveTurnCommand request, string token);
+    Task<RpcResult<SessionEncounterData>> RestoreTurn(RestoreTurnCommand request, string token);
     Task<RpcResult<bool>> EndCombat(EndCombatCommand request, string token);
     Task<RpcResult<SessionEncounterData>> SetSpent(SetSpentCommand request, string token);
     Task<RpcResult<SessionEncounterData>> Dash(DashCommand request, string token);
@@ -288,6 +300,9 @@ public record SessionData(
     bool RequireSpellComponents = false,
     // Legendary actions at any time of the fight (the GM's setting; null: a session service without it).
     bool? LegendaryByGm = null,
+    // Heroic Inspiration only on failed rolls; several spell slots a turn (the GM's settings).
+    bool HeroicOnFailure = false,
+    bool ManySlotsATurn = false,
     // F-12: a command waits on a Heroic Inspiration decision.
     SessionHeldData? Held = null,
     // Stage 09.4: what the viewer may do here — the GM everything, a helping co-master the table keys of their set.
@@ -302,7 +317,8 @@ public record GmChoiceData(Guid Id, Guid CharacterId, Guid SpellId, string Spell
 // Cr: the template's challenge rating (0.125 for 1/8).
 public record GmChoiceOfferData(Guid TemplateId, string Name, double Cr, string? CatalogKey = null);
 
-public record SessionViewerData(bool Gm, List<string> Table);
+// Watches: the scene, the fight, the dice and the log are given to them; false: whoever hasn't joined with a character.
+public record SessionViewerData(bool Gm, List<string> Table, bool Watches = true);
 
 // F-12: the roll a held command waits on — to its player and the GM as rolled (no DC, AC or outcome); to anyone else
 // Waiting alone. Step: which roll of the command (a decision names it); CanReroll: the viewer is its player; Reserved: the
@@ -345,7 +361,9 @@ public record SessionPlayerData(Guid UserId, string Username, bool Ready, Sessio
 // Stage 7: what lasts on a creature — Choice: the caster's pick (Resistance: "fire"); SecondsLeft: null, it has no end.
 // NotesCatalogKey: the entry Notes are of, to ask their translation by (the effect's name may be another's).
 // Typed, not passed through raw: the service writes its records in PascalCase.
-public record EffectRowData(string Name, string? Choice, int? SecondsLeft, List<string>? Notes = null, string? CatalogKey = null, string? NotesCatalogKey = null);
+public record EffectRowData(string Name, string? Choice, int? SecondsLeft, List<string>? Notes = null, string? CatalogKey = null, string? NotesCatalogKey = null, Guid? SourceId = null);
+
+public record EffectInfoData(Guid Id, string Name, string Description, string? CatalogKey = null);
 
 public record SessionMemberData(
     Guid Id,
@@ -624,7 +642,9 @@ public record AttackOptionData(
     bool Pact = false, bool MagicAction = false, string? Hand = null,
     // Tactical Master: the mastery properties it may use in place of the weapon's own (Mastery): "Push" | "Sap" | "Slow".
     string? Mastery = null, List<string>? Masteries = null,
-    string? CatalogKey = null, QualifiedNameData? Qualified = null);
+    string? CatalogKey = null, QualifiedNameData? Qualified = null,
+    // The rest of the damage's formula, with the signs ("+3d4+2").
+    string? MoreDice = null);
 
 public record SessionSpellRef(Guid Id, string Name, string? CatalogKey = null);
 
@@ -1107,8 +1127,6 @@ public record CombatantData(
     bool Disengaged,
     bool Assisted,
     bool Hiding,
-    // It attacked with its main-hand weapon this turn: the off-hand attack may follow.
-    bool OffHandReady,
     // Action Surge taken this turn.
     bool ActionSurged,
     // Unarmed Strikes left from Flurry of Blows.
