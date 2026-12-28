@@ -220,6 +220,33 @@ public class CardStatBlockTests
         }
     }
 
+    // The card's own picture goes with it; one that can't be had doesn't stop the placing.
+    [Theory]
+    [InlineData("upload")]
+    [InlineData("library")]
+    [InlineData("broken")]
+    [InlineData("none")]
+    public async Task A_creature_of_a_card_is_placed_with_the_cards_picture(string kind)
+    {
+        await using var host = await Host(Npc, 1);
+        const string url = "https://art.example/gleb.webp";
+        host.AnswerData("PlaceWorkshopNpc", "{}");
+        if (kind != "none")
+            host.Answer("GetCampaignCard", CardOf(Npc).Replace("\"kind\":\"npc\"", $"\"kind\":\"npc\",\"meta\":{{\"imageId\":\"{Copy}\"}}"));
+        using var drawn = new ImageMagick.MagickImage(ImageMagick.MagickColors.Red, 8, 8);
+        var (mime, data) = kind == "library" ? ("application/vnd.vohnisca.artwork", Guid.Parse(Owner).ToByteArray())
+            : ("image/png", kind == "broken" ? [1, 2, 3] : drawn.ToByteArray(ImageMagick.MagickFormat.Png));
+        host.Answer("GetCampaignImage", $$"""{"image":{"id":"{{Copy}}","mimeType":"{{mime}}","data":"{{Convert.ToBase64String(data)}}"} }""");
+        host.AnswerData("ResolveImage", $$"""{"Data":null,"MimeType":null,"Url":"{{url}}"}""");
+
+        // Whatever the client says of the picture is not listened to.
+        var (status, text, _) = await host.Send(HttpMethod.Post, $"/sessions/{Card}/scene/workshop-npcs", new { cardId = Card, col = 1, row = 1, libraryImageUrl = "https://elsewhere.example/x.png" });
+        Assert.True(status == 200, text);
+        var placed = host.Given("PlaceWorkshopNpc")!;
+        Assert.Equal((kind == "upload", kind == "upload" ? "image/webp" : null, kind == "library" ? url : null),
+            (placed["image"] is not null, (string?)placed["imageContentType"], (string?)placed["libraryImageUrl"]));
+    }
+
     [Fact]
     public async Task A_creature_just_made_is_told_to_the_campaign_before_its_card()
     {

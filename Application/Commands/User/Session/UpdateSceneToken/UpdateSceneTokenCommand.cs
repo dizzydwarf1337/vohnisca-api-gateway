@@ -35,6 +35,8 @@ public class UpdateSceneTokenCommand : UserRequest<SessionSceneData>
     public string? RevealInvisible { get; set; }
     // All of an NPC's attacks (replacing the ones it had).
     public List<CustomAttackData>? Attacks { get; set; }
+    // One more attack, beside the ones it has.
+    public CustomAttackData? NewAttack { get; set; }
     // How many of them one Attack action makes (Multiattack), 1 to 10.
     public int? AttacksPerAction { get; set; }
     // At 0 Hit Points it makes death saves (else it dies, as most monsters do).

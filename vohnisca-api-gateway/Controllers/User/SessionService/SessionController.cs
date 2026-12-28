@@ -1,3 +1,12 @@
+using Application.Commands.User.Session.SetHeroicOnFailure;
+using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.GiveTurn;
+using Application.Commands.User.Session.RestoreTurn;
+using System.Text.Json;
+using Application.Queries.User.Campaign.Card.GetCampaignCard;
+using Application.Queries.User.Campaign.Image.GetCampaignImage;
+using Application.Queries.User.Workshop;
+using vohnisca_api_gateway.Core.Requests;
 using Application.Commands.User.Session.SetBreakableWalls;
 using Application.Commands.User.Session.SetWallPiece;
 using Application.Commands.User.Session.SetObjectToughness;
@@ -19,6 +28,8 @@ using Application.Commands.User.Session.UnlockLock;
 using Application.Commands.User.Session.GatherSpill;
 using Application.Commands.User.Session.IgniteSceneTerrain;
 using Application.Commands.User.Session.SetSceneWalls;
+using Application.Queries.User.Session.GetEffectInfo;
+using Application.Queries.User.Session.GetPartySheet;
 using Application.Queries.User.Session.GetSpellInfo;
 using Application.Queries.User.Session.GetItemInfo;
 using Application.Commands.User.Session.SetLongRest;
@@ -155,6 +166,11 @@ public class SessionController : BaseController
     public Task<IActionResult> GetSession(Guid id)
         => HandleResponse(new GetSessionQuery { SessionId = id });
 
+    [HttpGet]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/sheet")]
+    public Task<IActionResult> GetPartySheet(Guid id, Guid characterId)
+        => HandleResponse(new GetPartySheetQuery { SessionId = id, CharacterId = characterId });
+
     [HttpPost]
     [Route("sessions/{id:guid}/join")]
     public Task<IActionResult> JoinSession(Guid id, JoinSessionCommand command)
@@ -213,6 +229,24 @@ public class SessionController : BaseController
         return HandleResponse(command);
     }
 
+    // When Heroic Inspiration is offered (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/heroic-on-failure")]
+    public Task<IActionResult> SetHeroicOnFailure(Guid id, SetHeroicOnFailureCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // How many spell slots a turn (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/many-slots-a-turn")]
+    public Task<IActionResult> SetManySlotsATurn(Guid id, SetManySlotsATurnCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
     // When legendary actions may be taken (the GM's).
     [HttpPost]
     [Route("sessions/{id:guid}/legendary-by-gm")]
@@ -266,10 +300,37 @@ public class SessionController : BaseController
 
     [HttpPost]
     [Route("sessions/{id:guid}/scene/workshop-npcs")]
-    public Task<IActionResult> PlaceWorkshopNpc(Guid id, PlaceWorkshopNpcCommand command)
+    public async Task<IActionResult> PlaceWorkshopNpc(Guid id, PlaceWorkshopNpcCommand command)
     {
         command.SessionId = id;
-        return HandleResponse(command);
+        (command.Image, command.ImageContentType, command.LibraryImageUrl) = command.CardId is { } card ? await CardPictureAsync(card) : default;
+        return await HandleResponse(command);
+    }
+
+    // The picture the campaign gave its card. None, or one that can't be had: the creature is placed with its own.
+    private async Task<(byte[]? Data, string? Mime, string? Url)> CardPictureAsync(Guid cardId)
+    {
+        try
+        {
+            var card = await Send(new GetCampaignCardQuery { CardId = cardId });
+            if (card.Value?.Meta is not { ValueKind: JsonValueKind.Object } meta || !meta.TryGetProperty("imageId", out var given)
+                || given.ValueKind != JsonValueKind.String || !given.TryGetGuid(out var imageId)) return default;
+            var image = await Send(new GetCampaignImageQuery { ImageId = imageId });
+            if (image.Value is not { } picture) return default;
+            var data = Convert.FromBase64String(picture.Data);
+            if (picture.MimeType != "application/vnd.vohnisca.artwork")
+            {
+                using var stream = new MemoryStream(data);
+                return (await GetFileContent.CompressAsync(stream, picture.MimeType, HttpContext.RequestAborted), "image/webp", null);
+            }
+            if (data.Length != 16) return default;
+            var art = await Send(new ResolveImage { ImageId = new Guid(data), Purpose = "reference" });
+            return art.Value is { Url: { Length: > 0 } url, Data: null } ? (null, null, url) : default;
+        }
+        catch (Exception e) when (e is PictureException or FormatException)
+        {
+            return default;
+        }
     }
 
     [HttpPut]
@@ -288,6 +349,11 @@ public class SessionController : BaseController
         => HandleResponse(new GetSpellInfoQuery { SessionId = id, SpellId = spellId, CharacterId = characterId });
 
     [HttpGet]
+    [Route("sessions/{id:guid}/effects/{sourceId:guid}")]
+    public Task<IActionResult> GetEffectInfo(Guid id, Guid sourceId)
+        => HandleResponse(new GetEffectInfoQuery { SessionId = id, SourceId = sourceId });
+
+    [HttpGet]
     [Route("sessions/{id:guid}/items/{itemId:guid}")]
     public Task<IActionResult> GetItemInfo(Guid id, Guid itemId)
         => HandleResponse(new GetItemInfoQuery { SessionId = id, ItemId = itemId });
@@ -296,7 +362,7 @@ public class SessionController : BaseController
     [HttpPut]
     [Route("sessions/{id:guid}/scene")]
     public async Task<IActionResult> SetScene(Guid id, [FromForm] string? name, [FromForm] int cols, [FromForm] int rows,
-        [FromForm] bool fog, [FromForm] IFormFile? file)
+        [FromForm] bool fog, [FromForm] IFormFile? file, [FromForm] bool keepImage = false)
     {
         var (bytes, contentType, url) = await PictureAsync(file, "reference");
 
@@ -310,6 +376,7 @@ public class SessionController : BaseController
             Image = bytes,
             ImageContentType = contentType,
             LibraryImageUrl = url,
+            KeepImage = keepImage,
         });
     }
 
@@ -751,6 +818,24 @@ public class SessionController : BaseController
     [HttpPost]
     [Route("sessions/{id:guid}/combat/end-turn")]
     public Task<IActionResult> EndTurn(Guid id, EndTurnCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // The turn to a combatant out of the order (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/combat/give-turn")]
+    public Task<IActionResult> GiveTurn(Guid id, GiveTurnCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // What a combatant has spent of its turn, back (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/combat/restore-turn")]
+    public Task<IActionResult> RestoreTurn(Guid id, RestoreTurnCommand command)
     {
         command.SessionId = id;
         return HandleResponse(command);
