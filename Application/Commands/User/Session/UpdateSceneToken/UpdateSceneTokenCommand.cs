@@ -23,6 +23,8 @@ public class UpdateSceneTokenCommand : UserRequest<SessionSceneData>
     // Saving throw bonuses by ability ("dexterity": 2); the NPC's conditions ("prone"...).
     public Dictionary<string, int>? Saves { get; set; }
     public List<string>? Conditions { get; set; }
+    // The NPC's levels of Exhaustion, 0 to 6 (its conditions name it once).
+    public int? Exhaustion { get; set; }
     // Damage types ("fire"...) it resists, ignores, takes double; conditions it can't have.
     public List<string>? Resistances { get; set; }
     public List<string>? Immunities { get; set; }
