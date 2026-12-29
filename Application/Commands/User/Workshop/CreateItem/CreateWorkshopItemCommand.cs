@@ -29,6 +29,8 @@ public class CreateWorkshopItemCommand : UserRequest<CreatedContent>
     public int? PackSize { get; set; }
     // Pints of drinking water it holds; 0: none.
     public int? WaterPints { get; set; }
+    // The light it sheds while lit; 0 and 0: none.
+    public ItemLightData? Light { get; set; }
     // "wondrous", "potion"... (the workshop's to check); left out: gear, or what the record is.
     public string? CatalogCategory { get; set; }
     // Raw property names ("Consumable", "Glowing"), as the workshop's enum spells them.

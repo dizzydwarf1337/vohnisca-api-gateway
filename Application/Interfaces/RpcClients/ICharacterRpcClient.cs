@@ -564,7 +564,10 @@ public record ItemDetail(
     // For ExpectedRevision of an edit.
     long? Revision = null,
     // Pints of drinking water it holds.
-    int? WaterPints = null);
+    int? WaterPints = null,
+    // The light it sheds while lit.
+    ItemLightData? Light = null);
+public record ItemLightData(int BrightFeet, int DimFeet);
 public record ItemNamedRef(Guid Id, string Name, string? CatalogKey = null);
 public record ItemWeaponData(
     string DamageDice, string DamageType, string? VersatileDice, List<string> Properties, int? RangeNormal, int? RangeLong,
