@@ -199,6 +199,7 @@
     "pactBladeRows": "CatalogRef",
     "passivePerception": "",
     "preparation": "CharacterView.PrepClass",
+    "proficiencies": "",
     "remedies": "Remedies.View",
     "resources": "CharacterView.ResourceRow",
     "restChoices": "CharacterView.RestChoiceRow",
@@ -675,6 +676,7 @@
     "readyMoveName": "",
     "secondTurnAt": "",
     "servantInteraction": "",
+    "spares": "",
     "speed": "",
     "tokenId": ""
   },
@@ -1808,6 +1810,7 @@
     "cover": "",
     "defenses": "SceneView.DefensesView",
     "entity": "SceneView.TokenEntityView",
+    "exhaustion": "",
     "form": "SceneView.FormView",
     "freePlacement": "",
     "frightenedOf": "",

@@ -472,7 +472,9 @@ public record SessionCharacterData(
     // What it is always able to: its languages, senses (feet), breath under water and the features that work by themselves.
     SessionTraitsData? Traits = null,
     // What it adds to each check, by the name it is rolled by ("skill:Stealth", "save:Wisdom", "tool:ThievesTools").
-    Dictionary<string, int>? CheckModifiers = null);
+    Dictionary<string, int>? CheckModifiers = null,
+    // The skills and tools it is proficient in: what it may help another's check with.
+    List<string>? Proficiencies = null);
 
 public record SessionTraitsData(List<string> Languages, Dictionary<string, int> Senses, bool BreathesWater, List<SessionTraitData> Features);
 
@@ -981,7 +983,9 @@ public record SceneTokenData(
     // The GM's alone: the campaign card an NPC was placed from, to mark its defeat on.
     Guid? CardId = null,
     // What an NPC has on it: the GM's always, everyone's of its dead body.
-    TokenLootData? Loot = null);
+    TokenLootData? Loot = null,
+    // An NPC's levels of Exhaustion.
+    int Exhaustion = 0);
 
 public record TokenChoiceData(Guid Key, string Label, List<TokenChoiceAnswerData> Answers, int? Value = null);
 public record TokenChoiceAnswerData(int Value, string Name);
@@ -1154,7 +1158,9 @@ public record CombatantData(
     int? SecondTurnAt = null,
     string? CatalogKey = null, int? NameNumber = null, string? ReadyMoveCatalogKey = null,
     // This turn: the main hand struck in the Attack action; the extra attack of the Light property is made.
-    bool MainHandAttacked = false, bool LightAttackMade = false);
+    bool MainHandAttacked = false, bool LightAttackMade = false,
+    // Its melee attacks knock out instead of bringing to 0 Hit Points.
+    bool Spares = false);
 
 // "attack" (a handling of the Attack action under way) | "free" (the turn's free interaction) | "utilize" | "none".
 public record GearCostData(string Weapon, string Object, string Shield, bool AttackCanBegin, int WeaponHandlingsLeft);
