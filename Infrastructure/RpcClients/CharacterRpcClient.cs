@@ -26,6 +26,7 @@ using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.RevokeCharacterShare;
 using Application.Commands.User.Character.SetCharacterAbilityScores;
 using Application.Commands.User.Character.ShareCharacter;
+using Application.Commands.User.Character.UndoLevel;
 using Application.Commands.User.Character.UnequipItem;
 using Application.Commands.User.Character.UnlearnSpell;
 using Application.Commands.User.Character.UnprepareSpell;
@@ -80,6 +81,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
 
     public Task<RpcResult<bool>> LevelUpCharacter(LevelUpCharacterCommand request, string token)
         => SendCommand("LevelUpCharacter", request, token);
+
+    public Task<RpcResult<bool>> UndoLevel(UndoLevelCommand request, string token)
+        => SendCommand("UndoLevel", request, token);
 
     public Task<RpcResult<bool>> ApplyAbilityScoreImprovement(ApplyAbilityScoreImprovementCommand request, string token)
         => SendCommand("ApplyAbilityScoreImprovement", request, token);

@@ -150,6 +150,19 @@ public class ErrorCodesTests
         Assert.Equal(("Choose a feat", JsonValueKind.Null), (old.GetProperty("error").GetString(), old.GetProperty("errorData").ValueKind));
     }
 
+    // The level undone is the one the person saw: sent again, it undoes no other.
+    [Fact]
+    public async Task Undoing_a_level_names_the_character_and_the_level()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("UndoLevel", "{}");
+
+        var answer = await host.Send(HttpMethod.Post, $"/characters/{Id}/undo-level", new { level = 4 });
+
+        Assert.Equal(200, answer.Status);
+        Assert.Equal((Id.ToString(), 4), (host.Given("UndoLevel")!["characterId"]!.GetValue<string>(), host.Given("UndoLevel")!["level"]!.GetValue<int>()));
+    }
+
     // A command held for Heroic Inspiration is answered 202 and not done.
     [Fact]
     public async Task What_the_table_holds_keeps_its_code_under_202()
