@@ -15,6 +15,10 @@
     "catalogKey": "",
     "name": ""
   },
+  "CharacterDraft": {
+    "data": "",
+    "id": ""
+  },
   "ChoiceDescriptor": {
     "choiceCatalogKey": "",
     "choiceQualified": "QualifiedName",

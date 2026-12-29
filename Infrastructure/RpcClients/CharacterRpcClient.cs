@@ -49,6 +49,15 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<CreateCharacterData>> CreateCharacter(CreateCharacterCommand request, string token)
         => SendData<CreateCharacterData>("CreateCharacter", request, token);
 
+    public Task<RpcResult<List<CharacterDraftRow>>> ListCharacterDrafts(string token)
+        => SendData<List<CharacterDraftRow>>("ListCharacterDrafts", new { }, token);
+
+    public Task<RpcResult<bool>> SaveCharacterDraft(Guid draftId, string data, string token)
+        => SendCommand("SaveCharacterDraft", new { DraftId = draftId, Data = data }, token);
+
+    public Task<RpcResult<bool>> DeleteCharacterDraft(Guid draftId, string token)
+        => SendCommand("DeleteCharacterDraft", new { DraftId = draftId }, token);
+
     public Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token)
         => SendCommand("DeleteCharacter", request, token);
 

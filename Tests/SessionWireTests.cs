@@ -26,6 +26,7 @@ public class SessionWireTests
     {
         ["GetCharacterByIdQuery.Result"] = typeof(CharacterSheetData), ["GetCharacterProgressionQuery.Result"] = typeof(CharacterProgressionData),
         ["PaginationResponse`1"] = typeof(PaginationResponse<CharacterListRow>), ["GetSharedCharactersListQuery.Row"] = typeof(SharedCharacterRow),
+        ["CharacterDraft"] = typeof(CharacterDraftRow),
         ["GetCharacterSharesQuery.Row"] = typeof(CharacterShareRow), ["ChoiceDescriptor"] = typeof(CreationChoiceRow), ["GetLevelUpPreviewQuery.Result"] = typeof(LevelUpPreviewData),
         ["GetLearnableSpellsQuery.ClassRow"] = typeof(LearnableSpellClassRow), ["SpellDetails"] = typeof(CatalogSpellInfo), ["ItemDetails"] = typeof(CatalogItemInfo),
         ["GetInstanceChargesQuery.Result"] = typeof(InstanceChargesData),

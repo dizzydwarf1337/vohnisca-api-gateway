@@ -42,6 +42,9 @@ public interface ICharacterRpcClient
 {
     // Characters
     Task<RpcResult<CreateCharacterData>> CreateCharacter(CreateCharacterCommand request, string token);
+    Task<RpcResult<List<CharacterDraftRow>>> ListCharacterDrafts(string token);
+    Task<RpcResult<bool>> SaveCharacterDraft(Guid draftId, string data, string token);
+    Task<RpcResult<bool>> DeleteCharacterDraft(Guid draftId, string token);
     Task<RpcResult<bool>> DeleteCharacter(DeleteCharacterCommand request, string token);
     Task<RpcResult<bool>> UpdateCharacter(UpdateCharacterCommand request, string token);
     Task<RpcResult<CharacterCampaignMembership>> RequestCharacterCampaignMembership(Guid characterId, Guid campaignId,
@@ -128,6 +131,7 @@ public record CatalogItemDto(Guid Id, string Name, string Description, double We
 
 // ---- Characters ----
 public record CreateCharacterData(Guid Id);
+public record CharacterDraftRow(Guid Id, string Data);
 
 public record CharRaceRef(Guid Id, string Name, string? CatalogKey = null);
 public record CharBackgroundRef(Guid Id, string Name, string? CatalogKey = null);
