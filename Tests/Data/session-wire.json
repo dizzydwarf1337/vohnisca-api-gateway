@@ -975,6 +975,7 @@
     "saveAdvantage": "",
     "saveAdvantageAgainst": "",
     "saveAdvantageBy": "",
+    "saveAdvantageByAgainst": "",
     "saveAdvantageFrom": "",
     "saveBonus": "",
     "saveBonuses": "",
@@ -1082,6 +1083,12 @@
     "ac": "",
     "hp": "",
     "immunities": ""
+  },
+  "LimbsSpec": {
+    "losesAt": "",
+    "perDay": "",
+    "statBlock": "",
+    "type": ""
   },
   "LockSpec": {
     "dcBonus": "",
@@ -1272,6 +1279,7 @@
     "endsWith": "",
     "endsWithoutComponent": "",
     "extendedBy": "EventSpec",
+    "extendsSummon": "",
     "heads": "HeadsSpec",
     "holder": "",
     "hooks": "HookSpec",
@@ -1279,6 +1287,7 @@
     "inHand": "",
     "lastsAttacks": "",
     "lifetime": "LifetimeSpec",
+    "limbs": "LimbsSpec",
     "marksItem": "",
     "modifiers": "Modifier",
     "onEnd": "OperationSpec",
@@ -1302,6 +1311,7 @@
     "entity": "EntitySpec",
     "event": "EventOperationSpec",
     "forfeits": "",
+    "givenBy": "",
     "grant": "ItemGrantSpec",
     "grapple": "GrappleSpec",
     "id": "",
@@ -1494,6 +1504,7 @@
     "check": "RemedyCheck",
     "cost": "",
     "destroysItem": "",
+    "endsSpell": "",
     "failedFor": "SpellDuration",
     "feet": "",
     "harms": "RemedyHarm",
@@ -1528,6 +1539,7 @@
   "RevealSpec": {
     "feet": "",
     "kind": "",
+    "named": "",
     "types": "",
     "what": ""
   },
@@ -1660,7 +1672,8 @@
     "look": "",
     "maxHp": "",
     "opened": "",
-    "pile": ""
+    "pile": "",
+    "threshold": ""
   },
   "SceneView.DefensesView": {
     "conditionImmunities": "",
@@ -1681,7 +1694,8 @@
     "maxHp": "",
     "open": "",
     "row": "",
-    "side": ""
+    "side": "",
+    "threshold": ""
   },
   "SceneView.EffectRow": {
     "catalogKey": "",
@@ -1840,12 +1854,15 @@
     "plane": "",
     "quantity": "",
     "refId": "",
+    "reined": "",
     "returnOffer": "PlaneReturnOffer",
     "revealInvisible": "",
+    "riding": "",
     "row": "",
     "sheet": "SceneView.TokenSheet",
     "sheetShown": "",
     "size": "",
+    "space": "",
     "speed": "",
     "stores": "SpellStore",
     "submerged": "",
@@ -1862,7 +1879,8 @@
     "hp": "",
     "id": "",
     "maxHp": "",
-    "row": ""
+    "row": "",
+    "threshold": ""
   },
   "SceneVision": {
     "auto": "",
@@ -2276,6 +2294,7 @@
     "figure": "",
     "fog": "",
     "gas": "",
+    "goesWithCaster": "",
     "grows": "",
     "halfCoverForCaster": "",
     "halfOnSave": "",
@@ -2288,6 +2307,7 @@
     "keepsCondition": "",
     "keepsIn": "",
     "lays": "ZoneLasting",
+    "leashFeet": "",
     "lift": "LiftSpec",
     "lightBeyond": "",
     "lightDim": "",
@@ -2323,6 +2343,7 @@
     "stops": "",
     "stopsMissiles": "",
     "sunlight": "",
+    "swim": "ZoneSwimming",
     "triggerAnswers": "StoredAnswer",
     "triggerBurst": "",
     "triggerSpell": "",
@@ -2442,6 +2463,7 @@
     "inAir": "",
     "keepsIn": "",
     "lasts": "SpellDuration",
+    "leashFeet": "",
     "light": "Modifier",
     "lightBeyond": "",
     "material": "",
@@ -2459,6 +2481,7 @@
     "spares": "",
     "stages": "ZoneStage",
     "stopsMissiles": "",
+    "swim": "",
     "terrain": "",
     "triggerBurst": "",
     "triggerCasts": "StoredSpellSpec",
@@ -2477,5 +2500,9 @@
     "terrain": "",
     "through": "",
     "turn": ""
+  },
+  "ZoneSwimming": {
+    "dc": "",
+    "kind": ""
   }
 }

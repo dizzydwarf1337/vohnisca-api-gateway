@@ -822,7 +822,7 @@ public record SceneData(
 public record SceneSourceData(Guid MapId, string MapName, Guid LevelId, string LevelName);
 
 // A breakable wall square: Ac only for the GM; Hidden: the players don't know of it; Broken: a gap now.
-public record SceneWallPieceData(Guid Id, int Col, int Row, int? Ac, int Hp, int MaxHp, bool Hidden, bool Broken);
+public record SceneWallPieceData(Guid Id, int Col, int Row, int? Ac, int Hp, int MaxHp, bool Hidden, bool Broken, int? Threshold = null);
 
 // A lock: its DCs (pick, force) and key only for the GM.
 public record SceneLockData(bool Locked, int? Dc, int? BreakDc, Guid? KeyItemId, string? KeyName, string? KeyCatalogKey = null);
@@ -832,14 +832,14 @@ public record SceneLockData(bool Locked, int? Dc, int? BreakDc, Guid? KeyItemId,
 public record SceneDoorData(Guid Id, int Col, int Row, bool Open, bool Broken, SceneLockData? Lock, int? Ac = null, int Hp = 0, int MaxHp = 0,
     string? Side = null, string Material = "wood",
     // "double" | "portcullis" (barred, seen through) | "secret"; Hidden: a secret door only the GM knows of.
-    string? Kind = null, bool Hidden = false);
+    string? Kind = null, bool Hidden = false, int? Threshold = null);
 
 // A container (a chest, a pile): what's in it (for players once someone opened it).
 public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null, string? CatalogKey = null);
 
 public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0,
     // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest).
-    string? Look = null);
+    string? Look = null, int? Threshold = null);
 
 // Contents: for the players once someone searched the body.
 public record TokenLootData(List<ContainedItemData>? Contents, bool Searched);
@@ -973,6 +973,8 @@ public record SceneTokenData(
     bool Touchable = false, int? ThrowFeet = null, TokenDefensesData? Defenses = null,
     // The creature from whose space it may cast now (CastInputCommand.FromLinked: Gaze of Two Minds).
     Guid? CastsFrom = null,
+    // The creature it rides, whose space it takes up; Reined: it carries a rider on whose turn it moves.
+    Guid? Riding = null, int? Space = null, bool Reined = false,
     // What of its a spell can be cast into by whoever touches it (CastSpellCommand.StoreIn).
     List<SpellStoreData>? Stores = null,
     // The GM's alone: what the statblock leaves to them once (Draconic Origin); Value null: not picked yet.
