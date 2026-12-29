@@ -261,6 +261,7 @@
     "temporaryHitPoints": "",
     "toolProficiencies": "",
     "totalLevel": "",
+    "undoableLevel": "",
     "version": "",
     "weaponMasteries": "",
     "weaponMasteryRefs": "GetCharacterByIdQuery.WeaponMasteryRef",

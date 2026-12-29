@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- `POST characters/{id}/undo-level` (`level` - какой уровень отменяется, последний) и `undoableLevel` на листе персонажа.
 - `waterPints` у предмета мастерской - сколько пинт воды он вмещает; `0` в форме убирает.
 - Стол: голод и жажда - `POST sessions/{id}/needs`, `POST sessions/{id}/characters/{cid}/portions`, `needs` у сессии и участника.
 - Стол: `threshold` у дверей, стен и сундуков и в `scene/objects/{targetId}/toughness` - порог урона.

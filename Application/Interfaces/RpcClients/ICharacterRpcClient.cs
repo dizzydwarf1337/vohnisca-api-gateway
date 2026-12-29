@@ -23,6 +23,7 @@ using Application.Commands.User.Character.SpendCharacterMoney;
 using Application.Commands.User.Character.RevokeCharacterShare;
 using Application.Commands.User.Character.SetCharacterAbilityScores;
 using Application.Commands.User.Character.ShareCharacter;
+using Application.Commands.User.Character.UndoLevel;
 using Application.Commands.User.Character.UnequipItem;
 using Application.Commands.User.Character.UnlearnSpell;
 using Application.Commands.User.Character.UnprepareSpell;
@@ -67,6 +68,7 @@ public interface ICharacterRpcClient
     Task<RpcResult<bool>> AddClassToCharacter(AddClassToCharacterCommand request, string token);
     Task<RpcResult<bool>> ChooseSubclass(ChooseSubclassCommand request, string token);
     Task<RpcResult<bool>> LevelUpCharacter(LevelUpCharacterCommand request, string token);
+    Task<RpcResult<bool>> UndoLevel(UndoLevelCommand request, string token);
     Task<RpcResult<bool>> ApplyAbilityScoreImprovement(ApplyAbilityScoreImprovementCommand request, string token);
     Task<RpcResult<bool>> AddFeatureToCharacter(AddFeatureToCharacterCommand request, string token);
     Task<RpcResult<bool>> ChangeCharacterSubRace(ChangeCharacterSubRaceCommand request, string token);
@@ -295,7 +297,9 @@ public record CharacterSheetData(
     List<CatalogNameRef>? WeaponMasteryRefs = null,
     MessageData? ArmorClassSourceMessage = null,
     List<CrowdedPlaceData>? CrowdedPlaces = null,
-    TokenDefensesData? Defenses = null)
+    TokenDefensesData? Defenses = null,
+    // The level that can be undone now, its last (null: none).
+    int? UndoableLevel = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&

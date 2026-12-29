@@ -14,6 +14,7 @@ using Application.Commands.User.Character.DeleteCharacter;
 using Application.Commands.User.Character.EquipItem;
 using Application.Commands.User.Character.LearnSpell;
 using Application.Commands.User.Character.LevelUpCharacter;
+using Application.Commands.User.Character.UndoLevel;
 using Application.Commands.User.Character.PrepareSpell;
 using Application.Commands.User.Character.RemoveItemFromCharacter;
 using Application.Commands.User.Character.RevokeCharacterShare;
@@ -182,6 +183,13 @@ public class CharacterController : BaseController
 
     [HttpPost("{id:guid}/level-up")]
     public Task<IActionResult> LevelUp(Guid id, LevelUpCharacterCommand command)
+    {
+        command.CharacterId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpPost("{id:guid}/undo-level")]
+    public Task<IActionResult> UndoLevel(Guid id, UndoLevelCommand command)
     {
         command.CharacterId = id;
         return HandleResponse(command);
