@@ -31,6 +31,7 @@ using Application.Core.Responses;
 
 using Application.Queries.User.Character.GetCreationOptions;
 using Application.Queries.User.Character.GetLevelUpOptions;
+using Application.Queries.User.Workshop.NpcSheetDraft;
 
 namespace Application.Interfaces.RpcClients;
 
@@ -53,6 +54,8 @@ public interface ICharacterRpcClient
     Task<RpcResult<List<CreationChoiceRow>>> GetCreationOptions(GetCreationOptionsQuery request, string token);
     Task<RpcResult<LevelUpPreviewData>> GetLevelUpPreview(GetLevelUpPreviewQuery request, string token);
     Task<RpcResult<List<CreationChoiceRow>>> GetLevelUpOptions(GetLevelUpOptionsQuery request, string token);
+    Task<RpcResult<List<CreationChoiceRow>>> GetNpcSheetLevelOptions(GetNpcSheetLevelOptionsQuery request, string token);
+    Task<RpcResult<NpcSheetData>> GetNpcSheet(System.Text.Json.JsonElement draft, string token);
 
     // What the hero adds to a d20 when they haggle; the caller's own hero only.
     Task<RpcResult<CheckBonusData>> GetHaggleBonus(Guid characterId, string token);

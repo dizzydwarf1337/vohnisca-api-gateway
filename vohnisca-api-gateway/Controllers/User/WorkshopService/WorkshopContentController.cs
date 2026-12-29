@@ -25,6 +25,7 @@ using Application.Queries.User.Workshop.GetWorkshopMapLevel;
 using Application.Queries.User.Workshop.ListWorkshopNpcs;
 using Application.Queries.User.Workshop.GetWorkshopNpc;
 using Application.Queries.User.Workshop.RollNpcDraft;
+using Application.Queries.User.Workshop.NpcSheetDraft;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Mvc;
@@ -167,6 +168,18 @@ public class NpcController : BaseController
     // { classId, level, subclassId?, raceId?, abilityScores? }
     [HttpPost("drafts/class")]
     public Task<IActionResult> DraftByClass([FromBody] JsonObject body) => StatBlock("DraftNpcByClass", body);
+
+    // { draft }: an NPC made as a character: what a new character is made of (POST /characters) and levels: [{ classId, choices }].
+    [HttpPost("drafts/character")]
+    public Task<IActionResult> DraftSheet([FromBody] DraftNpcSheetQuery query)
+    {
+        query.Locale = Locale;
+        return HandleResponse(query);
+    }
+
+    // { draft, classId, choices }: what its next level asks.
+    [HttpPost("drafts/character/level-options")]
+    public Task<IActionResult> DraftSheetLevel([FromBody] GetNpcSheetLevelOptionsQuery query) => HandleResponse(query);
 
     // { cr?, role?, creatureType?, filled? }
     [HttpPost("drafts/random")]
