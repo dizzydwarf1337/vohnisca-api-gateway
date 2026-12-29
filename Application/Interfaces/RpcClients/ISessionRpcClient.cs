@@ -663,7 +663,9 @@ public record AttackOptionData(
     string? Mastery = null, List<string>? Masteries = null,
     string? CatalogKey = null, QualifiedNameData? Qualified = null,
     // The rest of the damage's formula, with the signs ("+3d4+2").
-    string? MoreDice = null);
+    string? MoreDice = null,
+    // Feet farther its owner reaches with it on its own turn.
+    int ReachOnTurn = 0);
 
 public record SessionSpellRef(Guid Id, string Name, string? CatalogKey = null);
 
