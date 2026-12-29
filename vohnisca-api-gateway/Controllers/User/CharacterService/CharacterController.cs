@@ -11,6 +11,8 @@ using Application.Commands.User.Character.ChangeCharacterSubRace;
 using Application.Commands.User.Character.ChooseSubclass;
 using Application.Commands.User.Character.CreateCharacter;
 using Application.Commands.User.Character.DeleteCharacter;
+using Application.Commands.User.Character.DeleteCharacterDraft;
+using Application.Commands.User.Character.SaveCharacterDraft;
 using Application.Commands.User.Character.EquipItem;
 using Application.Commands.User.Character.LearnSpell;
 using Application.Commands.User.Character.LevelUpCharacter;
@@ -35,6 +37,7 @@ using Application.Queries.User.Character.GetLevelUpOptions;
 using Application.Queries.User.Character.GetLearnableSpells;
 using Application.Queries.User.Character.GetRestSwaps;
 using Application.Queries.User.Character.GetSharedCharactersList;
+using Application.Queries.User.Character.ListCharacterDrafts;
 using Application.Queries.User.Character.ListCharacters;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
@@ -56,6 +59,22 @@ public class CharacterController : BaseController
     [HttpGet("shared")]
     public Task<IActionResult> GetSharedCharacters()
         => HandleResponse(new GetSharedCharactersListQuery());
+
+    // Characters begun in the creator and not created yet; the client gives a new one its id.
+    [HttpGet("drafts")]
+    public Task<IActionResult> ListDrafts()
+        => HandleResponse(new ListCharacterDraftsQuery());
+
+    [HttpPut("drafts/{id:guid}")]
+    public Task<IActionResult> SaveDraft(Guid id, SaveCharacterDraftCommand command)
+    {
+        command.DraftId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete("drafts/{id:guid}")]
+    public Task<IActionResult> DeleteDraft(Guid id)
+        => HandleResponse(new DeleteCharacterDraftCommand { DraftId = id });
 
     [HttpGet("{id:guid}")]
     public Task<IActionResult> GetCharacter(Guid id)
