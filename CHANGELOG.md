@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 ### Added
+- Стол: `threshold` у дверей, стен и сундуков и в `scene/objects/{targetId}/toughness` - порог урона.
+- Стол: `riding`, `space`, `reined` у токена и действия `mount`, `dismount` - верховая езда.
 - Уровень персонажа: выборы `swap:…:out` и `swap:…:in` - сменить боевой стиль, арканум или заговор умения.
 - Стол: `exhaustion` у токена и в `PUT sessions/{id}/scene/tokens/{tokenId}` - уровни истощения НПС; `spares` у участника боя и
   действие `spare` - атаки не убивают; `proficiencies` у персонажа - чем он владеет, `choice` у `help` - с чем помогает.

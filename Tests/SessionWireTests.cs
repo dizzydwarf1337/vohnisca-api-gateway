@@ -54,9 +54,9 @@ public class SessionWireTests
         ["ZoneEffect"] = """
                 alert alertTable antimagic antimagicImmune asks asksKey aura barrier barsGaseous becomes blocksSight breaksConcentration burnsAway
                 conditionHeld costTowardCaster cover damagePool difficultForEnemiesOnly dimOnly dispelsDarkness disperses enclosure endsCasterOutside endsForm endsOnLeaving entrySave
-                fog gas grows halfCoverForCaster harms hitsObjects hold carriesHeld holdsOne immobile inAir keepsCondition keepsIn lays lift lightBeyond
-                lightDim marksSaved maxSize near noRangedWeaponAttacks occupantHeld ofForce onCasterTurnEnd onCasterTurnStart onSpellEnd
-                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs seesOut sparesCaster spellLevel staticOccupants stopsMissiles sunlight
+                fog gas goesWithCaster grows halfCoverForCaster harms hitsObjects hold carriesHeld holdsOne immobile inAir keepsCondition keepsIn lays lift lightBeyond
+                leashFeet lightDim marksSaved maxSize near noRangedWeaponAttacks occupantHeld ofForce onCasterTurnEnd onCasterTurnStart onSpellEnd
+                onlyEnemies onlyTypes pushFeet reachesEthereal savedFor savesAs seesOut sparesCaster spellLevel staticOccupants stopsMissiles sunlight swim
                 triggerBurst triggerAnswers triggerSpell undispellable undispellableOnceKept unless untilNextCommand wardsBothWays wardsDoors wardsSpells wardsTeleport wardsTeleportOf
                 """,
         // The wall's numbers: each section comes with its own Hit Points.
