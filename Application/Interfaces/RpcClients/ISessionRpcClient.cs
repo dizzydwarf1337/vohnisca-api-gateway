@@ -343,7 +343,9 @@ public record LoadData(double Weight, double Capacity, double DragLimit, string 
 // ItemId: the inventory row (an instance) or a bond's instance; Attune false: ending the bond.
 public record RestFocusData(Guid ItemId, bool Attune);
 
-public record InfluenceAttemptData(Guid Id, Guid ActorTokenId, Guid? CharacterId, Guid TargetTokenId, string Skill, string Request);
+// FeatureId: whether the creature is willing to have that feature used on it, not Influence; Request is then its name.
+public record InfluenceAttemptData(Guid Id, Guid ActorTokenId, Guid? CharacterId, Guid TargetTokenId, string Skill, string Request,
+    Guid? FeatureId = null, string? FeatureCatalogKey = null);
 
 // Kind: "spell" | "condition" | "wake"; EndsAt: in game seconds.
 public record SessionClockData(double Seconds, DateTime? At, double Scale, List<SessionTimerData> Timers);

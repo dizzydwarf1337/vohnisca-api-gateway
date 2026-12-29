@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- Стол: `featureId` и `featureCatalogKey` у запроса влияния - умение ждёт согласия цели, ответ `willing` или `unwilling`.
 - `POST characters/{id}/undo-level` (`level` - какой уровень отменяется, последний) и `undoableLevel` на листе персонажа.
 - `waterPints` у предмета мастерской - сколько пинт воды он вмещает; `0` в форме убирает.
 - Стол: голод и жажда - `POST sessions/{id}/needs`, `POST sessions/{id}/characters/{cid}/portions`, `needs` у сессии и участника.

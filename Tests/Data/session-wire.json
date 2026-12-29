@@ -873,14 +873,6 @@
     "thisItem": "",
     "untilCounterMax": ""
   },
-  "InfluenceAttempt": {
-    "actorTokenId": "",
-    "characterId": "",
-    "id": "",
-    "request": "",
-    "skill": "",
-    "targetTokenId": ""
-  },
   "ItemBuff": {
     "acBonus": "",
     "actionOrBonus": "",
@@ -984,6 +976,7 @@
     "saveDisadvantage": "",
     "seenThrough": "",
     "senses": "",
+    "sensesFarther": "",
     "sensesThrough": "SensesLink",
     "setsAbility": "",
     "shownToCaster": "",
@@ -1372,6 +1365,7 @@
     "legacyFeature": "",
     "minSlot": "",
     "modifiers": "Modifier",
+    "operation": "",
     "overrides": "StatOverride",
     "pay": "PaySpec",
     "preparedSpells": "OptionSpells",
@@ -1977,7 +1971,7 @@
     "helped": "",
     "heroicOnFailure": "",
     "id": "",
-    "influences": "InfluenceAttempt",
+    "influences": "SessionView.InfluenceView",
     "joinable": "",
     "legendaryByGm": "",
     "log": "SessionView.LogView",
@@ -2028,6 +2022,16 @@
     "terms": "DiceTerm",
     "total": "",
     "waiting": ""
+  },
+  "SessionView.InfluenceView": {
+    "actorTokenId": "",
+    "characterId": "",
+    "featureCatalogKey": "",
+    "featureId": "",
+    "id": "",
+    "request": "",
+    "skill": "",
+    "targetTokenId": ""
   },
   "SessionView.LogView": {
     "at": "",
@@ -2219,6 +2223,7 @@
   },
   "TargetSpec": {
     "area": "AreaSpec",
+    "asksConsent": "",
     "chainFeet": "",
     "chainFirstSeen": "",
     "count": "Amount",
