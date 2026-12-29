@@ -164,7 +164,9 @@ public record SheetAbilityRow(
     int SavingThrowModifier,
     SheetSkillRow[] Skills);
 public record SheetFeatureRow(Guid Id, string Name, string Type, string Source = "", string Description = "",
-    string? CatalogKey = null, string? SourceCatalogKey = null, int? SourceLevel = null, QualifiedNameData? Qualified = null);
+    string? CatalogKey = null, string? SourceCatalogKey = null, int? SourceLevel = null, QualifiedNameData? Qualified = null,
+    // The feature that gave this feat (the class's Fighting Style).
+    Guid? GivenBy = null);
 
 // A class feature's uses or numbers (Rage 3 / 3 each long rest; the Martial Arts die).
 public record SheetResourceRow(string Type, string Name, int Current, int Max, string Recharge, string? Die, string? Back = null,
@@ -224,7 +226,10 @@ public record SheetItemRow(
     string? ItemType = null,
     string? CatalogKey = null,
     // What it is isn't known yet; TakenOff: it left its slot, being another kind of thing now.
-    bool Unidentified = false, bool TakenOff = false);
+    bool Unidentified = false, bool TakenOff = false,
+    // What it is to whoever puts it on ("weapon", "armor", "shield", "gear"), where it is worn now and what it asks of the hands;
+    // Focus: "held" or "worn" when it is a spellcasting focus.
+    string? Kind = null, List<string>? Slots = null, bool Light = false, bool TwoHanded = false, bool Wearable = false, string? Focus = null);
 // More worn on a part of the body ("neck", "ring") than it usually takes: a warning.
 public record CrowdedPlaceData(string Place, int Worn, int Usual);
 // I-08: an instance's charges and its item's rule. Inert: its magic is gone; Uses: what they're spent on and what that
@@ -614,12 +619,16 @@ public record LevelChange(int Before, int After);
 public record LevelFeatureGain(string Name, string Description, string? CatalogKey = null);
 public record LevelCastingChange(string ClassName, LevelChange Cantrips, LevelChange Prepared, Dictionary<int, LevelChange> Slots, string? ClassCatalogKey = null);
 public record LevelResourceChange(string Name, LevelChange Max, string? Die, string? Type = null);
+// The level's Hit Point Die and Constitution modifier; Roll: the die is to be rolled, and the maximum comes to between these.
+public record LevelHitPointGain(string Die, int ConstitutionModifier, LevelRollRange? Roll = null);
+public record LevelRollRange(int Least, int Most);
 public record LevelUpPreviewData(
     string ClassName, LevelChange ClassLevel, LevelChange HitPoints, LevelChange ProficiencyBonus, LevelChange AttacksPerAction,
     LevelChange WeaponMasteries, List<LevelFeatureGain> Features, List<LevelCastingChange> Spellcasting, List<LevelResourceChange> Resources, string? Error,
     string? ClassCatalogKey = null,
     // Error with its code and args.
-    System.Text.Json.JsonElement? ErrorData = null);
+    System.Text.Json.JsonElement? ErrorData = null,
+    LevelHitPointGain? HitPointGain = null);
 
 // A spell's and an item's details for a window (the sheet, choosing spells, creation).
 public record CatalogSpellInfo(

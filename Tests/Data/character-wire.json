@@ -131,6 +131,7 @@
   "GetCharacterByIdQuery.FeatureRow": {
     "catalogKey": "",
     "description": "",
+    "givenBy": "",
     "id": "",
     "name": "",
     "qualified": "QualifiedName",
@@ -150,20 +151,26 @@
     "cursed": "",
     "description": "",
     "effectsActive": "",
+    "focus": "",
     "imagePath": "",
     "instanceId": "",
     "isAttuned": "",
     "isEquipped": "",
     "itemId": "",
     "itemType": "",
+    "kind": "",
+    "light": "",
     "name": "",
     "quantity": "",
     "rarity": "",
     "requiresAttunement": "",
+    "slots": "",
     "takenOff": "",
+    "twoHanded": "",
     "unidentified": "",
     "unresolved": "",
     "valueInCopper": "",
+    "wearable": "",
     "weight": ""
   },
   "GetCharacterByIdQuery.ItemSpellRow": {
@@ -402,6 +409,11 @@
     "description": "",
     "name": ""
   },
+  "GetLevelUpPreviewQuery.HitPointGain": {
+    "constitutionModifier": "",
+    "die": "",
+    "roll": "GetLevelUpPreviewQuery.RollRange"
+  },
   "GetLevelUpPreviewQuery.ResourceChange": {
     "die": "",
     "max": "GetLevelUpPreviewQuery.Change",
@@ -416,11 +428,16 @@
     "error": "",
     "errorData": "Message",
     "features": "GetLevelUpPreviewQuery.FeatureGain",
+    "hitPointGain": "GetLevelUpPreviewQuery.HitPointGain",
     "hitPoints": "GetLevelUpPreviewQuery.Change",
     "proficiencyBonus": "GetLevelUpPreviewQuery.Change",
     "resources": "GetLevelUpPreviewQuery.ResourceChange",
     "spellcasting": "GetLevelUpPreviewQuery.CastingChange",
     "weaponMasteries": "GetLevelUpPreviewQuery.Change"
+  },
+  "GetLevelUpPreviewQuery.RollRange": {
+    "least": "",
+    "most": ""
   },
   "GetSharedCharactersListQuery.Row": {
     "access": "",
