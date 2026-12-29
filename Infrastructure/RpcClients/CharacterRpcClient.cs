@@ -1,6 +1,7 @@
 using Application.Queries.User.Character.GetLevelUpPreview;
 using Application.Queries.User.Character.GetCreationOptions;
 using Application.Queries.User.Character.GetLevelUpOptions;
+using Application.Queries.User.Workshop.NpcSheetDraft;
 using Application.Commands.User.Character.AddClassToCharacter;
 using Application.Commands.User.Character.AddFeatureToCharacter;
 using Application.Commands.User.Character.AddItemToCharacter;
@@ -176,6 +177,12 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
 
     public Task<RpcResult<List<CreationChoiceRow>>> GetLevelUpOptions(GetLevelUpOptionsQuery request, string token)
         => SendData<List<CreationChoiceRow>>("GetLevelUpOptions", request, token);
+
+    public Task<RpcResult<List<CreationChoiceRow>>> GetNpcSheetLevelOptions(GetNpcSheetLevelOptionsQuery request, string token)
+        => SendData<List<CreationChoiceRow>>("GetNpcSheetLevelOptions", new { request.Draft, request.ClassId, request.Choices }, token);
+
+    public Task<RpcResult<NpcSheetData>> GetNpcSheet(System.Text.Json.JsonElement draft, string token)
+        => SendData<NpcSheetData>("GetNpcSheet", new { Draft = draft }, token);
 
     public Task<RpcResult<List<CharacterShareRow>>> GetCharacterShares(Guid characterId, string token)
         => SendData<List<CharacterShareRow>>("GetCharacterShares", new { CharacterId = characterId }, token);

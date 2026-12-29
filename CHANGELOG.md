@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 ### Added
+- НПС как персонаж: `POST npcs/drafts/character` собирает стат-блок по выборам создания и уровням,
+  `POST npcs/drafts/character/level-options` - выборы следующего уровня.
 - Стол: `loot` у токена НПС - что на нём лежит; `containers/{tokenId}/open`, `take` и `contents` принимают и НПС.
 - Стол: `keepImage` в `PUT sessions/{id}/scene` оставляет прежний фон, без него новая сцена без картинки - пустая; `newAttack` в
   `PUT sessions/{id}/scene/tokens/{tokenId}` добавляет НПС атаку; `viewer.watches` - видит ли человек игру.

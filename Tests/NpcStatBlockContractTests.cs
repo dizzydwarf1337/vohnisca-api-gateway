@@ -63,6 +63,31 @@ public class NpcStatBlockContractTests
         Assert.Equal("ru", (string?)given["locale"]);
     }
 
+    // Made as a character: the character service builds it, the workshop puts it into words.
+    [Fact]
+    public async Task A_character_draft_goes_through_the_characters_to_the_workshop()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("GetNpcSheet", """{"StatBlock":{"Name":"Мира","Level":3}}""");
+        host.AnswerData("SettleNpcDraft", """{"StatBlock":{"Name":"Мира","Level":3},"Computed":{"ProficiencyBonus":2}}""");
+        using var answer = await Send(host, HttpMethod.Post, "/npcs/drafts/character?locale=ru", """{"draft":{"name":"Мира","choices":{"class:skills":["stealth"]},"levels":[]}}""");
+        Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+        Same("""{"name":"Мира","choices":{"class:skills":["stealth"]},"levels":[]}""", host.Given("GetNpcSheet")!["draft"]);
+        Assert.Equal((3, "ru"), ((int)host.Given("SettleNpcDraft")!["statBlock"]!["Level"]!, (string?)host.Given("SettleNpcDraft")!["locale"]));
+        Assert.Equal(2, (int)JsonNode.Parse(await answer.Content.ReadAsStringAsync())!["value"]!["computed"]!["proficiencyBonus"]!);
+    }
+
+    [Fact]
+    public async Task The_choices_of_its_next_level_are_the_character_services()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("GetNpcSheetLevelOptions", """[{"Key":"class:feat","Step":"features","Label":"Feat","Count":1,"Options":[],"Kind":"pick"}]""");
+        using var answer = await Send(host, HttpMethod.Post, "/npcs/drafts/character/level-options", $$"""{"choices":{"a":["b"]},"classId":"{{Id}}","draft":{"levels":[]} }""");
+        Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+        Assert.Equal(Id, (string?)host.Given("GetNpcSheetLevelOptions")!["classId"]);
+        Assert.Equal("class:feat", (string?)JsonNode.Parse(await answer.Content.ReadAsStringAsync())!["value"]![0]!["key"]);
+    }
+
     [Fact]
     public async Task An_npc_without_a_rating_is_in_the_list()
     {
