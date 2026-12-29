@@ -17,6 +17,8 @@ public class UpdateWorkshopItemCommand : UserRequest<bool>
     public System.Text.Json.JsonElement? Requirements { get; set; }
     public string? AmmunitionType { get; set; }
     public int? PackSize { get; set; }
+    // Pints of drinking water it holds; 0: none.
+    public int? WaterPints { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;

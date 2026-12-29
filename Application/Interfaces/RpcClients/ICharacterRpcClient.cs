@@ -549,7 +549,9 @@ public record ItemDetail(
     int PackSize = 1,
     bool IsMine = false,
     // For ExpectedRevision of an edit.
-    long? Revision = null);
+    long? Revision = null,
+    // Pints of drinking water it holds.
+    int? WaterPints = null);
 public record ItemNamedRef(Guid Id, string Name, string? CatalogKey = null);
 public record ItemWeaponData(
     string DamageDice, string DamageType, string? VersatileDice, List<string> Properties, int? RangeNormal, int? RangeLong,
