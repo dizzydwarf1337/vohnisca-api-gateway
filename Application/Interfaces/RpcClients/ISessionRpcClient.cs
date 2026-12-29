@@ -1,5 +1,7 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetNeeds;
+using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
 using Application.Commands.User.Session.RestoreTurn;
 using Application.Commands.User.Session.SetBreakableWalls;
@@ -146,6 +148,8 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> SetLegendaryByGm(Application.Commands.User.Session.SetLegendaryByGm.SetLegendaryByGmCommand request, string token);
     Task<RpcResult<SessionData>> SetHeroicOnFailure(SetHeroicOnFailureCommand request, string token);
     Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token);
+    Task<RpcResult<SessionData>> SetNeeds(SetNeedsCommand request, string token);
+    Task<RpcResult<SessionData>> SetPortions(SetPortionsCommand request, string token);
     Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token);
     Task<RpcResult<bool>> EndSession(EndSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetShortRest(SetShortRestCommand request, string token);
@@ -303,6 +307,8 @@ public record SessionData(
     // Heroic Inspiration only on failed rolls; several spell slots a turn (the GM's settings).
     bool HeroicOnFailure = false,
     bool ManySlotsATurn = false,
+    // Hunger and thirst (the GM's setting; null: a session service without it).
+    NeedsRuleData? Needs = null,
     // F-12: a command waits on a Heroic Inspiration decision.
     SessionHeldData? Held = null,
     // Stage 09.4: what the viewer may do here — the GM everything, a helping co-master the table keys of their set.
@@ -356,7 +362,14 @@ public record SceneVisionData(bool Auto, string Light, int? RangeFeet, bool Sunl
 // what the table sees of it.
 // FearOf (F-06): the tokens its character is Frightened of that the viewer may see — to its player and the GM.
 // SpareInspiration (F-12): it holds a Heroic Inspiration to give away — to its player and the GM.
-public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member, List<Guid>? FearOf = null, bool SpareInspiration = false);
+public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member, List<Guid>? FearOf = null, bool SpareInspiration = false,
+    HeroNeedsData? Needs = null);
+
+// While the GM has hunger and thirst on — to its player and the GM. Eaten, Drunk: percent of the day's need; Provisions: days of
+// food carried; Held: levels of Exhaustion that stay until it eats and drinks enough; Free: it needs neither.
+public record HeroNeedsData(int Eaten, int Drunk, int Fasted, int Provisions, int Pints, int PintsMost, int Held, string Food, string Water, bool Free);
+
+public record NeedsRuleData(bool On, bool FoodAround, bool WaterAround);
 
 // Stage 7: what lasts on a creature — Choice: the caster's pick (Resistance: "fire"); SecondsLeft: null, it has no end.
 // NotesCatalogKey: the entry Notes are of, to ask their translation by (the effect's name may be another's).

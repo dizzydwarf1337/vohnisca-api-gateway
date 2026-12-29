@@ -1,5 +1,7 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetNeeds;
+using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
 using Application.Commands.User.Session.RestoreTurn;
 using System.Text.Json;
@@ -244,6 +246,25 @@ public class SessionController : BaseController
     public Task<IActionResult> SetManySlotsATurn(Guid id, SetManySlotsATurnCommand command)
     {
         command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // Hunger and thirst, and plenty of food or water around (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/needs")]
+    public Task<IActionResult> SetNeeds(Guid id, SetNeedsCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // What a hero eats and drinks of its own each day.
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/portions")]
+    public Task<IActionResult> SetPortions(Guid id, Guid characterId, SetPortionsCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
         return HandleResponse(command);
     }
 

@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- Стол: голод и жажда - `POST sessions/{id}/needs`, `POST sessions/{id}/characters/{cid}/portions`, `needs` у сессии и участника.
 - Стол: `threshold` у дверей, стен и сундуков и в `scene/objects/{targetId}/toughness` - порог урона.
 - Стол: `riding`, `space`, `reined` у токена и действия `mount`, `dismount` - верховая езда.
 - Уровень персонажа: выборы `swap:…:out` и `swap:…:in` - сменить боевой стиль, арканум или заговор умения.

@@ -1,5 +1,7 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetNeeds;
+using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
 using Application.Commands.User.Session.RestoreTurn;
 using Application.Commands.User.Session.SetBreakableWalls;
@@ -187,6 +189,12 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token)
         => SendData<SessionData>("SetManySlotsATurn", request, token);
+
+    public Task<RpcResult<SessionData>> SetNeeds(SetNeedsCommand request, string token)
+        => SendData<SessionData>("SetNeeds", request, token);
+
+    public Task<RpcResult<SessionData>> SetPortions(SetPortionsCommand request, string token)
+        => SendData<SessionData>("SetPortions", request, token);
 
     // The action goes as its JSON text (the RPC client doesn't serialize a JsonElement); its key passes on with it (R-01).
     public Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token)
