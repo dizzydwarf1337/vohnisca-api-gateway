@@ -19,6 +19,8 @@ public class UpdateWorkshopItemCommand : UserRequest<bool>
     public int? PackSize { get; set; }
     // Pints of drinking water it holds; 0: none.
     public int? WaterPints { get; set; }
+    // The light it sheds while lit; 0 and 0: none.
+    public ItemLightData? Light { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
     public string Source { get; set; } = string.Empty;
