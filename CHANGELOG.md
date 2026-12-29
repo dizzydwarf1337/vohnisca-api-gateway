@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- `waterPints` у предмета мастерской - сколько пинт воды он вмещает; `0` в форме убирает.
 - Стол: голод и жажда - `POST sessions/{id}/needs`, `POST sessions/{id}/characters/{cid}/portions`, `needs` у сессии и участника.
 - Стол: `threshold` у дверей, стен и сундуков и в `scene/objects/{targetId}/toughness` - порог урона.
 - Стол: `riding`, `space`, `reined` у токена и действия `mount`, `dismount` - верховая езда.

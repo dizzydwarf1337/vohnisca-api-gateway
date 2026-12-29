@@ -89,7 +89,7 @@ public class ItemCatalogContractTests
         await using var host = await GatewayHost.Start();
         host.AnswerData("CreateItem", $$"""{"Id":"{{Id}}","Revision":7}""");
         using var answer = await host.Client.PostAsync("/workshop/items", Form($$"""
-            {"name":"Ember","itemType":"weapon","baseItemId":"{{Id}}","fromItemId":"{{Id}}","weapon":{"damageDice":"2d6","wrongField":1},"requirements":{"minLevel":5} }
+            {"name":"Ember","itemType":"weapon","baseItemId":"{{Id}}","fromItemId":"{{Id}}","weapon":{"damageDice":"2d6","wrongField":1},"requirements":{"minLevel":5},"waterPints":0 }
             """));
         Assert.True(answer.IsSuccessStatusCode);
         var given = host.Given("CreateItem")!;
@@ -97,6 +97,7 @@ public class ItemCatalogContractTests
         // A wrong name too: the workshop refuses it at its field.
         Same("""{"damageDice":"2d6","wrongField":1}""", given["weapon"]);
         Same("""{"minLevel":5}""", given["requirements"]);
+        Assert.Equal(0, (int?)given["waterPints"]);
         // Left out, not zero: the workshop counts the price and the weight.
         Assert.False(given.ContainsKey("valueInCopper"));
         Assert.False(given.ContainsKey("weight"));
@@ -120,11 +121,12 @@ public class ItemCatalogContractTests
             {"Id":"{{Id}}","Name":"Ember","Description":"","Source":"","Weight":3,"ValueInCopper":1500,"Rarity":"common","Visibility":"private","GrantedSpells":[],"AbilityScoreBonuses":{},"ArmorClassBonus":0,
              "ItemType":"weapon","Weapon":{"DamageDice":"1d8","DamageType":"slashing","VersatileDice":"1d10","Properties":["versatile"],"Category":"martial","IsMelee":true,"Mastery":"sap"},
              "Requirements":{"MinLevel":5,"MinAbilityScores":{"strength":13},"ClassIds":["{{Id}}"],"RaceIds":[]},"RequirementNames":[{"Id":"{{Id}}","Name":"Fighter","CatalogKey":"class.fighter"}],
-             "Base":{"Id":"{{Id}}","Name":"Longsword","CatalogKey":"item.longsword"},"IsMine":true,"Revision":7}
+             "Base":{"Id":"{{Id}}","Name":"Longsword","CatalogKey":"item.longsword"},"IsMine":true,"Revision":7,"WaterPints":4}
             """);
         var item = JsonNode.Parse((await host.Get($"/items/{Id}")).GetRawText())!;
         Assert.Equal(("1d8", "1d10", "sap"), ((string?)item["weapon"]!["damageDice"], (string?)item["weapon"]!["versatileDice"], (string?)item["weapon"]!["mastery"]));
         Assert.Equal((5, 13, "Fighter"), ((int)item["requirements"]!["minLevel"]!, (int)item["requirements"]!["minAbilityScores"]!["strength"]!, (string?)item["requirementNames"]![0]!["name"]));
+        Assert.Equal(4, (int?)item["waterPints"]);
         Assert.Equal(("Longsword", true, 7L), ((string?)item["base"]!["name"], (bool)item["isMine"]!, (long)item["revision"]!));
     }
 
