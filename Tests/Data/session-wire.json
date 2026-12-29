@@ -958,6 +958,7 @@
     "lowersHitPointMaximum": "",
     "maximumHealing": "",
     "maximumHolds": "",
+    "needsNoFood": "",
     "nextSaveDisadvantage": "",
     "noConcentration": "",
     "noCriticals": "",
@@ -1165,6 +1166,15 @@
     "uses": "",
     "weaponDice": "SpellDice"
   },
+  "NeedsRule": {
+    "foodAround": "",
+    "on": "",
+    "waterAround": ""
+  },
+  "NourishSpec": {
+    "food": "",
+    "water": ""
+  },
   "NpcActions.ActionView": {
     "aim": "Aim",
     "attack": "NpcActions.AttackView",
@@ -1326,6 +1336,7 @@
     "markerFollows": "",
     "moves": "",
     "nearTargetFeet": "",
+    "nourish": "NourishSpec",
     "ongoing": "OngoingSpec",
     "opens": "",
     "pactMagic": "",
@@ -1972,6 +1983,7 @@
     "log": "SessionView.LogView",
     "longRest": "",
     "manySlotsATurn": "",
+    "needs": "NeedsRule",
     "openedAt": "",
     "players": "SessionView.PlayerView",
     "readied": "",
@@ -2044,10 +2056,23 @@
     "passivePerception": "",
     "temporaryHitPoints": ""
   },
+  "SessionView.NeedsView": {
+    "drunk": "",
+    "eaten": "",
+    "fasted": "",
+    "food": "",
+    "free": "",
+    "held": "",
+    "pints": "",
+    "pintsMost": "",
+    "provisions": "",
+    "water": ""
+  },
   "SessionView.PlayerView": {
     "character": "CharacterView",
     "fearOf": "",
     "member": "SessionView.MemberView",
+    "needs": "SessionView.NeedsView",
     "ready": "",
     "spareInspiration": "",
     "userId": "",
