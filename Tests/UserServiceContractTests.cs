@@ -221,11 +221,36 @@ public class UserServiceContractTests
     [Theory]
     [InlineData(-32001, "auth.invalid-credentials", 400)]
     [InlineData(-32002, "auth.email-not-verified", 403)]
+    [InlineData(-32009, "auth.too-many-attempts", 429)]
     public async Task A_refused_sign_in_is_no_fault_of_the_server(int code, string error, int status)
     {
         await using var host = await GatewayHost.Start();
         host.Refused["Login"] = $$$"""{"code":{{{code}}},"message":"No","data":{"errorCode":"{{{error}}}"}}""";
         var refused = await host.Send(HttpMethod.Post, "/public/auth/login", new { email = "a@b.c", password = "secret-22" });
         Assert.Equal((status, error), (refused.Status, refused.Body.GetProperty("errorCode").GetString()));
+    }
+
+    // The test itself stands where our proxy does, on this machine.
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData("203.0.113.7", "203.0.113.7")]
+    [InlineData("203.0.113.7, 10.0.3.4, 172.18.0.1", "203.0.113.7")]
+    [InlineData("::ffff:203.0.113.7", "203.0.113.7")]
+    [InlineData("2001:db8::1", "2001:db8::1")]
+    // What the client wrote itself comes before what the proxy added.
+    [InlineData("8.8.8.8, 203.0.113.7", "203.0.113.7")]
+    [InlineData("10.0.0.1, 203.0.113.7, 10.0.3.4", "203.0.113.7")]
+    // A proxy that hides the visitor: nobody is told apart by its own address.
+    [InlineData("10.0.3.4", null)]
+    [InlineData("nonsense", null)]
+    public async Task The_auth_service_is_told_whose_request_it_is(string? forwarded, string? address)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("Login", """{"accessToken":"a","refreshToken":"r","tokenType":"Bearer","expiresIn":3600}""");
+        host.Answer("SignUp", "{}");
+        if (forwarded is not null) host.Client.DefaultRequestHeaders.Add("X-Forwarded-For", forwarded);
+        await host.Send(HttpMethod.Post, "/public/auth/login", new { email = "a@b.c", password = "secret-22" });
+        await host.Send(HttpMethod.Post, "/public/auth/sign-up", new { email = "a@b.c", password = "Secret-22", passwordConfirmation = "Secret-22", name = "Hero" });
+        Assert.Equal((address, address), ((string?)host.Given("Login")!["clientIp"], (string?)host.Given("SignUp")!["clientIp"]));
     }
 }

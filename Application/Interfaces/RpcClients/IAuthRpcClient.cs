@@ -2,8 +2,8 @@ namespace Application.Interfaces.RpcClients;
 
 public interface IAuthRpcClient
 {
-    Task<RpcResult<LoginResult>> LoginAsync(string email, string password);
-    Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale);
+    Task<RpcResult<LoginResult>> LoginAsync(string email, string password, string? address);
+    Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale, string? address);
     Task<RpcResult<ConfirmEmailResult>> ConfirmEmailAsync(string userMail, string token);
     Task<RpcResult<RefreshToken>> RefreshToken(string refreshToken);
     Task<RpcResult<FoundPeople>> FindPeople(string name, string token);

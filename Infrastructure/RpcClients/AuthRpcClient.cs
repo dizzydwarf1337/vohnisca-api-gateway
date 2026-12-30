@@ -9,14 +9,15 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
     public AuthRpcClient(IConfiguration configuration)
         : base(configuration["RpcServices:AuthService"] ?? throw new Exception("AuthService URI not set")) { }
 
-    public async Task<RpcResult<LoginResult>> LoginAsync(string email, string password)
+    public async Task<RpcResult<LoginResult>> LoginAsync(string email, string password, string? address)
     {
         return Mapped(await SendRpcRequest<LoginResult>(
             "Login",
             new Dictionary<string, object>
             {
                 { "email", email },
-                { "password", password }
+                { "password", password },
+                { "clientIp", address! }
             },
             token: null,
             route: null,
@@ -24,7 +25,7 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
         ));
     }
 
-    public async Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale)
+    public async Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale, string? address)
     {
         return Mapped(await SendRpcRequest<SignUpResult>(
             "SignUp",
@@ -34,7 +35,8 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
                 { "password", password },
                 { "passwordConfirmation", passwordConfirmation },
                 { "name", name },
-                { "locale", locale! }
+                { "locale", locale! },
+                { "clientIp", address! }
             },
             token: null,
             route: null,
@@ -106,6 +108,7 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
     {
         -32002 or -32006 => 403,
         -32007 => 401,
+        -32009 => 429,
         -32602 => 422,
         -32000 or -32001 or -32003 or -32004 or -32005 => 400,
         _ => 502

@@ -25,6 +25,7 @@ builder.Services
 
 var app = builder.Build();
 
+app.UseClientAddress();
 app.UseAnswerCompression();
 app.UseRouting();
 app.UseAuthentication();
