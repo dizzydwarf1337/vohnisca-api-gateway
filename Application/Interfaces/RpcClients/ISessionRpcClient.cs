@@ -749,7 +749,9 @@ public record CastChoiceData(Guid Key, int Kind, int When, bool PerTarget, bool 
     Guid[]? SpellLists = null, bool NoReactionSpell = false,
     MessageData? LabelMessage = null,
     // A side of the wall the cast raises: how many feet beside it burn (0: only where who stands in its way is pushed).
-    int? Side = null);
+    int? Side = null,
+    // Its points are the centres of the area's other copies (Meteor Swarm): placed as the area itself is.
+    bool AreaCopies = false);
 
 public record SpellEffectData(
     string? Attack,
