@@ -93,6 +93,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.SaveSceneToMap;
@@ -213,6 +214,7 @@ public interface ISessionRpcClient
     Task<RpcResult<ItemInfoData>> GetItemInfo(GetItemInfoQuery request, string token);
     Task<RpcResult<SessionSceneData>> SetScene(SetSceneCommand request, string token);
     // The workshop's maps and NPCs at the table.
+    Task<RpcResult<LeftLevelsData>> ListLeftLevels(GetLeftLevelsQuery request, string token);
     Task<RpcResult<SessionSceneData>> LoadMapLevel(LoadMapLevelCommand request, string token);
     Task<RpcResult<SessionSceneData>> SaveSceneToMap(SaveSceneToMapCommand request, string token);
     Task<RpcResult<SessionSceneData>> PlaceWorkshopNpc(PlaceWorkshopNpcCommand request, string token);

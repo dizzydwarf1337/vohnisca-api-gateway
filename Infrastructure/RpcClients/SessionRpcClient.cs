@@ -93,6 +93,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.SaveSceneToMap;
@@ -227,6 +228,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> SetScene(SetSceneCommand request, string token)
         => SendData<SessionSceneData>("SetScene", request, token);
+
+    public Task<RpcResult<LeftLevelsData>> ListLeftLevels(GetLeftLevelsQuery request, string token)
+        => SendData<LeftLevelsData>("ListLeftLevels", request, token);
 
     public Task<RpcResult<SessionSceneData>> LoadMapLevel(LoadMapLevelCommand request, string token)
         => SendData<SessionSceneData>("LoadMapLevel", request, token);
