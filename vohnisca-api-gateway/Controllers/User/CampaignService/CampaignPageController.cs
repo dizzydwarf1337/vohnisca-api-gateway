@@ -16,6 +16,10 @@ public class CampaignPageController : CampaignPassController
     public record TextBody(string? Text);
     public record SeenBody(JsonElement? Items = null, string? AsOf = null);
 
+    // A campaign with a small adventure in it, in the reader's language (resources/ready-campaign of the campaign service).
+    [HttpPost("/campaigns/ready")]
+    public Task<IActionResult> CreateReady() => Send("CreateReadyCampaign", "campaign", null, ("locale", Locale));
+
     // ---- a player's home ----
 
     [HttpGet("player-home")]
