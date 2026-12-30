@@ -31,6 +31,9 @@ public abstract class BaseRpcClient
     // What a string that looks like a date is read as before its field's type is known.
     protected virtual DateParseHandling Dates => DateParseHandling.DateTime;
 
+    // What is done to every answer of the service before its type is read out of it.
+    protected virtual Task Received(JToken result, string? token) => Task.CompletedTask;
+
     protected async Task<RpcResult<T>> SendRpcRequest<T>(
         string method,
         Dictionary<string, object>? parameters = null,
@@ -64,6 +67,7 @@ public abstract class BaseRpcClient
                     ServiceErrors.InError(text, error.Value<string>("message")),
                     error.Value<int?>("code") ?? 500);
 
+            if (reply["result"] is { } received) await Received(received, token);
             var result = reply["result"] is { Type: not JTokenType.Null } found ? found.ToObject<T>(JsonSerializer.Create(Json))! : default!;
 
             if (result is DefaultRpcResponse rpcResp && !rpcResp.IsSuccess)

@@ -32,6 +32,9 @@ public sealed class GatewayHost : IAsyncDisposable
     private readonly List<WebApplication> _apps = [];
     public HttpClient Client { get; private set; } = null!;
     public IReadOnlyList<Endpoint> Endpoints { get; private set; } = [];
+    public IServiceProvider Services { get; private set; } = null!;
+    // What a method without an answer of its own says; null: that there is no such method.
+    public string? AnyAnswer;
 
     // down: the service whose address nobody listens on.
     public static async Task<GatewayHost> Start(string? down = null)
@@ -49,6 +52,7 @@ public sealed class GatewayHost : IAsyncDisposable
                 return Results.Text($$"""{"jsonrpc":"2.0","id":1,"error":{{error}}}""", "application/json");
             return Results.Text(host.Answers.TryGetValue(method, out var answer)
                 ? $$"""{"jsonrpc":"2.0","id":1,"result":{{await answer(request.HttpContext.RequestAborted)}}}"""
+                : host.AnyAnswer is { } any ? $$"""{"jsonrpc":"2.0","id":1,"result":{{any}}}"""
                 : """{"jsonrpc":"2.0","id":1,"error":{"code":-32601,"message":"No such method"}}""", "application/json");
         });
         await services.StartAsync();
@@ -62,6 +66,7 @@ public sealed class GatewayHost : IAsyncDisposable
         gateway.UseAnswerCompression();
         gateway.MapControllers();
         await gateway.StartAsync();
+        host.Services = gateway.Services;
         host.Endpoints = gateway.Services.GetRequiredService<EndpointDataSource>().Endpoints;
         host.Client = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.None, UseProxy = false })
         { BaseAddress = new Uri(gateway.Urls.Single()), DefaultRequestHeaders = { { "Authorization", "Bearer token" } } };

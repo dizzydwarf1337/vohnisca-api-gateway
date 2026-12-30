@@ -124,8 +124,8 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     public Task<RpcResult<CatalogNamesData>> GetCatalogNames(string? locale, string token)
         => SendData<CatalogNamesData>("GetCatalogNames", new { Locale = locale }, token);
 
-    public Task<RpcResult<CatalogTextsData>> GetCatalogTexts(string? locale, List<string> keys, string token)
-        => SendData<CatalogTextsData>("GetCatalogTexts", new { Locale = locale, Keys = keys }, token);
+    public Task<RpcResult<CatalogTextsData>> GetCatalogTexts(string? locale, List<string> keys, string token, CancellationToken ct = default)
+        => SendData<CatalogTextsData>("GetCatalogTexts", new { Locale = locale, Keys = keys }, token, ct: ct);
 
     public Task<RpcResult<CatalogNameMatches>> MatchCatalogNames(string? locale, string search, string token, CancellationToken ct)
         => SendData<CatalogNameMatches>("MatchCatalogNames", new { Locale = locale, Search = search }, token, ct: ct);

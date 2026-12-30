@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Application.Core.Localization;
 using Application.Core.Requests;
 using Application.Core.Responses;
 using Application.Interfaces.RpcClients;
@@ -10,14 +11,24 @@ namespace Infrastructure.RpcClients;
 public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 {
     private readonly IHttpContextAccessor _http;
+    private readonly IWorkshopRpcClient _workshop;
 
     // A person's words are handed on as they came: an option of a poll may well be a date.
     protected override Newtonsoft.Json.DateParseHandling Dates => Newtonsoft.Json.DateParseHandling.None;
 
-    public CampaignRpcClient(IConfiguration configuration, IHttpContextAccessor http)
+    public CampaignRpcClient(IConfiguration configuration, IHttpContextAccessor http, IWorkshopRpcClient workshop)
         : base(configuration["RpcServices:CampaignService"] ?? throw new Exception("CampaignService URI not set"))
     {
         _http = http;
+        _workshop = workshop;
+    }
+
+    // Here and not in the handlers: a card is in the answers of actions too, and one forgotten would tell a player what is hidden.
+    protected override async Task Received(Newtonsoft.Json.Linq.JToken result, string? token)
+    {
+        var described = CardDescriptions.TakeKeys(result);
+        if (described.Count > 0 && token is not null && _http.HttpContext?.Request.Query["locale"] is [SupportedLocale.Ru])
+            await CardDescriptions.Translate(described, _workshop, Logger, token);
     }
 
     // Stage 10.5: a browser's read in a preview goes on with whom it is read as; the campaign service decides
