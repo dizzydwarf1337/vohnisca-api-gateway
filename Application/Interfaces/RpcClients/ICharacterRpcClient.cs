@@ -454,7 +454,13 @@ public record ClassDetail(
     string? CatalogKey = null);
 
 // ---- Backgrounds ----
-public record BackgroundListRow(Guid Id, string Name, string Source, string? CatalogKey = null);
+public record BackgroundListRow(
+    Guid Id,
+    string Name,
+    string Source,
+    string? CatalogKey = null,
+    List<string>? AbilityScoreOptions = null,
+    List<string>? SkillProficiencies = null);
 public record CurrencyDto(int Copper, int Silver, int Electrum, int Gold, int Platinum);
 public record BackgroundDetail(
     Guid Id,
