@@ -115,6 +115,7 @@
   },
   "CastChoice": {
     "anySpellMax": "",
+    "areaCopies": "",
     "asksText": "",
     "budget": "",
     "capPerTarget": "",
