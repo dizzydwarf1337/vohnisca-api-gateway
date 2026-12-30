@@ -1,3 +1,4 @@
+using Application.Core.ApiResponse;
 using Application.Interfaces.RpcClients;
 using Microsoft.Extensions.Configuration;
 
@@ -8,9 +9,9 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
     public AuthRpcClient(IConfiguration configuration)
         : base(configuration["RpcServices:AuthService"] ?? throw new Exception("AuthService URI not set")) { }
 
-    public Task<RpcResult<LoginResult>> LoginAsync(string email, string password)
+    public async Task<RpcResult<LoginResult>> LoginAsync(string email, string password)
     {
-        return SendRpcRequest<LoginResult>(
+        return Mapped(await SendRpcRequest<LoginResult>(
             "Login",
             new Dictionary<string, object>
             {
@@ -20,12 +21,12 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
             token: null,
             route: null,
             getErrorMessage: r => string.IsNullOrWhiteSpace(r.Message) ? null : r.Message
-        );
+        ));
     }
 
-    public Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name)
+    public async Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name)
     {
-        return SendRpcRequest<SignUpResult>(
+        return Mapped(await SendRpcRequest<SignUpResult>(
             "SignUp",
             new Dictionary<string, object>
             {
@@ -37,12 +38,12 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
             token: null,
             route: null,
             getErrorMessage: r => string.IsNullOrWhiteSpace(r.Message) ? null : r.Message
-        );
+        ));
     }
 
-    public Task<RpcResult<ConfirmEmailResult>> ConfirmEmailAsync(string userMail, string token)
+    public async Task<RpcResult<ConfirmEmailResult>> ConfirmEmailAsync(string userMail, string token)
     {
-        return SendRpcRequest<ConfirmEmailResult>(
+        return Mapped(await SendRpcRequest<ConfirmEmailResult>(
             "ConfirmMail",
             new Dictionary<string, object>
             {
@@ -52,12 +53,12 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
             token: null,
             route: null,
             getErrorMessage: r => string.IsNullOrWhiteSpace(r.Message) ? null : r.Message
-        );
+        ));
     }
 
-    public Task<RpcResult<RefreshToken>> RefreshToken(string refreshToken)
+    public async Task<RpcResult<RefreshToken>> RefreshToken(string refreshToken)
     {
-        return SendRpcRequest<RefreshToken>(
+        return Mapped(await SendRpcRequest<RefreshToken>(
             "Refresh",
             new Dictionary<string, object>
             {
@@ -66,7 +67,7 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
             token: null,
             route: null,
             getErrorMessage: r => string.IsNullOrWhiteSpace(r.Message) ? null : r.Message
-        );
+        ));
     }
 
     public async Task<RpcResult<FoundPeople>> FindPeople(string name, string token)
@@ -89,18 +90,23 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
 
     private async Task<RpcResult<T>> Account<T>(string method, Dictionary<string, object> parameters, string token)
     {
-        var result = await SendRpcRequest<T>(method, parameters, token);
-        if (!result.IsSuccess) result.StatusCode = ToHttpStatus(result.StatusCode);
+        return Mapped(await SendRpcRequest<T>(method, parameters, token));
+    }
+
+    private static RpcResult<T> Mapped<T>(RpcResult<T> result)
+    {
+        if (!result.IsSuccess) result.StatusCode = result.Error?.Code == Errors.Unexpected.Code ? 502 : ToHttpStatus(result.StatusCode);
         return result;
     }
 
     // The auth service's own codes (its AGENTS.md). 401 is only for a stale access token: the client renews it and asks again.
+    // A refused renewal must differ from one that couldn't be asked for (502): only the refused one signs the client out.
     private static int ToHttpStatus(int code) => code switch
     {
-        -32006 => 403,
+        -32002 or -32006 => 403,
         -32007 => 401,
         -32602 => 422,
-        -32000 => 400,
+        -32000 or -32001 or -32003 or -32004 or -32005 => 400,
         _ => 502
     };
 }

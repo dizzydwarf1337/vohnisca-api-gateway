@@ -185,4 +185,29 @@ public class UserServiceContractTests
             Assert.Equal((status, "auth.some"), (refused.Status, refused.Body.GetProperty("errorCode").GetString()));
         }
     }
+
+    // A client is signed out by a refused renewal alone: a 5xx is a service that didn't answer, not a refusal.
+    [Theory]
+    [InlineData(-32004, "auth.invalid-refresh-token", 400)]
+    [InlineData(-32005, "auth.refresh-token-expired", 400)]
+    [InlineData(-32000, "common.unexpected", 502)]
+    [InlineData(-32601, "common.invalid-request", 502)]
+    public async Task A_refused_renewal_differs_from_a_failed_one(int code, string error, int status)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Refused["Refresh"] = $$$"""{"code":{{{code}}},"message":"No","data":{"errorCode":"{{{error}}}"}}""";
+        var refused = await host.Send(HttpMethod.Post, "/public/auth/refresh", new { refreshToken = "r" });
+        Assert.Equal((status, error), (refused.Status, refused.Body.GetProperty("errorCode").GetString()));
+    }
+
+    [Theory]
+    [InlineData(-32001, "auth.invalid-credentials", 400)]
+    [InlineData(-32002, "auth.email-not-verified", 403)]
+    public async Task A_refused_sign_in_is_no_fault_of_the_server(int code, string error, int status)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Refused["Login"] = $$$"""{"code":{{{code}}},"message":"No","data":{"errorCode":"{{{error}}}"}}""";
+        var refused = await host.Send(HttpMethod.Post, "/public/auth/login", new { email = "a@b.c", password = "secret-22" });
+        Assert.Equal((status, error), (refused.Status, refused.Body.GetProperty("errorCode").GetString()));
+    }
 }
