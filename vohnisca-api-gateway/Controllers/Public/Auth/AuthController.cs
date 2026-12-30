@@ -17,7 +17,10 @@ public class AuthController : BaseController
     [HttpPost]
     [Route("sign-up")]
     public async Task<IActionResult> SignUp(SignUpCommand command)
-        => await HandleResponse(command);
+    {
+        command.Locale = Locale;
+        return await HandleResponse(command);
+    }
 
     [HttpPost]
     [Route("confirm-email")]

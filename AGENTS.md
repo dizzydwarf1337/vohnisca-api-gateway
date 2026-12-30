@@ -73,7 +73,7 @@
 - `UserController`: `GET /user/{get-me,settings,blocked,search?search=,{id},{id}/stats}`, `PUT /user/settings` (поле, которого нет,
   не меняется), `PUT|DELETE /user/{id}/block`. Там же то, что хранит auth: `PUT /user/password` (в ответе новые токены),
   `PUT /user/email` (адрес сменится по ссылке из письма), `POST /user/delete`; все три спрашивают пароль. Неверный пароль - 403:
-  401 клиент понимает как просроченный токен.
+  401 клиент понимает как просроченный токен. `?locale=` у `POST /public/auth/sign-up` и `PUT /user/email` - язык письма.
 - `NotificationsController`: `GET /notifications?page=&pageSize=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`;
   виды и письма: `GET|PUT /notifications/settings`, `POST /notifications/unsubscribe` (по ключу из письма, без входа).
 - `ChatsController`: `GET /chats`, `PUT /chats/with/{userId}` (открыть чат, повтор безопасен), `GET /chats/{id}/messages?before=&take=`,

@@ -97,7 +97,10 @@ public class UserController : BaseController
     [HttpPut]
     [Route("email")]
     public async Task<IActionResult> ChangeEmail(ChangeEmail command)
-        => await HandleResponse(command);
+    {
+        command.Locale = Locale;
+        return await HandleResponse(command);
+    }
 
     // A POST: the password goes in the body, and a DELETE's body may be dropped on the way.
     [HttpPost]

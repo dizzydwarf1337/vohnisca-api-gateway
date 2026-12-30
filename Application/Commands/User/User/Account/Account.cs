@@ -27,6 +27,8 @@ public sealed class ChangeEmail : UserRequest<bool>
 {
     public required string Password { get; init; }
     public required string NewEmail { get; init; }
+    // The language of the letter.
+    public string? Locale { get; set; }
 }
 
 public sealed class ChangeEmailValidator : AbstractValidator<ChangeEmail>
@@ -57,7 +59,7 @@ public sealed class AccountHandlers(IAuthRpcClient auth) :
         => (await auth.ChangePassword(request.CurrentPassword, request.NewPassword, request.Token!)).ToApiResponse(x => x);
 
     public async Task<ApiResponse<bool>> Handle(ChangeEmail request, CancellationToken ct)
-        => (await auth.ChangeEmail(request.Password, request.NewEmail, request.Token!)).ToApiResponse(x => x);
+        => (await auth.ChangeEmail(request.Password, request.NewEmail, request.Locale, request.Token!)).ToApiResponse(x => x);
 
     public async Task<ApiResponse<bool>> Handle(DeleteAccount request, CancellationToken ct)
         => (await auth.DeleteAccount(request.Password, request.Token!)).ToApiResponse(x => x);

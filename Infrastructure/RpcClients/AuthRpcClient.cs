@@ -24,7 +24,7 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
         ));
     }
 
-    public async Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name)
+    public async Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale)
     {
         return Mapped(await SendRpcRequest<SignUpResult>(
             "SignUp",
@@ -33,7 +33,8 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
                 { "email", email },
                 { "password", password },
                 { "passwordConfirmation", passwordConfirmation },
-                { "name", name }
+                { "name", name },
+                { "locale", locale! }
             },
             token: null,
             route: null,
@@ -79,8 +80,8 @@ public class AuthRpcClient : LaravelRpcClient, IAuthRpcClient
     public Task<RpcResult<LoginResult>> ChangePassword(string currentPassword, string newPassword, string token)
         => Account<LoginResult>("ChangePassword", new() { { "currentPassword", currentPassword }, { "newPassword", newPassword } }, token);
 
-    public async Task<RpcResult<bool>> ChangeEmail(string password, string newEmail, string token)
-        => Done(await Account<ConfirmEmailResult>("ChangeEmail", new() { { "password", password }, { "newEmail", newEmail } }, token));
+    public async Task<RpcResult<bool>> ChangeEmail(string password, string newEmail, string? locale, string token)
+        => Done(await Account<ConfirmEmailResult>("ChangeEmail", new() { { "password", password }, { "newEmail", newEmail }, { "locale", locale! } }, token));
 
     public async Task<RpcResult<bool>> DeleteAccount(string password, string token)
         => Done(await Account<ConfirmEmailResult>("DeleteAccount", new() { { "password", password } }, token));

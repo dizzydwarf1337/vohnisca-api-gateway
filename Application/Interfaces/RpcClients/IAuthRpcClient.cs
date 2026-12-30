@@ -3,12 +3,12 @@ namespace Application.Interfaces.RpcClients;
 public interface IAuthRpcClient
 {
     Task<RpcResult<LoginResult>> LoginAsync(string email, string password);
-    Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name);
+    Task<RpcResult<SignUpResult>> SignUpAsync(string email, string password, string passwordConfirmation, string name, string? locale);
     Task<RpcResult<ConfirmEmailResult>> ConfirmEmailAsync(string userMail, string token);
     Task<RpcResult<RefreshToken>> RefreshToken(string refreshToken);
     Task<RpcResult<FoundPeople>> FindPeople(string name, string token);
     Task<RpcResult<LoginResult>> ChangePassword(string currentPassword, string newPassword, string token);
-    Task<RpcResult<bool>> ChangeEmail(string password, string newEmail, string token);
+    Task<RpcResult<bool>> ChangeEmail(string password, string newEmail, string? locale, string token);
     Task<RpcResult<bool>> DeleteAccount(string password, string token);
 }
 

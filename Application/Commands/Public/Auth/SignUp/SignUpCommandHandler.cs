@@ -15,7 +15,7 @@ public class SignUpCommandHandler : IRequestHandler<SignUpCommand, ApiResponse<S
         CancellationToken cancellationToken)
     {
         var result = await _authGrpcClient.SignUpAsync(request.Email, request.Password, request.PasswordConfirmation,
-            request.Name);
+            request.Name, request.Locale);
         return result.ToApiResponse(_ => new SignUpCommand.Result(), "Enable to sign up");
     }
 }

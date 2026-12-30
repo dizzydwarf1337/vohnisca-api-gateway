@@ -186,6 +186,24 @@ public class UserServiceContractTests
         }
     }
 
+    [Fact]
+    public async Task The_sites_language_goes_with_what_a_letter_is_sent_for()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("SignUp", "{}");
+        host.Answer("ChangeEmail", """{"sent":true}""");
+        // The query says it, as everywhere: a language in the body is none.
+        var person = new { email = "a@b.c", password = "secret-2", passwordConfirmation = "secret-2", name = "Лира", newEmail = "a@b.c", locale = "en" };
+
+        foreach (var (query, sent) in new[] { ("?locale=ru", "ru"), ("?locale=en", "en"), ("", null), ("?locale=de", (string?)null) })
+            foreach (var (verb, path, method) in new[] { (HttpMethod.Post, "/public/auth/sign-up", "SignUp"), (HttpMethod.Put, "/user/email", "ChangeEmail") })
+            {
+                var (status, text, _) = await host.Send(verb, path + query, person);
+                Assert.True(status == 200, text);
+                Assert.Equal((path, query, sent), (path, query, (string?)host.Given(method)!["locale"]));
+            }
+    }
+
     // A client is signed out by a refused renewal alone: a 5xx is a service that didn't answer, not a refusal.
     [Theory]
     [InlineData(-32004, "auth.invalid-refresh-token", 400)]

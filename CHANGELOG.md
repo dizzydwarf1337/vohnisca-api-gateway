@@ -5,6 +5,7 @@
 
 ## [Unreleased]
 ### Added
+- `?locale=ru|en` у `POST public/auth/sign-up` и `PUT user/email` - на каком языке прийти письму.
 - Стол: `reachOnTurn` у атаки - на сколько футов дальше она достаёт в свой ход.
 - Стол: `featureId` и `featureCatalogKey` у запроса влияния - умение ждёт согласия цели, ответ `willing` или `unwilling`.
 - `POST characters/{id}/undo-level` (`level` - какой уровень отменяется, последний) и `undoableLevel` на листе персонажа.
