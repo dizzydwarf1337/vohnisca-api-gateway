@@ -5,6 +5,8 @@
 
 ## [Unreleased]
 ### Added
+- `DELETE workshop/images/{id}` и `PUT workshop/images/{id}/name` - удалить и переименовать своё изображение.
+- `?locale=ru` у `GET workshop/images` - русские подписи (`label`, `labels`) и поиск по-русски.
 - `GET schedule/games?from=&to=` - игры всех кампаний человека для общего расписания.
 - `?locale=ru|en` у `POST public/auth/sign-up` и `PUT user/email` - на каком языке прийти письму.
 - Стол: `reachOnTurn` у атаки - на сколько футов дальше она достаёт в свой ход.

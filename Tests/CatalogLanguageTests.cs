@@ -20,7 +20,7 @@ public class CatalogLanguageTests
         { "GET", $"/sessions/{Id}/characters/{Id}/templates?sourceId={Id}&key={Id}&search=волк", "ListTemplates" },
         { "GET", $"/sessions/{Id}/tokens/{Id}/actions/{Id}/templates?key={Id}&search=волк", "ListActionTemplates" },
         { "POST", $"/npcs/{Id}/copy?", "CopyNpc" }, { "GET", "/workshop/catalog/names?", "GetCatalogNames" },
-        { "GET", "/workshop/catalog/texts?keys=spell.fireball", "GetCatalogTexts" },
+        { "GET", "/workshop/catalog/texts?keys=spell.fireball", "GetCatalogTexts" }, { "GET", "/workshop/images?search=меч", "ListImages" },
     };
 
     [Theory]
@@ -31,6 +31,7 @@ public class CatalogLanguageTests
         host.AnswerData(method, method switch
         {
             "GetCatalogNames" => """{"Locale":"en","Names":{}}""", "GetCatalogTexts" => """{"Locale":"en","Texts":{}}""", "CopyNpc" => $$"""{"Id":"{{Id}}"}""", "ListTemplates" or "ListActionTemplates" => "[]",
+            "ListImages" => """{"Items":[],"Total":0,"Page":1,"Tags":[],"Races":[],"Classes":[],"Labels":{}}""",
             _ => """{"Items":[],"Page":1,"PageSize":20,"PagesCount":0,"HasNextPage":false}""",
         });
         foreach (var (query, sent) in new[]

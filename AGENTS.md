@@ -69,6 +69,8 @@
   его из каждого ответа campaign-service, а при `?locale=ru` подставляет перевод (`CardDescriptions`). Наружу ключ не отдавать.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
+- Библиотека изображений (`ImagesController`, `/workshop/images`): `?locale=` у списка - русские подписи (`label` у картинки, `labels` по
+  тегам) и поиск; `PUT {id}/tags`, `PUT {id}/name` `{name}`, `DELETE {id}` - своё изображение, всё остальное мастерская зовёт ненайденным.
 
 ## Пользователь
 
