@@ -39,6 +39,10 @@ public class CampaignPageController : CampaignPassController
     [HttpGet("games")]
     public Task<IActionResult> Games(Guid campaignId) => Send("ListGames", "games", null, ("campaignId", campaignId));
 
+    // For the shared schedule: of every campaign the caller is in. The moments go as they came, the service refuses a wrong window.
+    [HttpGet("/schedule/games")]
+    public Task<IActionResult> MyGames([FromQuery] string? from, [FromQuery] string? to) => Send("ListMyGames", "games", null, ("from", from), ("to", to));
+
     [HttpPost("games")]
     public Task<IActionResult> ScheduleGame(Guid campaignId, GameBody body)
         => Send("ScheduleGame", "game", null, ("campaignId", campaignId), ("title", body.Title), ("startsAt", body.StartsAt));
