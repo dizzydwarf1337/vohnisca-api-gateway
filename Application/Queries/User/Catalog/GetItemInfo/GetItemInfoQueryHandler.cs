@@ -11,7 +11,7 @@ public class GetItemInfoQueryHandler : IRequestHandler<GetItemInfoQuery, ApiResp
 
     public async Task<ApiResponse<CatalogItemInfo>> Handle(GetItemInfoQuery request, CancellationToken cancellationToken)
     {
-        var result = await _client.GetItemInfo(request.ItemId, request.Token!);
+        var result = await _client.GetItemInfo(request.ItemId, request.CharacterId, request.Token!);
         return result.ToApiResponse(x => x, "Error getting item details");
     }
 }

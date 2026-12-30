@@ -105,7 +105,7 @@ public interface ICharacterRpcClient
     // Spell and item details (how a character has a spell); the rest of the catalog is the
     // workshop service's (IWorkshopRpcClient).
     Task<RpcResult<CatalogSpellInfo>> GetSpellInfo(Guid spellId, Guid? characterId, string token);
-    Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, string token);
+    Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, Guid? characterId, string token);
     Task<RpcResult<InstanceChargesData>> GetInstanceCharges(Guid instanceId, Guid itemId, string token);
 }
 
