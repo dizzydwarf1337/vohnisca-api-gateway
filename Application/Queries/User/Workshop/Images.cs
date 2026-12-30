@@ -6,7 +6,8 @@ using MediatR;
 
 namespace Application.Queries.User.Workshop;
 
-public sealed record ImageRow(Guid Id, string Name, string Kind, string[] Tags, bool Available);
+public sealed record ImageGrid(int Columns, int Rows, int FeetPerCell);
+public sealed record ImageRow(Guid Id, string Name, string Kind, string[] Tags, bool Available, ImageGrid? Grid = null);
 public sealed record ImagePage(ImageRow[] Items, int Total, int Page, string[] Tags, string[] Races, string[] Classes);
 public sealed record ImageContent(byte[]? Data, string? MimeType, string? Url);
 
@@ -29,7 +30,7 @@ public sealed class ListImagesValidator : AbstractValidator<ListImages>
         RuleFor(x => x.Source).Must(s => s is null or "mine" or "all" or "vohnisca");
         RuleFor(x => x.Tags).Must(ImageTags.Valid);
         RuleFor(x => x.Page).InclusiveBetween(1, 1_000_000);
-        RuleFor(x => x.Kind).Must(kind => kind is null or "character" or "monster");
+        RuleFor(x => x.Kind).Must(kind => kind is null or "" or "character" or "monster" or "item" or "spell" or "scene");
         RuleFor(x => x.Search).MaximumLength(128);
         RuleFor(x => x.Tag).MaximumLength(80);
         RuleFor(x => x.Tag2).MaximumLength(80);
