@@ -91,6 +91,8 @@
   `DELETE busy/{id}`; `GET|PUT calendar-key`. Права решает user-service.
 - `GET /schedule/games?from=&to=` - игры кампаний, где состоит вызывающий: отвечает campaign-service (`ListMyGames`), маршрут в
   `CampaignPageController`.
+- `POST /campaigns/ready?locale=` - кампания с готовым приключением (`CreateReadyCampaign`), ответ как у создания кампании; повтор с тем же
+  `Idempotency-Key` её не удваивает.
 - `CalendarController`: `GET /public/calendar/{key}.ics` — подписка для Google/Apple/Outlook, без токена, ответ не в конверте.
 
 ## Кампании: карточки и виды
