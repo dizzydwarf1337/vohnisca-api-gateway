@@ -216,11 +216,13 @@
   "GetCharacterByIdQuery.ResourceRow": {
     "back": "",
     "backMessage": "Message",
+    "catalogKey": "",
     "current": "",
     "die": "",
     "max": "",
     "name": "",
     "recharge": "",
+    "sourceId": "",
     "type": ""
   },
   "GetCharacterByIdQuery.Result": {
