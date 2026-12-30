@@ -611,7 +611,7 @@ public record InventoryRowData(
     // Stage 9 (clarification 19): its activated capabilities as usable features; the light it sheds lit (clarification 16;
     // Light is the weapon property); ThrowRangeFeet: how far ThrowItem takes it (a thrown weapon's long range, else 20).
     List<ItemFeatureData>? Features = null, LightSourceData? LightSource = null, int? ThrowRangeFeet = null,
-    string? CatalogKey = null, bool Unidentified = false, bool TakenOff = false);
+    string? CatalogKey = null, bool Unidentified = false, bool TakenOff = false, string? ImagePath = null);
 
 // Stage 9: a capability of an item, a usable feature with Attunement "none" | "required" | "attuned"; Why: the server's
 // reason it can't be used now. Charges are a resource { type: "charges", sourceId: the instance }.
@@ -702,7 +702,8 @@ public record SessionSpellData(
     List<SpellWayData>? Activations = null,
     // Contract 15: the character's CastModifiers that fit this spell, by Id (the server decides).
     List<Guid>? CastModifiers = null,
-    string? CatalogKey = null);
+    string? CatalogKey = null,
+    string? ImagePath = null);
 
 public record SpellWayData(string Cost, bool Triggered);
 
@@ -1199,7 +1200,7 @@ public record SpellInfoData(
     bool Concentration, bool Ritual, string Description, string AtHigherLevels, string Source, List<string> Classes,
     List<string> From, SpellEffectData? Effect, int? SaveDc, int? AttackBonus,
     string? CatalogKey = null,
-    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null);
+    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null, string? ImagePath = null);
 
 // An item's details: Kind "weapon" | "armor" | "shield" | "gear"; Damage, Range,
 // Properties, Mastery for a weapon; ArmorClass, StrengthNeeded, StealthDisadvantage for
@@ -1214,7 +1215,7 @@ public record ItemInfoData(
     List<WeaponPropertyData>? PropertyTexts = null,
     string? CatalogKey = null,
     MessageData? ThrowMessage = null, MessageData? CategoryMessage = null, MessageData? ValueMessage = null,
-    MessageData? DamageMessage = null, MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false);
+    MessageData? DamageMessage = null, MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false, string? ImagePath = null);
 
 public record WeaponPropertyData(string Label, string Description);
 

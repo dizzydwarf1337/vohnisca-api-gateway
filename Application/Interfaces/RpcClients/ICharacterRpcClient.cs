@@ -642,11 +642,11 @@ public record CatalogSpellInfo(
     Guid Id, string Name, int Level, string School, string CastingTime, string Range, string Components, string Duration,
     bool Concentration, bool Ritual, string Description, string AtHigherLevels, string Source, List<string> Classes, List<string> From,
     string? CatalogKey = null,
-    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null);
+    MessageData? ComponentsMessage = null, List<MessageData>? FromMessage = null, List<CatalogNameRef>? ClassRefs = null, string? ImagePath = null);
 public record CatalogItemInfo(
     Guid Id, string Name, string Kind, string? Category, string Rarity, double Weight, string Value, string Description, string Source,
     string? Damage, string? Range, List<string> Properties, string? Mastery, string? ArmorClass, int? StrengthNeeded, bool StealthDisadvantage,
     List<string> Magic,
     string? CatalogKey = null,
     MessageData? CategoryMessage = null, MessageData? ValueMessage = null, MessageData? DamageMessage = null,
-    MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false);
+    MessageData? RangeMessage = null, MessageData? ArmorClassMessage = null, List<MessageData>? MagicMessage = null, bool Unidentified = false, string? ImagePath = null);
