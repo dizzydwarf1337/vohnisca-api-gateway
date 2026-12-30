@@ -87,6 +87,7 @@
   (языки, чувства, дыхание под водой, постоянные особенности), у выбора стороны стены — `side`.
 
 ### Changed
+- `?locale=ru` переводит описание переименованной карточки (`refData.description`), мастерская не ответила - остаётся английское.
 - Каталог правил (`races`, `classes`, `backgrounds`, `features`, `items`, `spells` — списки и
   карточки) читается из workshop service; маршруты и ответы прежние. `spells/{id}/info` и
   `items/{id}/info` остались в character service.

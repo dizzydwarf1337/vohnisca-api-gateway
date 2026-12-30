@@ -65,6 +65,8 @@
   словарь `GET /workshop/catalog/names`, описания `GET /workshop/catalog/texts?keys=…&keys=…` (до 50 `catalogKey`), поиск и копии каталога, поиск карточек кампании. Названия сервисы отдают
   по-английски с ключом рядом (`catalogKey`), переводит клиент. Id совпадений (`CatalogMatches`) уходят только в сервис
   кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
+  Описание такой карточки приходит с ключом текста (`refData.descriptionKey`) только для gateway: `CampaignRpcClient.Received` вынимает
+  его из каждого ответа campaign-service, а при `?locale=ru` подставляет перевод (`CardDescriptions`). Наружу ключ не отдавать.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
 
