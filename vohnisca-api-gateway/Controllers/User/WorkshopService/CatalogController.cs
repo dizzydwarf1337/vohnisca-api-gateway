@@ -203,9 +203,10 @@ public class ItemController : BaseController
     public Task<IActionResult> GetReadyShop(string key)
         => HandleResponse(new WorkshopBuilderRequest { Method = "GetReadyShop", Body = JsonSerializer.SerializeToElement(new { key, locale = Locale ?? "en" }) });
 
+    // characterId: whose sheet it's opened from (what the character holds may be another user's own).
     [HttpGet("{id:guid}/info")]
-    public Task<IActionResult> GetItemInfo(Guid id)
-        => HandleResponse(new GetItemInfoQuery { ItemId = id });
+    public Task<IActionResult> GetItemInfo(Guid id, [FromQuery] Guid? characterId = null)
+        => HandleResponse(new GetItemInfoQuery { ItemId = id, CharacterId = characterId });
 
     // I-08: one instance's charges (a campaign card's), the registry's state.
     [HttpGet("/item-instances/{instanceId:guid}/charges")]

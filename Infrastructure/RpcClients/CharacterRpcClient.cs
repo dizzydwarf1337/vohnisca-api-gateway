@@ -204,8 +204,8 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<CatalogSpellInfo>> GetSpellInfo(Guid spellId, Guid? characterId, string token)
         => SendData<CatalogSpellInfo>("GetSpellInfo", new { SpellId = spellId, CharacterId = characterId }, token);
 
-    public Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, string token)
-        => SendData<CatalogItemInfo>("GetItemInfo", new { ItemId = itemId }, token);
+    public Task<RpcResult<CatalogItemInfo>> GetItemInfo(Guid itemId, Guid? characterId, string token)
+        => SendData<CatalogItemInfo>("GetItemInfo", new { ItemId = itemId, CharacterId = characterId }, token);
 
     public Task<RpcResult<InstanceChargesData>> GetInstanceCharges(Guid instanceId, Guid itemId, string token)
         => SendData<InstanceChargesData>("GetInstanceCharges", new { InstanceId = instanceId, ItemId = itemId }, token);

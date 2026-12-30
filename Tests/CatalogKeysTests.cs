@@ -69,6 +69,19 @@ public class CatalogKeysTests
         Same(JsonDocument.Parse(data).RootElement, await host.Get(path), method);
     }
 
+    // Without it the service hides another user's own item from the one whose character holds it.
+    [Theory]
+    [InlineData("spells", "GetSpellInfo", Spell)]
+    [InlineData("items", "GetItemInfo", Item)]
+    public async Task A_card_opened_from_a_sheet_says_whose_sheet_it_is(string of, string method, string data)
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData(method, data);
+        var character = Guid.NewGuid();
+        await host.Get($"/{of}/{Id}/info?characterId={character}");
+        Assert.Equal(character.ToString(), (string?)host.Given(method)!["characterId"]);
+    }
+
     [Theory]
     [InlineData("CREATION", "GetCreationOptions", Options)]
     [InlineData("LEVEL", "GetLevelUpOptions", Options)]
