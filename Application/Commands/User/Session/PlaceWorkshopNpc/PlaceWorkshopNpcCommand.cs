@@ -8,8 +8,9 @@ public class PlaceWorkshopNpcCommand : UserRequest<SessionSceneData>
 {
     public Guid SessionId { get; set; }
     public Guid NpcId { get; set; }
-    public int Col { get; set; }
-    public int Row { get; set; }
+    // Null: where the scene starts, or as near it as there is room.
+    public int? Col { get; set; }
+    public int? Row { get; set; }
     public bool Hidden { get; set; }
     public string? Team { get; set; }
     // What the campaign's card calls it; null: the workshop's name.

@@ -220,6 +220,18 @@ public class CardStatBlockTests
         }
     }
 
+    // From a plan: the table finds the place itself, which (0, 0) in the square's stead would take from it.
+    [Fact]
+    public async Task A_creature_placed_with_no_square_named_goes_without_one()
+    {
+        await using var host = await Host(Npc, 1);
+        host.AnswerData("PlaceWorkshopNpc", "{}");
+        var (status, text, _) = await host.Send(HttpMethod.Post, $"/sessions/{Card}/scene/workshop-npcs", new { npcId = Npc, count = 2, hidden = true });
+        Assert.True(status == 200, text);
+        var placed = host.Given("PlaceWorkshopNpc")!;
+        Assert.Equal((null, null, 2), ((int?)placed["col"], (int?)placed["row"], (int)placed["count"]!));
+    }
+
     // The card's own picture goes with it; one that can't be had doesn't stop the placing.
     [Theory]
     [InlineData("upload")]
