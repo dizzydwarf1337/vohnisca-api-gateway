@@ -120,6 +120,10 @@ public class CatalogKeysTests
         { $"/campaign-shop-cards/{Id}/goods", "ListShopGoods", "goods", $$"""{"goods":[{{Good}}]}""" },
         { $"/stashes/{Id}/deposits", "ListStashDeposits", "stashDeposits", $$"""{"stashDeposits":[{{Deposit}},{"id":"e","itemRefId":"r","itemCatalogKey":"item.wand"}]}""" },
         { $"/shop-purchases/{Id}", "GetShopPurchase", "shopPurchase", $$"""{"shopPurchase":{{Deal}}}""" },
+        { $"/campaign-cards/{Id}", "GetCampaignCard", "card", """{"card":{"id":"shop","meta":{"keeper":{"cardId":"c","name":"Innkeeper","catalogKey":"npc.commoner"}}}}""" },
+        { $"/campaigns/{Id}/plans/{Id}", "GetPlan", "plan", """
+            {"plan":{"id":"p","steps":[{"materials":[{"id":"m","catalogKey":"npc.ghast","card":{"title":"Ghast","catalogKey":"npc.ghast"}},{"id":"n","catalogKey":null,"card":null}]}]}}
+            """ },
         { $"/campaigns/{Id}/history", "ListCampaignHistory", "items", """{"items":[{"id":"h","fromRef":null,"payload":{"name":"Longsword","catalogKey":"item.longsword","itemCatalogKey":null}}]}""" },
     };
 
@@ -133,6 +137,16 @@ public class CatalogKeysTests
         Same(JsonDocument.Parse(result).RootElement.GetProperty(field), value, method);
         // Nothing asks the workshop what a card is.
         Assert.Equal([method], host.Asked.Select(a => a.Method));
+    }
+
+    [Theory]
+    [InlineData($"/campaigns/{Id}/search?q=x", "SearchCampaign", """{"cards":[],"quests":[{"id":"q","title":"The Lost Bell","status":"active"}]}""")]
+    [InlineData($"/sources/{Id}/uses", "ListSourceUses", """{"cards":[{"id":"c","title":"Ghast","catalogKey":"npc.ghast"},{"id":"d","title":"Old Nan","catalogKey":null}]}""")]
+    public async Task An_answer_passed_on_whole_keeps_what_the_campaign_adds_to_it(string path, string method, string result)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer(method, result);
+        Same(JsonDocument.Parse(result).RootElement, await host.Get(path), method);
     }
 
     // Everything sent is received, under its camelCase name; what the gateway adds is its records' other fields, empty.
