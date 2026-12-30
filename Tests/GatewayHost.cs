@@ -63,6 +63,7 @@ public sealed class GatewayHost : IAsyncDisposable
         builder.Services.AddAppServices().AddHttpRpcClients().AddCoreServices().AddAnswerCompression();
         builder.Services.AddControllers().AddApplicationPart(typeof(BaseController).Assembly);
         var gateway = host.Build(builder, new Journal(host.Log));
+        gateway.UseClientAddress();
         gateway.UseAnswerCompression();
         gateway.MapControllers();
         await gateway.StartAsync();

@@ -67,6 +67,8 @@
   кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
   Описание такой карточки приходит с ключом текста (`refData.descriptionKey`) только для gateway: `CampaignRpcClient.Received` вынимает
   его из каждого ответа campaign-service, а при `?locale=ru` подставляет перевод (`CardDescriptions`). Наружу ключ не отдавать.
+- **Адрес клиента** - `ICurrentUserService.Address`: его берут из `X-Forwarded-For`, который дописали наши прокси (`UseClientAddress`,
+  свои сети - `OwnNetworks`), а сервису auth дают параметром `clientIp` методов `Login` и `SignUp`. Виден только внутренний адрес - `null`.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
 - Библиотека изображений (`ImagesController`, `/workshop/images`): `?locale=` у списка - русские подписи (`label` у картинки, `labels` по
@@ -77,7 +79,7 @@
 - `UserController`: `GET /user/{get-me,settings,blocked,search?search=,{id},{id}/stats}`, `PUT /user/settings` (поле, которого нет,
   не меняется), `PUT|DELETE /user/{id}/block`. Там же то, что хранит auth: `PUT /user/password` (в ответе новые токены),
   `PUT /user/email` (адрес сменится по ссылке из письма), `POST /user/delete`; все три спрашивают пароль. Неверный пароль - 403:
-  401 клиент понимает как просроченный токен. `?locale=` у `POST /public/auth/sign-up` и `PUT /user/email` - язык письма.
+  401 клиент понимает как просроченный токен. Слишком много неверных паролей или писем - 429. `?locale=` у `POST /public/auth/sign-up` и `PUT /user/email` - язык письма.
 - `NotificationsController`: `GET /notifications?page=&pageSize=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`;
   виды и письма: `GET|PUT /notifications/settings`, `POST /notifications/unsubscribe` (по ключу из письма, без входа).
 - `ChatsController`: `GET /chats`, `PUT /chats/with/{userId}` (открыть чат, повтор безопасен), `GET /chats/{id}/messages?before=&take=`,

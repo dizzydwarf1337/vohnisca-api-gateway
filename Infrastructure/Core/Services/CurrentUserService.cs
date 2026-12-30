@@ -29,6 +29,16 @@ public class CurrentUserService : ICurrentUserService
     public string? IdempotencyKey
         => _httpContextAccessor.HttpContext?.Request.Headers["Idempotency-Key"].FirstOrDefault() is { Length: > 0 and <= 200 } key ? key : null;
 
+    public string? Address
+    {
+        get
+        {
+            var address = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress;
+            if (address is null || OwnNetworks.Has(address)) return null;
+            return (address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address).ToString();
+        }
+    }
+
     public string? Token
     {
         get
