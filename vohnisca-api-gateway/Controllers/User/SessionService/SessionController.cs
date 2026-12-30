@@ -98,6 +98,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.SetSceneFog;
 using Application.Commands.User.Session.SetSceneFreePlacement;
@@ -300,6 +301,11 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/scene")]
     public Task<IActionResult> GetScene(Guid id)
         => HandleResponse(new GetSceneQuery { SessionId = id });
+
+    [HttpGet]
+    [Route("sessions/{id:guid}/scene/left-levels")]
+    public Task<IActionResult> GetLeftLevels(Guid id)
+        => HandleResponse(new GetLeftLevelsQuery { SessionId = id });
 
     // The workshop's maps and NPCs: a map level as the scene, the scene into a map level, a
     // workshop NPC on the map.
