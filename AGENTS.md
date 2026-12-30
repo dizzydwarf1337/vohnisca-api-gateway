@@ -83,6 +83,8 @@
   `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{cancel,restore,answer}`,
   `POST sessions/{id}/nudge`; голосования `POST polls`, `GET|DELETE polls/{id}`, `PUT polls/{id}/{votes,settle}`; `POST busy`,
   `DELETE busy/{id}`; `GET|PUT calendar-key`. Права решает user-service.
+- `GET /schedule/games?from=&to=` - игры кампаний, где состоит вызывающий: отвечает campaign-service (`ListMyGames`), маршрут в
+  `CampaignPageController`.
 - `CalendarController`: `GET /public/calendar/{key}.ics` — подписка для Google/Apple/Outlook, без токена, ответ не в конверте.
 
 ## Кампании: карточки и виды
