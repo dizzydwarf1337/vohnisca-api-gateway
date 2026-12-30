@@ -95,7 +95,7 @@ public class EntityRestChoiceContractTests
             {"id":"{{Guid.NewGuid()}}","name":"Conjure Animals","level":3,
              "effect":{"damageChoices":[],"dispels":true,"declared":true,"areaFeetPerSlot":20,"entity":{"kind":"creature","count":2,"sizeCells":1,"replaces":"none"},
                "choices":[{"key":"{{Guid.NewGuid()}}","kind":10,"when":0,"perTarget":false,"required":true,"min":null,"max":null,
-                 "options":[],"values":[],"budget":null,"capPerTarget":null,"templates":true,"asksText":true,"gm":true}]} }
+                 "options":[],"values":[],"budget":null,"capPerTarget":null,"templates":true,"asksText":true,"gm":true,"areaCopies":true}]} }
             """);
         var effect = spell.GetProperty("effect");
         Assert.Equal((true, true, 20), (effect.GetProperty("dispels").GetBoolean(), effect.GetProperty("declared").GetBoolean(), effect.GetProperty("areaFeetPerSlot").GetInt32()));
@@ -103,8 +103,8 @@ public class EntityRestChoiceContractTests
         Assert.Equal(("creature", 2, 1, "none"), (placed.GetProperty("kind").GetString(), placed.GetProperty("count").GetInt32(),
             placed.GetProperty("sizeCells").GetInt32(), placed.GetProperty("replaces").GetString()));
         var choice = Assert.Single(effect.GetProperty("choices").EnumerateArray());
-        Assert.Equal((10, true, true, true), (choice.GetProperty("kind").GetInt32(), choice.GetProperty("templates").GetBoolean(),
-            choice.GetProperty("asksText").GetBoolean(), choice.GetProperty("gm").GetBoolean()));
+        Assert.Equal((10, true, true, true, true), (choice.GetProperty("kind").GetInt32(), choice.GetProperty("templates").GetBoolean(),
+            choice.GetProperty("asksText").GetBoolean(), choice.GetProperty("gm").GetBoolean(), choice.GetProperty("areaCopies").GetBoolean()));
 
         var character = Relayed<SessionCharacterData>($$"""
             {"id":"{{Guid.NewGuid()}}","usableFeatures":[{"id":"{{Guid.NewGuid()}}","name":"Wild Shape","cost":"bonusAction","resources":[],
