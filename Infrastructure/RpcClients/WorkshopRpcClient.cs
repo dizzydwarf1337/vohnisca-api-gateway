@@ -51,6 +51,10 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
         => SendData<ImageContent>("ResolveImage", request, token);
     public Task<RpcResult<Guid>> SetImageTags(SetImageTags request, string token)
         => SendData<Guid>("SetImageTags", request, token);
+    public Task<RpcResult<Guid>> RenameImage(RenameImage request, string token)
+        => SendData<Guid>("RenameImage", request, token);
+    public Task<RpcResult<Guid>> DeleteImage(DeleteImage request, string token)
+        => SendData<Guid>("DeleteImage", request, token);
     public Task<RpcResult<Guid>> AddImage(AddImage request, string token)
         => SendData<Guid>("AddImage", request, token);
 

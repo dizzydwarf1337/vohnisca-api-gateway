@@ -7,8 +7,9 @@ using MediatR;
 namespace Application.Queries.User.Workshop;
 
 public sealed record ImageGrid(int Columns, int Rows, int FeetPerCell);
-public sealed record ImageRow(Guid Id, string Name, string Kind, string[] Tags, bool Available, ImageGrid? Grid = null);
-public sealed record ImagePage(ImageRow[] Items, int Total, int Page, string[] Tags, string[] Races, string[] Classes);
+// Label and Labels: the name of a shared picture and the tags of the collection in the asked language, Russian only.
+public sealed record ImageRow(Guid Id, string Name, string Kind, string[] Tags, bool Available, ImageGrid? Grid = null, string? Label = null);
+public sealed record ImagePage(ImageRow[] Items, int Total, int Page, string[] Tags, string[] Races, string[] Classes, Dictionary<string, string>? Labels = null);
 public sealed record ImageContent(byte[]? Data, string? MimeType, string? Url);
 
 public sealed class ListImages : UserRequest<ImagePage>
@@ -21,6 +22,7 @@ public sealed class ListImages : UserRequest<ImagePage>
     public string? Tag { get; init; }
     public string? Tag2 { get; init; }
     public int Page { get; init; } = 1;
+    public string? Locale { get; init; }
 }
 
 public sealed class ListImagesValidator : AbstractValidator<ListImages>
@@ -55,6 +57,17 @@ public sealed class SetImageTags : UserRequest<Guid>
     public required string[] Tags { get; init; }
 }
 
+public sealed class RenameImage : UserRequest<Guid>
+{
+    public required Guid ImageId { get; init; }
+    public required string Name { get; init; }
+}
+
+public sealed class DeleteImage : UserRequest<Guid>
+{
+    public required Guid ImageId { get; init; }
+}
+
 public sealed class AddImage : UserRequest<Guid>
 {
     public required string Name { get; init; }
@@ -67,6 +80,8 @@ public sealed class ImageHandlers(IWorkshopRpcClient workshop) :
     IRequestHandler<ListImages, ApiResponse<ImagePage>>,
     IRequestHandler<ResolveImage, ApiResponse<ImageContent>>,
     IRequestHandler<SetImageTags, ApiResponse<Guid>>,
+    IRequestHandler<RenameImage, ApiResponse<Guid>>,
+    IRequestHandler<DeleteImage, ApiResponse<Guid>>,
     IRequestHandler<AddImage, ApiResponse<Guid>>
 {
     public async Task<ApiResponse<ImagePage>> Handle(ListImages request, CancellationToken ct)
@@ -80,6 +95,12 @@ public sealed class ImageHandlers(IWorkshopRpcClient workshop) :
 
     public async Task<ApiResponse<Guid>> Handle(SetImageTags request, CancellationToken ct)
         => Response(await workshop.SetImageTags(request, request.Token!), Errors.ImageTagsFailed);
+
+    public async Task<ApiResponse<Guid>> Handle(RenameImage request, CancellationToken ct)
+        => Response(await workshop.RenameImage(request, request.Token!), Errors.ImageSaveFailed);
+
+    public async Task<ApiResponse<Guid>> Handle(DeleteImage request, CancellationToken ct)
+        => (await workshop.DeleteImage(request, request.Token!)).ToApiResponse(x => x);
 
     private static ApiResponse<T> Response<T>(RpcResult<T> result, ApiError failure)
         => !result.IsSuccess && result.StatusCode >= 500

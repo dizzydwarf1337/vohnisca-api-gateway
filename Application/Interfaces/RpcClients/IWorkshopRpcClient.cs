@@ -46,6 +46,8 @@ public interface IWorkshopRpcClient
     Task<RpcResult<ImagePage>> ListImages(ListImages request, string token);
     Task<RpcResult<ImageContent>> ResolveImage(ResolveImage request, string token);
     Task<RpcResult<Guid>> SetImageTags(SetImageTags request, string token);
+    Task<RpcResult<Guid>> RenameImage(RenameImage request, string token);
+    Task<RpcResult<Guid>> DeleteImage(DeleteImage request, string token);
     Task<RpcResult<Guid>> AddImage(AddImage request, string token);
 
     // Catalog reads (the character creator, the management screens)

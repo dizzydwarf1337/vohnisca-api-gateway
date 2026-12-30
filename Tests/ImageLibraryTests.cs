@@ -1,3 +1,4 @@
+using Application.Core.ApiResponse;
 using Application.Interfaces.RpcClients;
 using Application.Commands.User.Campaign.Image.UploadCampaignImage;
 using vohnisca_api_gateway.Controllers.User.WorkshopService;
@@ -249,6 +250,55 @@ public class ImageLibraryTests
         Assert.Equal("Invalid picture", invalid.Error);
         fake.Result = RpcResult<Guid>.Failure("private transport details", 500);
         Assert.Equal("Could not save this picture.", (await handler.Handle(command, default)).Error);
+    }
+
+    private const string Picture = "70a2ccc2-1013-4d2c-8b69-2782f0ade337";
+
+    [Fact]
+    public async Task ThePersonalPictureIsRenamedAndDeleted()
+    {
+        await using var host = await GatewayHost.Start();
+        foreach (var method in new[] { "RenameImage", "DeleteImage" }) host.AnswerData(method, $"\"{Picture}\"");
+
+        Assert.Equal(200, (await host.Send(HttpMethod.Put, $"/workshop/images/{Picture}/name", new { name = "  Лира  " })).Status);
+        Assert.Equal((Picture, "Лира"), ((string?)host.Given("RenameImage")!["imageId"], (string?)host.Given("RenameImage")!["name"]));
+        Assert.Equal(200, (await host.Send(HttpMethod.Put, $"/workshop/images/{Picture}/name", new { name = new string('x', 100) })).Status);
+        Assert.Equal(200, (await host.Send(HttpMethod.Delete, $"/workshop/images/{Picture}")).Status);
+        Assert.Equal(Picture, (string?)host.Given("DeleteImage")!["imageId"]);
+    }
+
+    [Fact]
+    public async Task AWrongNameIsRefusedAsAtUpload()
+    {
+        foreach (var (name, error) in new[] { ("   ", Errors.ImageNameRequired), (null, Errors.ImageNameRequired), (new string('x', 101), Errors.ImageNameTooLong) })
+            Assert.Same(error, (await Assert.ThrowsAsync<PictureException>(() => new ImagesController().Rename(Guid.NewGuid(), new(name)))).Error);
+    }
+
+    // The workshop's one refusal for another's picture, a shared one and none at all, as it writes it.
+    [Theory]
+    [InlineData("PUT", "/name", "RenameImage")]
+    [InlineData("DELETE", "", "DeleteImage")]
+    public async Task APictureOfSomeoneElseIsNotThere(string verb, string path, string method)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer(method, $$"""{"IsSuccess":false,"Data":"{{Guid.Empty}}","Error":"Image not found","StatusCode":0,"ErrorCode":"image.unavailable"}""");
+        var (status, _, body) = await host.Send(new HttpMethod(verb), $"/workshop/images/{Picture}{path}", verb == "PUT" ? new { name = "Лира" } : null);
+        Assert.Equal((400, "image.unavailable"), (status, body.GetProperty("errorCode").GetString()));
+    }
+
+    [Fact]
+    public async Task TheRussianWordsOfTheCollectionReachTheClientUnderTheirTags()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("ListImages", $$"""
+            {"Items":[{"Id":"{{Picture}}","Name":"Dark Elf Blood Hunter 1","Kind":"character","Tags":["Dark Elf","Blood Hunter"],"Available":true,"Label":"Тёмный эльф, кровавый охотник 1"},
+                      {"Id":"{{Picture}}","Name":"Лира","Kind":"personal","Tags":[],"Available":true,"Label":null}],
+             "Total":2,"Page":1,"Tags":["Dark Elf"],"Races":["Dark Elf"],"Classes":["Blood Hunter"],"Labels":{"Dark Elf":"Тёмный эльф","Blood Hunter":"Кровавый охотник"} }
+            """);
+        var page = await host.Get("/workshop/images?locale=ru");
+        Assert.Equal(["Тёмный эльф, кровавый охотник 1", null], page.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("label").GetString()));
+        Assert.Equal(["Dark Elf", "Blood Hunter"], page.GetProperty("labels").EnumerateObject().Select(l => l.Name));
+        Assert.Equal("Тёмный эльф", page.GetProperty("labels").GetProperty("Dark Elf").GetString());
     }
 
     [Fact]
