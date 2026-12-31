@@ -3,7 +3,7 @@ using Application.Interfaces.RpcClients;
 
 namespace Application.Commands.User.Session.PlaceWorkshopNpc;
 
-// The GM puts a workshop NPC on the map, with its stat block (Team: its side, null: hostile).
+// The GM puts a workshop NPC on the map, with its stat block (Team: its side, null: by its card's attitude to the party, else hostile).
 public class PlaceWorkshopNpcCommand : UserRequest<SessionSceneData>
 {
     public Guid SessionId { get; set; }

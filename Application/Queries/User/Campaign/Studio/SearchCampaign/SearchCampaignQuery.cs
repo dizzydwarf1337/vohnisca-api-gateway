@@ -11,4 +11,6 @@ public class SearchCampaignQuery : UserRequest<JsonElement?>
     // The language Q is written in.
     public string? Locale { get; set; }
     public int? Limit { get; set; }
+    // The texts of the cards and the chapters too, not their titles alone.
+    public bool? InTexts { get; set; }
 }

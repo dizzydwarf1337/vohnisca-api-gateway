@@ -99,6 +99,7 @@ using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.ReturnToScene;
+using Application.Commands.User.Session.RemoveLeftScene;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.SetSceneFog;
@@ -249,6 +250,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> ReturnToScene(ReturnToSceneCommand request, string token)
         => SendData<SessionSceneData>("ReturnToScene", request, token);
+
+    public Task<RpcResult<LeftLevelsData>> RemoveLeftScene(RemoveLeftSceneCommand request, string token)
+        => SendData<LeftLevelsData>("RemoveLeftScene", request, token);
 
     public Task<RpcResult<SessionSceneData>> SaveSceneToMap(SaveSceneToMapCommand request, string token)
         => SendData<SessionSceneData>("SaveSceneToMap", request, token);

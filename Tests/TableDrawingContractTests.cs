@@ -103,6 +103,20 @@ public class TableDrawingContractTests
     }
 
     [Fact]
+    public async Task A_scene_made_at_the_table_is_taken_off_the_list_by_its_id()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("RemoveLeftScene", """{"Levels":[{"LevelId":"11111111-1111-4111-8111-111111111111"}]}""");
+
+        var (status, text, body) = await host.Send(HttpMethod.Delete, $"/sessions/{Id}/scene/left-levels/{Picture}");
+
+        Assert.True(status == 200, text);
+        var given = host.Given("RemoveLeftScene")!;
+        Assert.Equal((Id, Picture), ((Guid)given["sessionId"]!, (Guid)given["sceneId"]!));
+        Assert.Equal(Id, Assert.Single(body.GetProperty("value").GetProperty("levels").EnumerateArray()).GetProperty("levelId").GetGuid());
+    }
+
+    [Fact]
     public async Task A_library_picture_goes_by_its_address()
     {
         await using var host = await GatewayHost.Start();
@@ -187,6 +201,7 @@ public class TableDrawingContractTests
     [Theory]
     [InlineData("PUT", "/sessions/{0}/scene/pictures/{1}", "UpdateScenePicture", "picture.not-found", 404)]
     [InlineData("DELETE", "/sessions/{0}/scene/pictures/{1}", "RemoveScenePicture", "picture.not-found", 404)]
+    [InlineData("DELETE", "/sessions/{0}/scene/left-levels/{1}", "RemoveLeftScene", "scene.on-table", 409)]
     [InlineData("POST", "/sessions/{0}/players-draw", "SetPlayersDraw", "session.gm-changes-settings", 403)]
     [InlineData("GET", "/sessions/{0}/drawing", "GetDrawing", "session.not-at-table", 403)]
     public async Task A_refusal_keeps_its_code_and_status(string method, string path, string rpc, string code, int status)
