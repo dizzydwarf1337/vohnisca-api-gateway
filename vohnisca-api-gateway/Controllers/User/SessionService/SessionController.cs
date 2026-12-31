@@ -403,7 +403,8 @@ public class SessionController : BaseController
     [HttpPut]
     [Route("sessions/{id:guid}/scene")]
     public async Task<IActionResult> SetScene(Guid id, [FromForm] string? name, [FromForm] int cols, [FromForm] int rows,
-        [FromForm] bool fog, [FromForm] IFormFile? file, [FromForm] bool keepImage = false)
+        [FromForm] bool fog, [FromForm] IFormFile? file, [FromForm] bool keepImage = false, [FromForm] Guid? cardId = null,
+        [FromForm] bool fresh = false)
     {
         var (bytes, contentType, url) = await PictureAsync(file, "reference");
 
@@ -418,6 +419,8 @@ public class SessionController : BaseController
             ImageContentType = contentType,
             LibraryImageUrl = url,
             KeepImage = keepImage,
+            CardId = cardId,
+            Fresh = fresh,
         });
     }
 

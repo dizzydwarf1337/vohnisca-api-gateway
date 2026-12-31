@@ -16,4 +16,7 @@ public class SetSceneCommand : UserRequest<SessionSceneData>
     public string? ImageContentType { get; set; }
     public string? LibraryImageUrl { get; set; }
     public bool KeepImage { get; set; }
+    // The campaign's scene (its card) without a map it is made from: left before, it is set as it was left, unless Fresh.
+    public Guid? CardId { get; set; }
+    public bool Fresh { get; set; }
 }
