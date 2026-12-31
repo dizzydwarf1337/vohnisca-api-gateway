@@ -65,7 +65,7 @@ public class ChapterCheckRollTests
     public async Task Without_the_sheet_nothing_is_rolled()
     {
         await using var host = await Host();
-        host.Refused["GetCheckBonus"] = """{"code":-32004,"message":"Character not found"}""";
+        host.Answer("GetCheckBonus", """{"IsSuccess":false,"Data":null,"Error":"Character not found","StatusCode":0,"ErrorCode":"character.not-found"}""");
         Assert.Equal(404, (await Roll(host, new { check = "Stealth", characterId = Hero })).Status);
         Assert.DoesNotContain(host.Asked, a => a.Method == "RollChapterCheck");
     }
@@ -74,7 +74,7 @@ public class ChapterCheckRollTests
     public async Task A_hero_the_campaign_has_not_admitted_rolls_nothing_and_says_why()
     {
         await using var host = await Host();
-        host.Refused["RollChapterCheck"] = """{"code":-32002,"message":"The character is not in the campaign","data":{"code":"character.not-in-campaign"}}""";
+        host.Refused["RollChapterCheck"] = """{"code":-32002,"message":"The character is not in the campaign","data":{"errorCode":"character.not-in-campaign"}}""";
         var (status, _, body) = await Roll(host, new { check = "Stealth", characterId = Hero });
         Assert.NotEqual(200, status);
         Assert.Equal("character.not-in-campaign", body.GetProperty("errorCode").GetString());
