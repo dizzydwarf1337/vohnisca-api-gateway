@@ -214,6 +214,18 @@ public class ErrorCodesTests
         Assert.DoesNotContain("Boom", text);
     }
 
+    // The service checks the token itself and answers 401: the site has to see it, or it never renews one that has run out.
+    [Fact]
+    public async Task A_token_the_campaign_service_does_not_believe_is_401()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Refused["GetCampaign"] = """{"code":-32000,"message":"Unauthorized","data":{"errorCode":"common.unauthorized"}}""";
+
+        var (status, _, body) = await host.Send(HttpMethod.Get, $"/campaigns/{Id}");
+
+        Assert.Equal((401, "common.unauthorized"), (status, Code(body)));
+    }
+
     [Fact]
     public async Task An_answer_without_a_code_reads_as_before()
     {
