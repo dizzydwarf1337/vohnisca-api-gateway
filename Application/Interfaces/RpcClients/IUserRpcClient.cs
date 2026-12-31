@@ -52,6 +52,8 @@ public interface IUserRpcClient
     Task<RpcResult<MemberAvailability[]>> GetPartyAvailability(GetPartyAvailability request, string token);
     Task<RpcResult<Guid>> PlanSession(PlanSession request, string token);
     Task<RpcResult<bool>> ChangeSession(ChangeSession request, string token);
+    Task<RpcResult<bool>> SetSessionPlan(SetSessionPlan request, string token);
+    Task<RpcResult<bool>> LinkGameSession(Guid campaignId, Guid? planId, Guid gameSessionId, string token);
     Task<RpcResult<bool>> CancelSession(CancelSession request, string token);
     Task<RpcResult<bool>> RestoreSession(RestoreSession request, string token);
     Task<RpcResult<bool>> AnswerSession(AnswerSession request, string token);

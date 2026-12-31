@@ -22,7 +22,10 @@ public class AddPlanStepCommandHandler : IRequestHandler<AddPlanStepCommand, Api
             .With("descriptionFormat", request.DescriptionFormat)
             .With("gmNotes", request.GmNotes)
             .With("gmNotesFormat", request.GmNotesFormat)
-            .With("sceneCardId", request.SceneCardId);
+            .With("sceneCardId", request.SceneCardId)
+            .With("chapterId", request.ChapterId)
+            .With("chapterHeading", request.ChapterHeading)
+            .With("chapterHeadingIndex", request.ChapterHeadingIndex);
         return (await _campaign.AddPlanStep(call, request.Token!)).ToApiResponse(r => (JsonElement?)r.GetProperty("plan"), "Error in AddPlanStep");
     }
 }

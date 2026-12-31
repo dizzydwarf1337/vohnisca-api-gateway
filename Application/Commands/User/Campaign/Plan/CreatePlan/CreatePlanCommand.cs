@@ -10,4 +10,5 @@ public class CreatePlanCommand : UserRequest<JsonElement?>
     public string? Title { get; set; }
     public JsonElement ChapterId { get; set; }
     public JsonElement MaterialChapterIds { get; set; }
+    public JsonElement StepsFromChapter { get; set; }
 }

@@ -32,6 +32,13 @@ public class ScheduleController : BaseController
         return HandleResponse(command);
     }
 
+    [HttpPut("sessions/{id:guid}/plan")]
+    public Task<IActionResult> SetSessionPlan(Guid id, SetSessionPlan command)
+    {
+        command.Id = id;
+        return HandleResponse(command);
+    }
+
     [HttpPut("sessions/{id:guid}/cancel")]
     public Task<IActionResult> CancelSession(Guid id, CancelSession command)
     {

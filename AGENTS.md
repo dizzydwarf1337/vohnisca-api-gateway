@@ -86,7 +86,7 @@
   `POST /chats/{id}/messages` (id сообщения даёт клиент), `PUT /chats/{id}/read`, `DELETE /chats/messages/{id}`.
 
 - `ScheduleController` (`/schedule`): `GET ?from=&to=` (кампании, сессии, открытые голосования, своя занятость), `GET upcoming?campaignId=&take=`,
-  `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{cancel,restore,answer}`,
+  `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{plan,cancel,restore,answer}`,
   `POST sessions/{id}/nudge`; голосования `POST polls`, `GET|DELETE polls/{id}`, `PUT polls/{id}/{votes,settle}`; `POST busy`,
   `DELETE busy/{id}`; `GET|PUT calendar-key`. Права решает user-service.
 - `GET /schedule/games?from=&to=` - игры кампаний, где состоит вызывающий: отвечает campaign-service (`ListMyGames`), маршрут в
@@ -116,6 +116,9 @@
   ответы - campaign-service; из листа персонажа берутся рюкзак (`bag-quote`), отметка, что вещь нельзя продать, и бонус торга: клиенту в них не верить.
 - НПС: `CampaignNpcController` - `/campaign-cards/{id}/{dialogues,talks,social,attitude,relations/{aboutId},fate}`, `/npc-dialogues/{id}[/talk[/restart|/replies]]`,
   `/npc-talks/{id}`. Бонус проверки в реплике `SayNpcReplyCommand` берёт из листа (`GetCheckBonus`), бросает campaign-service.
+- Бросок проверки из текста главы вне стола: `POST /campaigns/{id}/check-rolls` - бонус из листа (`RollChapterCheckCommand`,
+  `GetCheckBonus` шлёт `ability` для шести характеристик, иначе `skill`), бросает и пишет в Летопись campaign-service.
+  Свои записи по материалам кампании: `GET /campaigns/{id}/my-notes`.
 - Предмет карточки: `GET|PUT /campaign-cards/{id}/item` (multipart, `payload` + `file`) — порядок шагов в `SaveCardItemCommandHandler`.
 - Предметы мастерской: `GET /items/options?itemId=` (что разрешено форме), `POST /items/loot` (добыча, не сохраняется) - как есть;
   поля `weapon`, `armor`, `requirements` в `POST|PUT /items` уходят непрочитанными, их проверяет мастерская.

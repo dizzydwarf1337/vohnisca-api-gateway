@@ -20,6 +20,14 @@ public sealed class PlanSession : UserRequest<Guid>
     public int? MinPlayers { get; init; }
     public int? AnswerHours { get; init; }
     public RepeatRule? Repeat { get; init; }
+    public Guid? PlanId { get; init; }
+}
+
+public sealed class SetSessionPlan : UserRequest<bool>
+{
+    public Guid Id { get; set; }
+    // Left out, the plan is taken off the session.
+    public Guid? PlanId { get; init; }
 }
 
 public sealed class ChangeSession : UserRequest<bool>
@@ -113,6 +121,7 @@ public sealed class RenewCalendarKey : UserRequest<string>;
 public sealed class ScheduleCommandHandlers(IUserRpcClient users) :
     IRequestHandler<PlanSession, ApiResponse<Guid>>,
     IRequestHandler<ChangeSession, ApiResponse<bool>>,
+    IRequestHandler<SetSessionPlan, ApiResponse<bool>>,
     IRequestHandler<CancelSession, ApiResponse<bool>>,
     IRequestHandler<RestoreSession, ApiResponse<bool>>,
     IRequestHandler<AnswerSession, ApiResponse<bool>>,
@@ -130,6 +139,9 @@ public sealed class ScheduleCommandHandlers(IUserRpcClient users) :
 
     public async Task<ApiResponse<bool>> Handle(ChangeSession request, CancellationToken ct)
         => (await users.ChangeSession(request, request.Token!)).ToApiResponse(x => x);
+
+    public async Task<ApiResponse<bool>> Handle(SetSessionPlan request, CancellationToken ct)
+        => (await users.SetSessionPlan(request, request.Token!)).ToApiResponse(x => x);
 
     public async Task<ApiResponse<bool>> Handle(CancelSession request, CancellationToken ct)
         => (await users.CancelSession(request, request.Token!)).ToApiResponse(x => x);

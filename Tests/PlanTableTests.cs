@@ -1,14 +1,18 @@
 using System.Reflection;
 using System.Text.Json;
 using Application.Commands.User.Campaign.Plan;
+using Application.Commands.User.Campaign.Plan.AddPlanStep;
 using Application.Commands.User.Campaign.Plan.ClosePlanEpisodesForSession;
+using Application.Commands.User.Campaign.Plan.CreatePlan;
 using Application.Commands.User.Campaign.Plan.SetPlanCurrentStep;
 using Application.Commands.User.Campaign.Plan.SetSessionActivePlan;
 using Application.Commands.User.Campaign.Plan.UpdatePlan;
+using Application.Commands.User.Campaign.Plan.UpdatePlanStep;
 using Application.Interfaces.RpcClients;
 using Application.Queries.User.Session.GetCampaignHistory;
 using Application.Queries.User.Session.GetCampaignSession;
 using Infrastructure.RpcClients;
+using Microsoft.Extensions.Logging.Abstractions;
 using Newtonsoft.Json;
 
 namespace Tests;
@@ -52,18 +56,32 @@ public class PlanTableTests
 
     private static ICampaignRpcClient Untouched() => Proxy<ICampaignRpcClient>((m, _) => throw new InvalidOperationException($"{m!.Name} must not be called"));
 
+    private static IUserRpcClient Unlinked() => Proxy<IUserRpcClient>((m, _) => throw new InvalidOperationException($"{m!.Name} must not be called"));
+
+    private static IUserRpcClient Users(Action<object?[]> saw, bool linked = true) => Proxy<IUserRpcClient>((method, args) =>
+    {
+        Assert.Equal(nameof(IUserRpcClient.LinkGameSession), method!.Name);
+        saw(args!);
+        return Task.FromResult(linked ? RpcResult<bool>.Success(true) : RpcResult<bool>.Failure("down", 500));
+    });
+
+    private static SetSessionActivePlanCommandHandler Choose(ICampaignRpcClient campaign, ISessionRpcClient sessions, IUserRpcClient? users = null)
+        => new(campaign, sessions, users ?? Unlinked(), NullLogger<SetSessionActivePlanCommandHandler>.Instance);
+
+    private static JsonElement PlanOf(Guid id) => JsonDocument.Parse("\"" + id + "\"").RootElement;
+
     private static SessionSummaryData Archived(Guid id, string status) => JsonConvert.DeserializeObject<SessionSummaryData>(
         $$"""{"id":"{{id}}","campaignId":"{{Campaign}}","campaignTitle":"c","gmUserId":"{{Gm}}","gmName":"g","gm":true,"status":"{{status}}","openedAt":"2026-12-17T10:00:00Z","keptGameState":false,"players":[],"diceRolled":0,"fights":0,"log":[]}""")!;
 
     [Fact]
     public async Task Choosing_a_plan_for_a_session_that_is_not_the_open_one_fails_before_the_campaign_service()
     {
-        var result = await new SetSessionActivePlanCommandHandler(Untouched(), Sessions("live")).Handle(new()
+        var result = await Choose(Untouched(), Sessions("live")).Handle(new()
         { CampaignId = Campaign, SessionId = Guid.NewGuid(), Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
         Assert.Equal(409, result.StatusCode);
         Assert.StartsWith("session.not_open", result.Error);
 
-        var none = await new SetSessionActivePlanCommandHandler(Untouched(), Sessions(null)).Handle(new()
+        var none = await Choose(Untouched(), Sessions(null)).Handle(new()
         { CampaignId = Campaign, SessionId = Open, Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
         Assert.Equal(409, none.StatusCode);
     }
@@ -72,13 +90,58 @@ public class PlanTableTests
     public async Task Choosing_a_plan_in_the_lobby_passes_the_session_services_table()
     {
         Dictionary<string, object>? sent = null;
-        var result = await new SetSessionActivePlanCommandHandler(Campaigns((_, p) => sent = p), Sessions("lobby")).Handle(new()
-        { CampaignId = Campaign, SessionId = Open, PlanId = JsonDocument.Parse("\"" + Guid.NewGuid() + "\"").RootElement, Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
+        var result = await Choose(Campaigns((_, p) => sent = p), Sessions("lobby"), Users(_ => { })).Handle(new()
+        { CampaignId = Campaign, SessionId = Open, PlanId = PlanOf(Guid.NewGuid()), Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
         Assert.True(result.IsSuccess);
         var table = Assert.IsType<Dictionary<string, object>>(sent!["table"]);
         Assert.Equal(Open, table["sessionId"]);
         Assert.Equal(Gm, table["gmUserId"]);
         Assert.Equal("lobby", table["status"]);
+    }
+
+    // В10: the schedule marks the session of the plan played when this table's game is played.
+    [Fact]
+    public async Task A_chosen_plan_links_the_table_to_the_plans_session_in_the_schedule()
+    {
+        var plan = Guid.NewGuid();
+        object?[]? linked = null;
+        var result = await Choose(Campaigns((_, _) => { }), Sessions("lobby"), Users(args => linked = args)).Handle(new()
+        { CampaignId = Campaign, SessionId = Open, PlanId = PlanOf(plan), Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(new object?[] { Campaign, plan, Open, "t" }, linked);
+    }
+
+    [Fact]
+    public async Task A_schedule_that_cannot_link_the_table_does_not_take_the_chosen_plan_back()
+    {
+        var result = await Choose(Campaigns((_, _) => { }), Sessions("live"), Users(_ => { }, linked: false)).Handle(new()
+        { CampaignId = Campaign, SessionId = Open, PlanId = PlanOf(Guid.NewGuid()), Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
+        Assert.True(result.IsSuccess);
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal(JsonValueKind.Object, result.Value!.Value.ValueKind);
+    }
+
+    // Review of wave 3: a plan taken off must unlink its scheduled session, or this table's game marks it played.
+    [Fact]
+    public async Task A_plan_taken_off_unlinks_the_table_from_the_schedule()
+    {
+        foreach (var plan in new[] { JsonDocument.Parse("null").RootElement, default })
+        {
+            object?[]? linked = null;
+            var off = await Choose(Campaigns((_, _) => { }), Sessions("live"), Users(args => linked = args)).Handle(new()
+            { CampaignId = Campaign, SessionId = Open, PlanId = plan, Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
+            Assert.True(off.IsSuccess);
+            Assert.Equal(new object?[] { Campaign, null, Open, "t" }, linked);
+        }
+    }
+
+    [Fact]
+    public async Task A_plan_refused_by_the_campaign_service_touches_no_schedule()
+    {
+        var campaigns = Proxy<ICampaignRpcClient>((_, _) => Task.FromResult(RpcResult<JsonElement>.Failure("plan.not-found: No such plan", 404)));
+        var refused = await Choose(campaigns, Sessions("live")).Handle(new()
+        { CampaignId = Campaign, SessionId = Open, PlanId = PlanOf(Guid.NewGuid()), Token = "t", IdempotencyKey = Guid.NewGuid().ToString() }, default);
+        Assert.False(refused.IsSuccess);
     }
 
     [Fact]
@@ -170,5 +233,69 @@ public class PlanTableTests
         Assert.Contains("\"chapterId\":null", wire);
         Assert.Contains("\"title\":\"New\"", wire);
         Assert.Contains("\"idempotencyKey\"", wire);
+    }
+
+    private static T Body<T>(string json) => System.Text.Json.JsonSerializer.Deserialize<T>(json, new JsonSerializerOptions(JsonSerializerDefaults.Web))!;
+
+    private static string Wire(Dictionary<string, object> sent) => JsonConvert.SerializeObject(sent, new JsonSerializerSettings { Converters = { new JsonElementConverter() } });
+
+    // В2: an ordinary save of a step must keep its chapter section; only an explicit null unlinks it.
+    [Fact]
+    public async Task A_step_saved_without_its_section_keeps_it_and_a_null_chapter_unlinks_it()
+    {
+        Dictionary<string, object>? sent = null;
+        var plain = Body<UpdatePlanStepCommand>("""{"expectedVersion":2,"title":"Gates"}""");
+        plain.CampaignId = Campaign; plain.PlanId = Guid.NewGuid(); plain.StepId = Guid.NewGuid(); plain.Token = "t"; plain.IdempotencyKey = Guid.NewGuid().ToString();
+        await new UpdatePlanStepCommandHandler(Campaigns((_, p) => sent = p)).Handle(plain, default);
+        Assert.False(sent!.ContainsKey("chapterId"));
+        Assert.False(sent.ContainsKey("chapterHeading"));
+        Assert.False(sent.ContainsKey("chapterHeadingIndex"));
+
+        var unlink = Body<UpdatePlanStepCommand>("""{"expectedVersion":3,"chapterId":null}""");
+        unlink.CampaignId = Campaign; unlink.PlanId = Guid.NewGuid(); unlink.StepId = Guid.NewGuid(); unlink.Token = "t"; unlink.IdempotencyKey = Guid.NewGuid().ToString();
+        await new UpdatePlanStepCommandHandler(Campaigns((_, p) => sent = p)).Handle(unlink, default);
+        Assert.Contains("\"chapterId\":null", Wire(sent));
+        Assert.False(sent.ContainsKey("chapterHeading"));
+    }
+
+    [Fact]
+    public async Task A_steps_section_goes_to_the_service_and_comes_back_in_the_plan()
+    {
+        var chapter = Guid.NewGuid();
+        Dictionary<string, object>? sent = null;
+        var plan = JsonDocument.Parse($$$"""{"plan":{"id":"p","steps":[{"id":"s","chapterId":"{{{chapter}}}","chapterHeading":"Gates","chapterHeadingIndex":1}]}}""").RootElement;
+        var campaigns = Proxy<ICampaignRpcClient>((_, args) =>
+        {
+            sent = ((PlanCall)args![0]!).Params;
+            return Task.FromResult(RpcResult<JsonElement>.Success(plan));
+        });
+        var command = Body<AddPlanStepCommand>($$"""{"expectedVersion":1,"title":"Gates","chapterId":"{{chapter}}","chapterHeading":"Gates","chapterHeadingIndex":1}""");
+        command.CampaignId = Campaign; command.PlanId = Guid.NewGuid(); command.Token = "t"; command.IdempotencyKey = Guid.NewGuid().ToString();
+        var result = await new AddPlanStepCommandHandler(campaigns).Handle(command, default);
+
+        var wire = Wire(sent!);
+        Assert.Contains($"\"chapterId\":\"{chapter}\"", wire);
+        Assert.Contains("\"chapterHeading\":\"Gates\"", wire);
+        Assert.Contains("\"chapterHeadingIndex\":1", wire);
+        var step = result.Value!.Value.GetProperty("steps")[0];
+        Assert.Equal(chapter.ToString(), step.GetProperty("chapterId").GetString());
+        Assert.Equal("Gates", step.GetProperty("chapterHeading").GetString());
+        Assert.Equal(1, step.GetProperty("chapterHeadingIndex").GetInt32());
+    }
+
+    [Fact]
+    public async Task A_plan_from_a_chapter_names_the_chapter_to_the_service()
+    {
+        var chapter = Guid.NewGuid();
+        Dictionary<string, object>? sent = null;
+        var command = Body<CreatePlanCommand>($$"""{"title":"Night","stepsFromChapter":"{{chapter}}"}""");
+        command.CampaignId = Campaign; command.Token = "t"; command.IdempotencyKey = Guid.NewGuid().ToString();
+        await new CreatePlanCommandHandler(Campaigns((_, p) => sent = p)).Handle(command, default);
+        Assert.Contains($"\"stepsFromChapter\":\"{chapter}\"", Wire(sent!));
+
+        var plain = Body<CreatePlanCommand>("""{"title":"Night"}""");
+        plain.CampaignId = Campaign; plain.Token = "t"; plain.IdempotencyKey = Guid.NewGuid().ToString();
+        await new CreatePlanCommandHandler(Campaigns((_, p) => sent = p)).Handle(plain, default);
+        Assert.False(sent!.ContainsKey("stepsFromChapter"));
     }
 }

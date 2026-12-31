@@ -139,6 +139,12 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
     public Task<RpcResult<bool>> ChangeSession(ChangeSession request, string token)
         => SendCommand("ChangeSession", request, token);
 
+    public Task<RpcResult<bool>> SetSessionPlan(SetSessionPlan request, string token)
+        => SendCommand("SetSessionPlan", request, token);
+
+    public Task<RpcResult<bool>> LinkGameSession(Guid campaignId, Guid? planId, Guid gameSessionId, string token)
+        => SendCommand("LinkGameSession", new { campaignId, planId, gameSessionId }, token);
+
     public Task<RpcResult<bool>> CancelSession(CancelSession request, string token)
         => SendCommand("CancelSession", request, token);
 

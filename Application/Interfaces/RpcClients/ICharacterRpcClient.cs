@@ -63,8 +63,8 @@ public interface ICharacterRpcClient
 
     // What the hero adds to a d20 when they haggle; the caller's own hero only.
     Task<RpcResult<CheckBonusData>> GetHaggleBonus(Guid characterId, string token);
-    // The same for a check of any skill (a dialogue's reply).
-    Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string skill, string token);
+    // The same for a check of any skill or ability, in the words of a chapter's check (a dialogue's reply, a check rolled from a text).
+    Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string check, string token);
     Task<RpcResult<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>> TransferToHero(Application.Commands.User.Campaign.Item.TransferToHero.TransferToHeroCommand request, string token);
 
     // Progression

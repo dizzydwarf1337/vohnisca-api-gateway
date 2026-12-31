@@ -413,7 +413,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     }
 
     // The campaign service compares the period by date (whereDate), so the dates go as yyyy-MM-dd.
-    public Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token)
+    public Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, string? exceptKind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token)
     {
         var p = new Dictionary<string, object>
         {
@@ -422,6 +422,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
             { "pageSize", pageSize },
         };
         if (kind != null) p["kind"] = kind;
+        if (exceptKind != null) p["exceptKind"] = exceptKind;
         if (actorId != null) p["actorId"] = actorId;
         if (from != null) p["from"] = from.Value.ToString("yyyy-MM-dd");
         if (to != null) p["to"] = to.Value.ToString("yyyy-MM-dd");

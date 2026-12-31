@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Application.Commands.User.Campaign.Chapter.RollChapterCheck;
 using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.CampaignService;
@@ -132,7 +133,19 @@ public class CampaignPageController : CampaignPassController
     [HttpDelete("/quests/{questId:guid}")]
     public Task<IActionResult> DeleteQuest(Guid questId) => Send("DeleteQuest", null, null, ("questId", questId));
 
+    // ---- a check rolled from a chapter's text, away from the table ----
+
+    [HttpPost("check-rolls")]
+    public Task<IActionResult> RollCheck(Guid campaignId, RollChapterCheckCommand command)
+    {
+        command.CampaignId = campaignId;
+        return HandleResponse(command);
+    }
+
     // ---- what a member wrote for themselves ----
+
+    [HttpGet("my-notes")]
+    public Task<IActionResult> MyNotes(Guid campaignId) => Send("ListMyMaterialNotes", "notes", null, ("campaignId", campaignId));
 
     [HttpGet("/campaign-cards/{cardId:guid}/my-notes")]
     public Task<IActionResult> CardNotes(Guid cardId) => Send("GetMaterialNotes", null, null, ("cardId", cardId));
