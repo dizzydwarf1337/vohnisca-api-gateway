@@ -1,5 +1,6 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetPlayersDraw;
 using Application.Commands.User.Session.SetNeeds;
 using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
@@ -98,6 +99,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetDrawing;
 using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.SetSceneFog;
@@ -113,6 +115,9 @@ using Application.Commands.User.Session.UpdateSceneToken;
 using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
+using Application.Commands.User.Session.AddScenePicture;
+using Application.Commands.User.Session.UpdateScenePicture;
+using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -245,6 +250,15 @@ public class SessionController : BaseController
     [HttpPost]
     [Route("sessions/{id:guid}/many-slots-a-turn")]
     public Task<IActionResult> SetManySlotsATurn(Guid id, SetManySlotsATurnCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    // Whether players may draw on the table (the GM's).
+    [HttpPost]
+    [Route("sessions/{id:guid}/players-draw")]
+    public Task<IActionResult> SetPlayersDraw(Guid id, SetPlayersDrawCommand command)
     {
         command.SessionId = id;
         return HandleResponse(command);
@@ -491,6 +505,49 @@ public class SessionController : BaseController
         command.TokenId = tokenId;
         return HandleResponse(command);
     }
+
+    // ---- Pictures and lines on the table ----
+
+    // Multipart: "file" or "imageId", x, y, width, height, hidden.
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/pictures")]
+    public async Task<IActionResult> AddScenePicture(Guid id, [FromForm] double x, [FromForm] double y, [FromForm] double width,
+        [FromForm] double height, [FromForm] IFormFile? file, [FromForm] bool hidden = false)
+    {
+        var (bytes, contentType, url) = await PictureAsync(file, "reference");
+
+        return await HandleResponse(new AddScenePictureCommand
+        {
+            SessionId = id,
+            X = x,
+            Y = y,
+            Width = width,
+            Height = height,
+            Hidden = hidden,
+            Image = bytes,
+            ImageContentType = contentType,
+            LibraryImageUrl = url,
+        });
+    }
+
+    [HttpPut]
+    [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}")]
+    public Task<IActionResult> UpdateScenePicture(Guid id, Guid pictureId, UpdateScenePictureCommand command)
+    {
+        command.SessionId = id;
+        command.PictureId = pictureId;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete]
+    [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}")]
+    public Task<IActionResult> RemoveScenePicture(Guid id, Guid pictureId)
+        => HandleResponse(new RemoveScenePictureCommand { SessionId = id, PictureId = pictureId });
+
+    [HttpGet]
+    [Route("sessions/{id:guid}/drawing")]
+    public Task<IActionResult> GetDrawing(Guid id)
+        => HandleResponse(new GetDrawingQuery { SessionId = id });
 
     // ---- Dice ----
 

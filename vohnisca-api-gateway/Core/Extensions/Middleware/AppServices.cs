@@ -1,9 +1,13 @@
+using System.Globalization;
+
 namespace vohnisca_api_gateway.Core.Extensions.Middleware;
 
 public static class AppServices
 {
     public static IServiceCollection AddAppServices(this IServiceCollection services)
     {
+        // MVC reads a form's numbers in the machine's language: "0.5" is refused where the decimal mark is a comma.
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         services.AddControllers()
             .AddJsonOptions(options =>
             {

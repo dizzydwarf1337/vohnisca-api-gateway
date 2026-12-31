@@ -1,5 +1,6 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetPlayersDraw;
 using Application.Commands.User.Session.SetNeeds;
 using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
@@ -93,6 +94,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetDrawing;
 using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
@@ -108,6 +110,9 @@ using Application.Commands.User.Session.UpdateSceneToken;
 using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
+using Application.Commands.User.Session.AddScenePicture;
+using Application.Commands.User.Session.UpdateScenePicture;
+using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -149,6 +154,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> SetLegendaryByGm(Application.Commands.User.Session.SetLegendaryByGm.SetLegendaryByGmCommand request, string token);
     Task<RpcResult<SessionData>> SetHeroicOnFailure(SetHeroicOnFailureCommand request, string token);
     Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token);
+    Task<RpcResult<SessionData>> SetPlayersDraw(SetPlayersDrawCommand request, string token);
     Task<RpcResult<SessionData>> SetNeeds(SetNeedsCommand request, string token);
     Task<RpcResult<SessionData>> SetPortions(SetPortionsCommand request, string token);
     Task<RpcResult<SessionData>> ApplySessionAction(ApplySessionActionCommand request, string token);
@@ -206,6 +212,7 @@ public interface ISessionRpcClient
     Task<RpcResult<List<TargetOddsData>>> AttackOdds(AttackOddsCommand request, string token);
 
     Task<RpcResult<SessionSceneData>> GetScene(GetSceneQuery request, string token);
+    Task<RpcResult<DrawingData>> GetDrawing(GetDrawingQuery request, string token);
     Task<RpcResult<SessionData>> GatherSpill(GatherSpillCommand request, string token);
     Task<RpcResult<SessionSceneData>> IgniteSceneTerrain(IgniteSceneTerrainCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetSceneWalls(SetSceneWallsCommand request, string token);
@@ -230,6 +237,9 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionSceneData>> RemoveSceneToken(RemoveSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> DestroySceneItem(DestroySceneItemCommand request, string token);
     Task<RpcResult<SessionSceneData>> RemoveSceneArea(RemoveSceneAreaCommand request, string token);
+    Task<RpcResult<SessionSceneData>> AddScenePicture(AddScenePictureCommand request, string token);
+    Task<RpcResult<SessionSceneData>> UpdateScenePicture(UpdateScenePictureCommand request, string token);
+    Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token);
     Task<RpcResult<CombatResultData>> TakeCombatAction(TakeCombatActionCommand request, string token);
     Task<RpcResult<SessionSceneData>> MoveSceneToken(MoveSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> PlaceReturn(PlaceReturnCommand request, string token);
@@ -316,7 +326,9 @@ public record SessionData(
     // Stage 09.4: what the viewer may do here — the GM everything, a helping co-master the table keys of their set.
     SessionViewerData? Viewer = null,
     // Step 12 (1a): casts' choices waiting on the GM (the GM's all, a player's own, without the offer).
-    List<GmChoiceData>? GmChoices = null);
+    List<GmChoiceData>? GmChoices = null,
+    // Players may draw on the table (the GM's setting).
+    bool PlayersDraw = false);
 
 // Offer: the bestiary's templates the spell allows, to the GM only; Request: what the caster asked for (Gate's name).
 public record GmChoiceData(Guid Id, Guid CharacterId, Guid SpellId, string SpellName, string? Request = null,
@@ -839,7 +851,16 @@ public record SceneData(
     // The GM's: the scene came from the campaign's last session and hasn't been kept or changed yet.
     bool Carried = false,
     // The GM's: tokens placed and moved by the GM anywhere (always false to the players).
-    bool FreePlacement = false);
+    bool FreePlacement = false,
+    // Pictures the GM laid on the table, the later over the earlier.
+    List<ScenePictureData>? Pictures = null);
+
+// Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
+public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden);
+
+// What is drawn on the table. Points: x, y, x, y... in squares, as decimals; Hidden: the players don't get it.
+public record DrawingData(List<StrokeData> Strokes);
+public record StrokeData(Guid Id, Guid UserId, string Color, double Width, List<double> Points, bool Hidden);
 
 public record SceneSourceData(Guid MapId, string MapName, Guid LevelId, string LevelName);
 

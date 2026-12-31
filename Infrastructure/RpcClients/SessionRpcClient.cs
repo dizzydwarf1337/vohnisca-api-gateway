@@ -1,5 +1,6 @@
 using Application.Commands.User.Session.SetHeroicOnFailure;
 using Application.Commands.User.Session.SetManySlotsATurn;
+using Application.Commands.User.Session.SetPlayersDraw;
 using Application.Commands.User.Session.SetNeeds;
 using Application.Commands.User.Session.SetPortions;
 using Application.Commands.User.Session.GiveTurn;
@@ -93,6 +94,7 @@ using Application.Queries.User.Session.GetDiceRolls;
 using Application.Commands.User.Session.RollDice;
 using Application.Commands.User.Session.RollCheck;
 using Application.Queries.User.Session.GetScene;
+using Application.Queries.User.Session.GetDrawing;
 using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
@@ -108,6 +110,9 @@ using Application.Commands.User.Session.UpdateSceneToken;
 using Application.Commands.User.Session.DestroySceneItem;
 using Application.Commands.User.Session.RemoveSceneToken;
 using Application.Commands.User.Session.RemoveSceneArea;
+using Application.Commands.User.Session.AddScenePicture;
+using Application.Commands.User.Session.UpdateScenePicture;
+using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -191,6 +196,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
     public Task<RpcResult<SessionData>> SetManySlotsATurn(SetManySlotsATurnCommand request, string token)
         => SendData<SessionData>("SetManySlotsATurn", request, token);
 
+    public Task<RpcResult<SessionData>> SetPlayersDraw(SetPlayersDrawCommand request, string token)
+        => SendData<SessionData>("SetPlayersDraw", request, token);
+
     public Task<RpcResult<SessionData>> SetNeeds(SetNeedsCommand request, string token)
         => SendData<SessionData>("SetNeeds", request, token);
 
@@ -207,6 +215,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> GetScene(GetSceneQuery request, string token)
         => SendData<SessionSceneData>("GetScene", request, token);
+
+    public Task<RpcResult<DrawingData>> GetDrawing(GetDrawingQuery request, string token)
+        => SendData<DrawingData>("GetDrawing", request, token);
 
     public Task<RpcResult<SessionData>> GatherSpill(GatherSpillCommand request, string token)
         => SendData<SessionData>("GatherSpill", request, token);
@@ -269,6 +280,15 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> RemoveSceneArea(RemoveSceneAreaCommand request, string token)
         => SendData<SessionSceneData>("RemoveSceneArea", request, token);
+
+    public Task<RpcResult<SessionSceneData>> AddScenePicture(AddScenePictureCommand request, string token)
+        => SendData<SessionSceneData>("AddScenePicture", request, token);
+
+    public Task<RpcResult<SessionSceneData>> UpdateScenePicture(UpdateScenePictureCommand request, string token)
+        => SendData<SessionSceneData>("UpdateScenePicture", request, token);
+
+    public Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token)
+        => SendData<SessionSceneData>("RemoveScenePicture", request, token);
 
     public Task<RpcResult<SessionData>> SetLongRest(SetLongRestCommand request, string token)
         => SendData<SessionData>("SetLongRest", request, token);
