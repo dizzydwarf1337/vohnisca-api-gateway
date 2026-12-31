@@ -9,6 +9,7 @@ using Application.Commands.User.Character.ExpendCharges;
 using Application.Commands.User.Character.ResolveItemStack;
 using Application.Commands.User.Character.ChangeCharacterSubRace;
 using Application.Commands.User.Character.ChooseSubclass;
+using Application.Commands.User.Character.Community;
 using Application.Commands.User.Character.CreateCharacter;
 using Application.Commands.User.Character.DeleteCharacter;
 using Application.Commands.User.Character.DeleteCharacterDraft;
@@ -40,6 +41,7 @@ using Application.Queries.User.Character.GetSharedCharactersList;
 using Application.Queries.User.Character.ListCharacterDrafts;
 using Application.Queries.User.Character.ListCharacters;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace vohnisca_api_gateway.Controllers.User.CharacterService;
@@ -132,6 +134,13 @@ public class CharacterController : BaseController
 
         return await HandleResponse(command);
     }
+
+    public record PublishedBody([property: JsonRequired] bool IsPublished);
+
+    // Shown to the community, to be read and copied by anyone, or taken back from it.
+    [HttpPut("{id:guid}/published")]
+    public Task<IActionResult> SetPublished(Guid id, PublishedBody body)
+        => HandleResponse(new CharacterCommunityRequest { Method = "PublishCharacter", Parameters = new() { ["characterId"] = id, ["isPublished"] = body.IsPublished } });
 
     [HttpDelete("{id:guid}")]
     public Task<IActionResult> DeleteCharacter(Guid id)

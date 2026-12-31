@@ -80,6 +80,8 @@
   не меняется), `PUT|DELETE /user/{id}/block`. Там же то, что хранит auth: `PUT /user/password` (в ответе новые токены),
   `PUT /user/email` (адрес сменится по ссылке из письма), `POST /user/delete`; все три спрашивают пароль. Неверный пароль - 403:
   401 клиент понимает как просроченный токен. Слишком много неверных паролей или писем - 429. `?locale=` у `POST /public/auth/sign-up` и `PUT /user/email` - язык письма.
+- `PUT /user/{id}/rating` `{role: "gm"|"player", value: 1|-1|0}` - оценить человека, с которым играл; `ratings` приходят в `GET /user/{id}` и
+  `/user/get-me` (роль закрытого профиля - `null`).
 - `NotificationsController`: `GET /notifications?page=&pageSize=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`;
   виды и письма: `GET|PUT /notifications/settings`, `POST /notifications/unsubscribe` (по ключу из письма, без входа).
 - `ChatsController`: `GET /chats`, `PUT /chats/with/{userId}` (открыть чат, повтор безопасен), `GET /chats/{id}/messages?before=&take=`,
@@ -94,6 +96,22 @@
 - `POST /campaigns/ready?locale=` - кампания с готовым приключением (`CreateReadyCampaign`), ответ как у создания кампании; повтор с тем же
   `Idempotency-Key` её не удваивает.
 - `CalendarController`: `GET /public/calendar/{key}.ics` — подписка для Google/Apple/Outlook, без токена, ответ не в конверте.
+
+## Сообщество
+
+- `CommunityController` (`/community`): опубликованное людьми, каждое в своём сервисе. `GET content?kind=` (мастерская, `ListCommunity`),
+  `GET characters`, `GET campaigns[/{id}]` - у всех `search`, `sort=top|new|name`, `ownerId`, `page`, `pageSize`; голос `PUT .../{id}/vote`
+  `{value}`; взять себе - `POST characters|campaigns/{id}/copy` (`Idempotency-Key`). Тела и ответы - слова сервисов, проходят как есть.
+- Публикуют своими маршрутами: `PUT /characters/{id}/published`, `PUT /campaigns/{id}/published` `{isPublished}`, в мастерской - `visibility`.
+- `value` и `isPublished` в теле обязательны (`JsonRequired`, 400): пропущенные, они сняли бы голос или публикацию.
+- Имена авторов кампаний даёт user-service одним `GetPeople` на страницу (`CommunityCampaignsHandler`); удалённый автор - пустое имя.
+- `GET /community/campaigns/{id}` создателю, и до публикации, говорит ещё `privateSources` (его приватное, что уйдёт в копии) и `leftOut` (чужое
+  приватное, что в копии не попадёт), строки `{kind,id,name}`; остальным оба - `null`.
+- Копия кампании (`CopyCampaignCommandHandler`): `GetCampaignSources` → `CopyForCampaign` мастерской → `CopyCampaign`, ключ один на все шаги.
+  Повтор с тем же ключом доделывает ту же копию; с новым мастерская делает второй набор, а первый остаётся у взявшего - его никто не убирает.
+  Поэтому `campaign.copy-incomplete` (кампании ещё не знают о правке в мастерской) отдаётся как 503: клиент держит ключ и повторяет.
+  Отказ `GetCampaignSources` на запрос с `Idempotency-Key` - ещё не ответ: сначала один `CopyCampaign` с пустыми списками, готовая копия отдаётся,
+  даже если исходную кампанию уже сняли с публикации; нет её - исходный отказ.
 
 ## Кампании: карточки и виды
 

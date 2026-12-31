@@ -1,5 +1,6 @@
 using Application.Commands.User.User.Account;
 using Application.Commands.User.User.DeleteProfilePicture;
+using Application.Commands.User.User.RateUser;
 using Application.Commands.User.User.UpdateUserData;
 using Application.Queries.User.User.Blocks;
 using Application.Queries.User.User.GetUser;
@@ -88,6 +89,14 @@ public class UserController : BaseController
     [Route("{id:guid}/block")]
     public async Task<IActionResult> UnblockUser(Guid id)
         => await HandleResponse(new UnblockUser { Id = id });
+
+    [HttpPut]
+    [Route("{id:guid}/rating")]
+    public async Task<IActionResult> RateUser(Guid id, RateUser command)
+    {
+        command.Id = id;
+        return await HandleResponse(command);
+    }
 
     [HttpPut]
     [Route("password")]

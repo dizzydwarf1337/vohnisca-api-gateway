@@ -23,6 +23,7 @@ public class WorkshopBuilderRequest : UserRequest<JsonElement?>
         "CreateNpcBestiary", "CreateNpcCharacter", "CopyNpc", "UpdateNpcAction", "UpdateNpcTrait",
         "GetNpcStatBlock", "SaveNpcStatBlock", "PreviewNpcStatBlock", "CrGuide", "DraftNpcByClass", "ListNpcParts", "RollRandomNpc", "SimilarNpc",
         "GetItemOptions", "RollLoot", "ListReadyShops", "GetReadyShop",
+        "ListCommunity", "VoteContent",
     ];
 }
 

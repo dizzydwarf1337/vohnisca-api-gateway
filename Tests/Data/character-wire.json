@@ -251,6 +251,7 @@
     "id": "",
     "incompleteFeatHistory": "",
     "initiative": "",
+    "isPublished": "",
     "itemSpells": "GetCharacterByIdQuery.ItemSpellRow",
     "items": "GetCharacterByIdQuery.ItemRow",
     "languages": "",
@@ -263,6 +264,7 @@
     "pendingAbilityScoreImprovements": "GetCharacterByIdQuery.PendingAsiRow",
     "proficiencyBonus": "",
     "race": "GetCharacterByIdQuery.RaceRef",
+    "rating": "Rating",
     "reservedCopper": "",
     "resources": "GetCharacterByIdQuery.ResourceRow",
     "senses": "",
@@ -519,6 +521,12 @@
     "catalogKey": "",
     "name": "",
     "of": "CatalogRef"
+  },
+  "Rating": {
+    "down": "",
+    "myVote": "",
+    "score": "",
+    "up": ""
   },
   "SpellDetails": {
     "atHigherLevels": "",
