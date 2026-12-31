@@ -571,6 +571,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token)
         => Send<DefaultRpcResponse>("SetPlayerParticipation", new() { ["campaignId"] = campaignId, ["isPlayer"] = isPlayer }, token);
 
+    public Task<RpcResult<CampaignCharacterResponse>> SetMasterMayPlay(Guid campaignId, Guid characterId, bool allowed, string token)
+        => Send<CampaignCharacterResponse>("SetMasterMayPlay", new() { ["campaignId"] = campaignId, ["characterId"] = characterId, ["allowed"] = allowed }, token);
+
     public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
         Guid? operationId, int? expectedEpoch, Guid? sourceRequestId)
     {

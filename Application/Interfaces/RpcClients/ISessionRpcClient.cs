@@ -124,6 +124,7 @@ using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
 using Application.Commands.User.Session.RemoveSessionPlayer;
+using Application.Commands.User.Session.PlaceHero;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -149,6 +150,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> JoinSession(JoinSessionCommand request, string token);
     Task<RpcResult<SessionData>> LeaveSession(LeaveSessionCommand request, string token);
     Task<RpcResult<SessionData>> RemoveSessionPlayer(RemoveSessionPlayerCommand request, string token);
+    Task<RpcResult<SessionData>> PlaceHero(PlaceHeroCommand request, string token);
     Task<RpcResult<SessionData>> SetSessionReady(SetSessionReadyCommand request, string token);
     Task<RpcResult<SessionData>> StartSession(StartSessionCommand request, string token);
     Task<RpcResult<SessionData>> SetSessionJoinable(SetSessionJoinableCommand request, string token);
@@ -384,8 +386,9 @@ public record SceneVisionData(bool Auto, string Light, int? RangeFeet, bool Sunl
 // what the table sees of it.
 // FearOf (F-06): the tokens its character is Frightened of that the viewer may see — to its player and the GM.
 // SpareInspiration (F-12): it holds a Heroic Inspiration to give away — to its player and the GM.
+// PlacedByGm: the GM put it on the table and plays it; its player is not there.
 public record SessionPlayerData(Guid UserId, string Username, bool Ready, SessionCharacterData? Character, SessionMemberData? Member, List<Guid>? FearOf = null, bool SpareInspiration = false,
-    HeroNeedsData? Needs = null);
+    HeroNeedsData? Needs = null, bool PlacedByGm = false);
 
 // While the GM has hunger and thirst on — to its player and the GM. Eaten, Drunk: percent of the day's need; Provisions: days of
 // food carried; Held: levels of Exhaustion that stay until it eats and drinks enough; Free: it needs neither.

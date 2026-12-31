@@ -129,6 +129,7 @@ using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
 using Application.Commands.User.Session.RemoveSessionPlayer;
+using Application.Commands.User.Session.PlaceHero;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -199,6 +200,15 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/players/{characterId:guid}")]
     public Task<IActionResult> RemoveSessionPlayer(Guid id, Guid characterId)
         => HandleResponse(new RemoveSessionPlayerCommand { SessionId = id, CharacterId = characterId });
+
+    // Taken off again as any other: DELETE sessions/{id}/players/{characterId}.
+    [HttpPost]
+    [Route("sessions/{id:guid}/heroes")]
+    public Task<IActionResult> PlaceHero(Guid id, PlaceHeroCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
 
     [HttpPost]
     [Route("sessions/{id:guid}/ready")]

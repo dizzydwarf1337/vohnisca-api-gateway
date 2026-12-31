@@ -101,6 +101,8 @@
   `chapterId=` — только кампанийные, с id — одна глава), `GET|PUT /campaign-cards/{id}`, видимость, доступ,
   `PUT /campaign-cards/{id}/chapter`, `POST /campaign-item-cards/{id}/{move,give,pickable,pick}`,
   `POST /campaigns/{id}/{npc,item,scene,shop}-cards`.
+- Герой отсутствующего игрока: `PUT /campaigns/{id}/characters/{characterId}/master-may-play` `{ allowed }` - игрок разрешает мастеру вести его без себя
+  (чей герой, решает campaign-service); `POST /sessions/{id}/heroes` `{ characterId }` - мастер ставит его на стол, снимает как всех.
 - История: `GET /campaigns/{id}/history`. Общаки: `StashController` (`/campaigns/{id}/stashes`, `/stashes/{id}`,
   заявки, казна). Магазины: `ShopController`. Сцены: `SceneController`. Форум: `DiscussionController`
   (`/campaigns/{id}/threads`, `/chapters/{id}/threads`, `/threads/{id}`, `/posts/{id}`, pin/lock/hide/read).
