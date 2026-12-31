@@ -24,6 +24,9 @@ public class BaseController : Controller
         return StatusCode(result.StatusCode, result);
     }
 
+    // A refusal of the gateway's own, read off the request before any service is asked.
+    protected IActionResult Refused(ApiError error, int status = 422) => StatusCode(status, ApiResponse<bool>.Failure(error, status));
+
     // For an action whose answer is not the envelope — a picture, which the browser wants as bytes.
     protected async Task<ApiResponse<T>> Send<T>(IRequest<ApiResponse<T>> request)
     {

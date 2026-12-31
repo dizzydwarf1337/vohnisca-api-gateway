@@ -10,8 +10,9 @@ public static class CardKinds
     public const string Shop = "shop";
     public const string Stash = "stash";
     public const string Scene = "scene";
+    public const string WorldMap = "world-map";
 
-    public static readonly string[] All = [Note, Npc, Item, Shop, Stash, Scene];
+    public static readonly string[] All = [Note, Npc, Item, Shop, Stash, Scene, WorldMap];
 
     public static bool IsKnown(string? kind) => kind is null || All.Contains(kind);
 }

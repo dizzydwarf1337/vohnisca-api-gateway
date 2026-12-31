@@ -54,6 +54,9 @@ public class CampaignHistoryKindTests
     [InlineData("poll-opened")]
     [InlineData("check-rolled")]
     [InlineData("master-entry")]
+    [InlineData("map-land-opened")]
+    [InlineData("map-marker-opened")]
+    [InlineData("party-arrived")]
     public void Every_kind_the_campaign_service_writes_filters_the_chronicle(string kind)
         => Assert.True(Validator.Validate(Query(kind)).IsValid);
 
