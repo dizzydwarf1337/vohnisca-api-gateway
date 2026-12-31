@@ -78,6 +78,15 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CampaignResponse>> GetCampaign(Guid campaignId, string token)
         => Send<CampaignResponse>("GetCampaign", new() { { "campaignId", campaignId } }, token);
 
+    // The names of the pairs are Laravel's, camelCase; a record would go by its own.
+    public Task<RpcResult<CampaignResponse>> CopyCampaign(Guid campaignId, string key, CampaignCopyEntry[] copies, CampaignCopyLevel[] levels, string token)
+        => Send<CampaignResponse>("CopyCampaign", new()
+        {
+            ["campaignId"] = campaignId, ["key"] = key,
+            ["copies"] = copies.Select(c => new { kind = c.Kind, from = c.From, to = c.To }).ToArray(),
+            ["levels"] = levels.Select(l => new { from = l.From, to = l.To }).ToArray(),
+        }, token);
+
     public Task<RpcResult<CampaignResponse>> UpdateCampaign(Guid campaignId, string title, string? description, string token, string? status = null)
     {
         var p = new Dictionary<string, object> { { "campaignId", campaignId }, { "title", title } };

@@ -175,6 +175,9 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
         => SendData<CharacterCampaignMembership>("RequestCharacterCampaignMembership",
             new { CharacterId = characterId, CampaignId = campaignId, OperationId = operationId, ExpectedEpoch = expectedEpoch }, token);
 
+    public Task<RpcResult<System.Text.Json.JsonElement>> Community(string method, Dictionary<string, object> parameters, string token)
+        => SendWhole(method, parameters, token);
+
     public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token)
         => SendData<CharacterSheetData>("GetCharacterById", new { Id = id }, token);
 

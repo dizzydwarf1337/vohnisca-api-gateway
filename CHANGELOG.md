@@ -5,6 +5,10 @@
 
 ## [Unreleased]
 ### Added
+- Сообщество: `GET community/{content,characters,campaigns}`, голоса `PUT community/.../{id}/vote`, `POST community/{characters,campaigns}/{id}/copy`,
+  `PUT characters/{id}/published`, `PUT campaigns/{id}/published`; `isPublished` и `rating` у листа персонажа, `isPublished` у кампании.
+- `GET community/campaigns/{id}`: создателю `leftOut` рядом с `privateSources` - чужое приватное, которое в копии не попадёт.
+- `PUT user/{id}/rating` и `ratings` в `GET user/{id}`, `GET user/get-me` - оценки человека как мастера и как игрока.
 - `DELETE workshop/images/{id}` и `PUT workshop/images/{id}/name` - удалить и переименовать своё изображение.
 - `?locale=ru` у `GET workshop/images` - русские подписи (`label`, `labels`) и поиск по-русски.
 - `GET schedule/games?from=&to=` - игры всех кампаний человека для общего расписания.

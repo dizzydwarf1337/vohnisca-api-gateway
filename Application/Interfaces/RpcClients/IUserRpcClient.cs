@@ -1,3 +1,4 @@
+using Application.Commands.User.User.RateUser;
 using Application.Commands.User.User.Schedule;
 using Application.Core.Requests;
 using Application.Core.Responses;
@@ -32,6 +33,9 @@ public interface IUserRpcClient
     Task<RpcResult<bool>> UpdateSettings(UpdateSettings request, string token);
     Task<RpcResult<FoundUser[]>> SearchUsers(SearchUsers request, string token);
     Task<RpcResult<UserStats>> GetUserStats(GetUserStats request, string token);
+    Task<RpcResult<RatedUser>> RateUser(RateUser request, string token);
+    // The names and the pictures of several people at once; who is deleted isn't among them.
+    Task<RpcResult<OwnerRef[]>> GetPeople(IReadOnlyCollection<Guid> ids, string token);
     Task<RpcResult<BlockedUser[]>> GetBlockedUsers(GetBlockedUsers request, string token);
     Task<RpcResult<bool>> BlockUser(BlockUser request, string token);
     Task<RpcResult<bool>> UnblockUser(UnblockUser request, string token);
@@ -124,7 +128,8 @@ public record MeData(
     int Friends,
     int PendingRequests,
     int UnreadNotifications,
-    int UnreadMessages
+    int UnreadMessages,
+    UserRatings? Ratings = null
 );
 
 public record UserData(
@@ -140,8 +145,14 @@ public record UserData(
     bool CanRequest,
     bool StatsVisible,
     bool IsOnline,
-    DateTime? LastSeen
+    DateTime? LastSeen,
+    UserRatings? Ratings = null
 );
+
+// As a GM and as a player. Null: a closed profile shows no rating to one who may not vote for it.
+public record UserRatings(UserRating? Gm, UserRating? Player);
+
+public record UserRating(int Up, int Down, int Score, int MyVote, bool CanVote);
 
 public record FriendRequest(
     Guid Id,

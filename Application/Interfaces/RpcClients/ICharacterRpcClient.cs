@@ -98,6 +98,9 @@ public interface ICharacterRpcClient
     Task<RpcResult<List<RestSwapRow>>> GetRestSwaps(Guid characterId, bool longRest, Guid? verifiedMasterCampaignId, string token);
     Task<RpcResult<List<LearnableSpellClassRow>>> GetLearnableSpells(Guid characterId, string token);
 
+    // The community: rows and votes as the service says them.
+    Task<RpcResult<System.Text.Json.JsonElement>> Community(string method, Dictionary<string, object> parameters, string token);
+
     // Sharing
     Task<RpcResult<bool>> ShareCharacter(ShareCharacterCommand request, string token);
     Task<RpcResult<bool>> RevokeCharacterShare(RevokeCharacterShareCommand request, string token);
@@ -308,7 +311,10 @@ public record CharacterSheetData(
     List<CrowdedPlaceData>? CrowdedPlaces = null,
     TokenDefensesData? Defenses = null,
     // The level that can be undone now, its last (null: none).
-    int? UndoableLevel = null)
+    int? UndoableLevel = null,
+    // Shown to the community; its votes (null: it isn't).
+    bool IsPublished = false,
+    RatingData? Rating = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
@@ -317,6 +323,9 @@ public record CharacterSheetData(
 
 public record CharacterCampaignMembership(Guid CampaignId, string Status, int Epoch, Guid? RequestId,
     Guid? LastDecisionId, DateTimeOffset? RequestedAt, DateTimeOffset? JoinedAt, int? AdmittedAtLevel);
+
+// The community's votes for a thing, and the reader's own: -1, 0 or 1.
+public record RatingData(int Up, int Down, int Score, int MyVote);
 
 public record SheetExperienceRow(int Points, int LevelThreshold, int? NextLevel);
 

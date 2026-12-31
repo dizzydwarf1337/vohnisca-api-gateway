@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Application.Commands.User.Campaign.Chapter.RollChapterCheck;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,11 +16,17 @@ public class CampaignPageController : CampaignPassController
     public record GoalBody(bool? Done = null, bool? Hidden = null);
     public record StatusBody(string Status);
     public record TextBody(string? Text);
+    public record PublishedBody([property: JsonRequired] bool IsPublished);
     public record SeenBody(JsonElement? Items = null, string? AsOf = null);
 
     // A campaign with a small adventure in it, in the reader's language (resources/ready-campaign of the campaign service).
     [HttpPost("/campaigns/ready")]
     public Task<IActionResult> CreateReady() => Send("CreateReadyCampaign", "campaign", null, ("locale", Locale));
+
+    // Shown to the community or taken back from it: its creator's alone to say.
+    [HttpPut("published")]
+    public Task<IActionResult> SetPublished(Guid campaignId, PublishedBody body)
+        => Send("PublishCampaign", null, null, ("campaignId", campaignId), ("isPublished", body.IsPublished));
 
     // ---- a player's home ----
 
