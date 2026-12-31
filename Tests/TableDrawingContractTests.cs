@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Application.Commands.User.Session.AddScenePicture;
@@ -80,6 +81,25 @@ public class TableDrawingContractTests
         Assert.Equal(Picture, JsonDocument.Parse(body).RootElement.GetProperty("value").GetProperty("scene").GetProperty("cardId").GetGuid());
         var given = host.Given("SetScene")!;
         Assert.Equal(("Road", 30, ofCampaign ? Picture : null, ofCampaign), ((string?)given["name"], (int)given["cols"]!, (Guid?)given["cardId"], (bool)given["fresh"]!));
+    }
+
+    [Fact]
+    public async Task A_scene_made_at_the_table_is_listed_by_its_name_and_returned_to()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("ListLeftLevels", """{"Levels":[{"LevelId":"22222222-2222-4222-8222-222222222222","Name":"Ship","ImageUrl":"ship.webp"},{"LevelId":"11111111-1111-4111-8111-111111111111"}]}""");
+        host.AnswerData("ReturnToScene", """{"Scene":{"Name":"Ship","OwnId":"22222222-2222-4222-8222-222222222222"}}""");
+
+        var list = JsonDocument.Parse(await host.Client.GetStringAsync($"/sessions/{Id}/scene/left-levels")).RootElement.GetProperty("value").GetProperty("levels");
+        Assert.Equal((Picture, "Ship", "ship.webp"), (list[0].GetProperty("levelId").GetGuid(), list[0].GetProperty("name").GetString(), list[0].GetProperty("imageUrl").GetString()));
+
+        using var answer = await host.Client.PostAsJsonAsync($"/sessions/{Id}/scene/return", new { sceneId = Picture });
+
+        var body = await answer.Content.ReadAsStringAsync();
+        Assert.True((int)answer.StatusCode == 200, body);
+        Assert.Equal(Picture, JsonDocument.Parse(body).RootElement.GetProperty("value").GetProperty("scene").GetProperty("ownId").GetGuid());
+        var given = host.Given("ReturnToScene")!;
+        Assert.Equal((Id, Picture), ((Guid)given["sessionId"]!, (Guid)given["sceneId"]!));
     }
 
     [Fact]

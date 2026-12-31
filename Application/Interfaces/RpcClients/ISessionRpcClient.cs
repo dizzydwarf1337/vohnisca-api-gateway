@@ -98,6 +98,7 @@ using Application.Queries.User.Session.GetDrawing;
 using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
+using Application.Commands.User.Session.ReturnToScene;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.SetSceneFog;
@@ -223,6 +224,7 @@ public interface ISessionRpcClient
     // The workshop's maps and NPCs at the table.
     Task<RpcResult<LeftLevelsData>> ListLeftLevels(GetLeftLevelsQuery request, string token);
     Task<RpcResult<SessionSceneData>> LoadMapLevel(LoadMapLevelCommand request, string token);
+    Task<RpcResult<SessionSceneData>> ReturnToScene(ReturnToSceneCommand request, string token);
     Task<RpcResult<SessionSceneData>> SaveSceneToMap(SaveSceneToMapCommand request, string token);
     Task<RpcResult<SessionSceneData>> PlaceWorkshopNpc(PlaceWorkshopNpcCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetSceneFog(SetSceneFogCommand request, string token);
@@ -854,8 +856,10 @@ public record SceneData(
     bool FreePlacement = false,
     // Pictures the GM laid on the table, the later over the earlier.
     List<ScenePictureData>? Pictures = null,
-    // The campaign's scene without a map it was made from (only the GM gets it).
-    Guid? CardId = null);
+    // The campaign's scene without a map it was made from (only who may change the scene gets it).
+    Guid? CardId = null,
+    // Its own id, of a scene made at the table (only who may change the scene gets it).
+    Guid? OwnId = null);
 
 // Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
 public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden);

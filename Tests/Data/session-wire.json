@@ -1627,6 +1627,7 @@
     "freePlacement": "",
     "imageUrl": "",
     "name": "",
+    "ownId": "",
     "pictures": "SceneView.PictureView",
     "revealed": "",
     "rows": "",
