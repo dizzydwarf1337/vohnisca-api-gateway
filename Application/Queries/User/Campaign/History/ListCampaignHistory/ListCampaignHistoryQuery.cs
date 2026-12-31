@@ -8,6 +8,8 @@ public class ListCampaignHistoryQuery : UserRequest<List<HistoryEntryData>>
 {
     public Guid CampaignId { get; set; }
     public string? Kind { get; set; }
+    // The master's overview leaves the rolled checks out: a few rerolls would push every other event off its page.
+    public string? ExceptKind { get; set; }
     public Guid? ActorId { get; set; }
     public DateOnly? From { get; set; }
     public DateOnly? To { get; set; }

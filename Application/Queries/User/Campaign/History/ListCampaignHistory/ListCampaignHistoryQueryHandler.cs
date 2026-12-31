@@ -14,7 +14,7 @@ public class ListCampaignHistoryQueryHandler : IRequestHandler<ListCampaignHisto
     public async Task<ApiResponse<List<HistoryEntryData>>> Handle(ListCampaignHistoryQuery request, CancellationToken cancellationToken)
     {
         var result = await _campaignRpcClient.ListCampaignHistory(
-            request.CampaignId, request.Kind, request.ActorId, request.From, request.To,
+            request.CampaignId, request.Kind, request.ExceptKind, request.ActorId, request.From, request.To,
             request.Page, request.PageSize, request.Token);
         return result.ToApiResponse(x => x.Items, "Error listing campaign history");
     }

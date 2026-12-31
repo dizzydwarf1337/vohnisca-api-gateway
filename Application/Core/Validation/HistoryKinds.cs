@@ -44,6 +44,10 @@ public static class HistoryKinds
     public const string GameMoved = "game-moved";
     public const string GameCancelled = "game-cancelled";
     public const string MemberJoined = "member-joined";
+    public const string NpcTalked = "npc-talked";
+    public const string ThreadStarted = "thread-started";
+    public const string PollOpened = "poll-opened";
+    public const string CheckRolled = "check-rolled";
     public const string MasterEntry = "master-entry";
 
     public static readonly string[] All =
@@ -56,7 +60,7 @@ public static class HistoryKinds
         LevelGranted, CharacterReleased, CharacterAdmitted, CharacterRejected,
         ChapterOpened, QuestOpened, QuestDone, QuestFailed, QuestDeclined,
         NpcDied, NpcRevived, GameScheduled, GameMoved, GameCancelled,
-        MemberJoined, MasterEntry,
+        MemberJoined, NpcTalked, ThreadStarted, PollOpened, CheckRolled, MasterEntry,
     ];
 
     public static bool IsKnown(string? kind) => kind is null || All.Contains(kind);

@@ -80,7 +80,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<ItemCardSourceResponse>> GetItemCardSource(Guid cardId, string? requestKey, string token);
     Task<RpcResult<CardResponse>> LinkItemCardSource(ItemCardLink link, string token);
     Task<RpcResult<NpcCopyAbandoned>> AbandonItemCopy(Guid cardId, Guid itemId, long revision, string token);
-    Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token);
+    Task<RpcResult<HistoryResponse>> ListCampaignHistory(Guid campaignId, string? kind, string? exceptKind, Guid? actorId, DateOnly? from, DateOnly? to, int page, int pageSize, string token);
 
     Task<RpcResult<StashDepositResponse>> GetStashTransfer(Guid receiptId, string token);
     Task<RpcResult<StashDepositsResponse>> ListStashDeposits(Guid cardId, string token);

@@ -76,8 +76,14 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<CheckBonusData>> GetHaggleBonus(Guid characterId, string token)
         => SendData<CheckBonusData>("GetHaggleBonus", new { characterId }, token);
 
-    public Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string skill, string token)
-        => SendData<CheckBonusData>("GetCheckBonus", new { characterId, skill }, token);
+    // The character service binds `skill` to its Skill enum alone: an ability named there is refused, so it goes as `ability`.
+    private static readonly HashSet<string> Abilities = new(StringComparer.OrdinalIgnoreCase)
+        { "Strength", "Dexterity", "Constitution", "Intelligence", "Wisdom", "Charisma" };
+
+    public Task<RpcResult<CheckBonusData>> GetCheckBonus(Guid characterId, string check, string token)
+        => Abilities.Contains(check)
+            ? SendData<CheckBonusData>("GetCheckBonus", new { characterId, ability = check }, token)
+            : SendData<CheckBonusData>("GetCheckBonus", new { characterId, skill = check }, token);
 
     public Task<RpcResult<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>> TransferToHero(Application.Commands.User.Campaign.Item.TransferToHero.TransferToHeroCommand request, string token)
         => SendData<Application.Commands.User.Campaign.Item.TransferToHero.HeroTransferData>("TransferToHero", new

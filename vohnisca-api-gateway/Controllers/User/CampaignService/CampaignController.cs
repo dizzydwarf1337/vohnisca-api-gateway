@@ -64,7 +64,7 @@ public class CampaignController : BaseController
 
     [HttpGet]
     [Route("{id:guid}/history")]
-    public async Task<IActionResult> ListCampaignHistory(Guid id, [FromQuery] string? kind, [FromQuery] Guid? actorId,
+    public async Task<IActionResult> ListCampaignHistory(Guid id, [FromQuery] string? kind, [FromQuery] string? exceptKind, [FromQuery] Guid? actorId,
         [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, [FromQuery] int page = 1, [FromQuery] int pageSize = 50)
     {
         if (id == Guid.Empty)
@@ -74,6 +74,7 @@ public class CampaignController : BaseController
         {
             CampaignId = id,
             Kind = kind,
+            ExceptKind = exceptKind,
             ActorId = actorId,
             From = from,
             To = to,

@@ -49,6 +49,10 @@ public class CampaignHistoryKindTests
     [InlineData("game-moved")]
     [InlineData("game-cancelled")]
     [InlineData("member-joined")]
+    [InlineData("npc-talked")]
+    [InlineData("thread-started")]
+    [InlineData("poll-opened")]
+    [InlineData("check-rolled")]
     [InlineData("master-entry")]
     public void Every_kind_the_campaign_service_writes_filters_the_chronicle(string kind)
         => Assert.True(Validator.Validate(Query(kind)).IsValid);
@@ -58,6 +62,32 @@ public class CampaignHistoryKindTests
     {
         Assert.True(Validator.Validate(Query(null)).IsValid);
         Assert.False(Validator.Validate(Query("unknown")).IsValid);
+    }
+
+    [Fact]
+    public void A_kind_left_out_is_one_of_the_same_kinds()
+    {
+        Assert.True(Validator.Validate(new ListCampaignHistoryQuery { CampaignId = Guid.NewGuid(), ExceptKind = "check-rolled" }).IsValid);
+        Assert.False(Validator.Validate(new ListCampaignHistoryQuery { CampaignId = Guid.NewGuid(), ExceptKind = "unknown" }).IsValid);
+    }
+
+    // kind and exceptKind are both strings: swapped, they would still compile.
+    [Fact]
+    public async Task A_kind_left_out_reaches_the_campaign_service_as_its_own_parameter()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("ListCampaignHistory", """{"items":[]}""");
+        var campaign = Guid.NewGuid();
+
+        await host.Get($"/campaigns/{campaign}/history?exceptKind=check-rolled");
+        var asked = host.Given("ListCampaignHistory")!;
+        Assert.Equal("check-rolled", (string?)asked["exceptKind"]);
+        Assert.Null(asked["kind"]);
+
+        await host.Get($"/campaigns/{campaign}/history?kind=check-rolled");
+        asked = host.Given("ListCampaignHistory")!;
+        Assert.Equal("check-rolled", (string?)asked["kind"]);
+        Assert.Null(asked["exceptKind"]);
     }
 
     private static ListCampaignHistoryQuery Query(string? kind) => new() { CampaignId = Guid.NewGuid(), Kind = kind };
