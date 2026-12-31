@@ -115,6 +115,7 @@ using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
+using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -243,6 +244,7 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionSceneData>> RemoveSceneArea(RemoveSceneAreaCommand request, string token);
     Task<RpcResult<SessionSceneData>> AddScenePicture(AddScenePictureCommand request, string token);
     Task<RpcResult<SessionSceneData>> UpdateScenePicture(UpdateScenePictureCommand request, string token);
+    Task<RpcResult<SessionSceneData>> CopyScenePicture(CopyScenePictureCommand request, string token);
     Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token);
     Task<RpcResult<CombatResultData>> TakeCombatAction(TakeCombatActionCommand request, string token);
     Task<RpcResult<SessionSceneData>> MoveSceneToken(MoveSceneTokenCommand request, string token);
@@ -864,7 +866,8 @@ public record SceneData(
     Guid? OwnId = null);
 
 // Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
-public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden);
+// Rotation: in degrees, clockwise about its middle; Locked: the GM's hand goes past it.
+public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden, double Rotation = 0, bool Locked = false);
 
 // What is drawn on the table. Points: x, y, x, y... in squares, as decimals; Hidden: the players don't get it.
 public record DrawingData(List<StrokeData> Strokes);

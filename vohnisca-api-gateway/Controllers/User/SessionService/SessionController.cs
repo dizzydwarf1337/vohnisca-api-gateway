@@ -120,6 +120,7 @@ using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
+using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -556,6 +557,11 @@ public class SessionController : BaseController
         command.PictureId = pictureId;
         return HandleResponse(command);
     }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}/copy")]
+    public Task<IActionResult> CopyScenePicture(Guid id, Guid pictureId)
+        => HandleResponse(new CopyScenePictureCommand { SessionId = id, PictureId = pictureId });
 
     [HttpDelete]
     [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}")]
