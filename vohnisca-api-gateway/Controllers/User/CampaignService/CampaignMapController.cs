@@ -51,6 +51,10 @@ public class CampaignMapController : CampaignPassController
     public Task<IActionResult> Places(Guid campaignId, [FromQuery] string? targetType, [FromQuery] Guid? targetId)
         => Send("FindOnMap", null, null, ("campaignId", campaignId), ("targetType", targetType), ("targetId", targetId));
 
+    [HttpGet("/campaigns/{campaignId:guid}/map-objects")]
+    public Task<IActionResult> Objects(Guid campaignId, [FromQuery] string? query, [FromQuery] int? limit)
+        => Send("SearchMapObjects", null, null, ("campaignId", campaignId), ("query", query), ("limit", limit));
+
     // Only to the world's author: in how many campaigns it is, and which of its objects a campaign has tied to something.
     [HttpGet("/workshop/world-maps/{worldId:guid}/usage")]
     public Task<IActionResult> Usage(Guid worldId) => Send("GetWorldMapUsage", null, null, ("worldId", worldId));
