@@ -10,7 +10,7 @@ public sealed record PlannedSession(
     Guid Id, Guid CampaignId, string Campaign, string Title, string Notes, string Place,
     DateTime StartsAt, int Minutes, string TimeZone, int? MinPlayers, int? AnswerHours, DateTime? AnswerBy,
     string State, string? CancelReason, SessionSeries? Series, Guid PlannedBy, bool CanPlan, bool CanCancel, bool CanRemind,
-    string? MyAnswer, string? MyComment, SessionAnswer[] Answers, DateTime? NudgedAt);
+    string? MyAnswer, string? MyComment, SessionAnswer[] Answers, DateTime? NudgedAt, Guid? PlanId);
 
 public sealed record PollVote(Guid UserId, string Vote);
 public sealed record PollOption(Guid Id, DateTime StartsAt, PollVote[] Votes);

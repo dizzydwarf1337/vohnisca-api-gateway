@@ -86,7 +86,7 @@
   `POST /chats/{id}/messages` (id сообщения даёт клиент), `PUT /chats/{id}/read`, `DELETE /chats/messages/{id}`.
 
 - `ScheduleController` (`/schedule`): `GET ?from=&to=` (кампании, сессии, открытые голосования, своя занятость), `GET upcoming?campaignId=&take=`,
-  `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{cancel,restore,answer}`,
+  `GET campaigns/{id}/availability?from=&to=`; сессии `POST sessions`, `GET|PUT sessions/{id}`, `PUT sessions/{id}/{plan,cancel,restore,answer}`,
   `POST sessions/{id}/nudge`; голосования `POST polls`, `GET|DELETE polls/{id}`, `PUT polls/{id}/{votes,settle}`; `POST busy`,
   `DELETE busy/{id}`; `GET|PUT calendar-key`. Права решает user-service.
 - `GET /schedule/games?from=&to=` - игры кампаний, где состоит вызывающий: отвечает campaign-service (`ListMyGames`), маршрут в

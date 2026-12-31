@@ -31,7 +31,7 @@ public class UserServiceContractTests
     };
 
     private const string Player = $$"""{ {{Person}},"role":"player","plays":true}""";
-    private const string Session = $$"""{"id":"{{Id}}","campaignId":"{{Other}}","campaign":"Паром","title":"t","notes":"n","place":"p","startsAt":"2026-05-02T18:00:00Z","minutes":240,"timeZone":"Europe/Warsaw","minPlayers":3,"answerHours":48,"answerBy":"2026-04-30T18:00:00Z","state":"cancelled","cancelReason":"r","series":{"id":"{{Id}}","repeat":"weekly","every":2,"days":["friday"],"until":"2026-06-01","count":5,"stopped":true},"plannedBy":"{{Other}}","canPlan":true,"canCancel":true,"canRemind":true,"myAnswer":"maybe","myComment":"c","answers":[{"person":{{Player}},"answer":"going","comment":"c","answeredAt":"2026-04-02T03:04:05Z"}],"nudgedAt":"2026-04-02T03:04:05Z"}""";
+    private const string Session = $$"""{"id":"{{Id}}","campaignId":"{{Other}}","campaign":"Паром","title":"t","notes":"n","place":"p","startsAt":"2026-05-02T18:00:00Z","minutes":240,"timeZone":"Europe/Warsaw","minPlayers":3,"answerHours":48,"answerBy":"2026-04-30T18:00:00Z","state":"cancelled","cancelReason":"r","series":{"id":"{{Id}}","repeat":"weekly","every":2,"days":["friday"],"until":"2026-06-01","count":5,"stopped":true},"plannedBy":"{{Other}}","canPlan":true,"canCancel":true,"canRemind":true,"myAnswer":"maybe","myComment":"c","answers":[{"person":{{Player}},"answer":"going","comment":"c","answeredAt":"2026-04-02T03:04:05Z"}],"nudgedAt":"2026-04-02T03:04:05Z","planId":"{{Other}}"}""";
     private const string Poll = $$"""{"id":"{{Id}}","campaignId":"{{Other}}","campaign":"Паром","title":"t","notes":"n","minutes":240,"timeZone":"UTC","createdAt":"2026-04-02T03:04:05Z","closesAt":"2026-04-03T03:04:05Z","takesVotes":true,"state":"open","sessionId":"{{Id}}","startedBy":"{{Other}}","canSettle":true,"canDrop":true,"people":[{{Player}}],"options":[{"id":"{{Id}}","startsAt":"2026-05-02T18:00:00Z","votes":[{"userId":"{{Other}}","vote":"ifNeeded"}]}]}""";
 
     private const string Message = $$"""{"id":"{{Id}}","chatId":"{{Id}}","senderId":"{{Other}}","content":"привет","sentAt":"2026-05-02T03:04:05Z","isDeleted":true,"isRead":true}""";
@@ -117,16 +117,17 @@ public class UserServiceContractTests
     public async Task The_schedule_is_changed_by_what_the_browser_sent()
     {
         await using var host = await GatewayHost.Start();
-        foreach (var method in new[] { "ChangeSession", "CancelSession", "RestoreSession", "AnswerSession", "VotePoll", "DropPoll", "DeleteBusyTime" }) host.AnswerData(method, "{}");
+        foreach (var method in new[] { "ChangeSession", "SetSessionPlan", "CancelSession", "RestoreSession", "AnswerSession", "VotePoll", "DropPoll", "DeleteBusyTime" }) host.AnswerData(method, "{}");
         foreach (var method in new[] { "PlanSession", "StartPoll", "SettlePoll", "AddBusyTime" }) host.AnswerData(method, $"\"{Other}\"");
         host.AnswerData("NudgeSession", "2");
 
         const string at = "2026-05-02T18:00:00+02:00";
-        var plan = new { campaignId = Id, title = "t", startsAt = at, timeZone = "Europe/Warsaw", minutes = 240, minPlayers = 3, answerHours = 48, repeat = new { kind = "weekly", every = 2, days = new[] { "friday" }, until = "2026-06-01" } };
+        var plan = new { campaignId = Id, title = "t", startsAt = at, timeZone = "Europe/Warsaw", minutes = 240, minPlayers = 3, answerHours = 48, repeat = new { kind = "weekly", every = 2, days = new[] { "friday" }, until = "2026-06-01" }, planId = Other };
         foreach (var (verb, path, body, method, sent) in new (HttpMethod, string, object?, string, string)[]
                  {
-                     (HttpMethod.Post, "/schedule/sessions", plan, "PlanSession", $$$"""{"campaignId":"{{{Id}}}","title":"t","minutes":240,"minPlayers":3,"answerHours":48,"timeZone":"Europe/Warsaw"}"""),
+                     (HttpMethod.Post, "/schedule/sessions", plan, "PlanSession", $$$"""{"campaignId":"{{{Id}}}","title":"t","minutes":240,"minPlayers":3,"answerHours":48,"timeZone":"Europe/Warsaw","planId":"{{{Other}}}"}"""),
                      (HttpMethod.Put, $"/schedule/sessions/{Id}", new { title = "t", startsAt = at, timeZone = "UTC", minutes = 60, following = true }, "ChangeSession", $$"""{"id":"{{Id}}","title":"t","minutes":60,"following":true}"""),
+                     (HttpMethod.Put, $"/schedule/sessions/{Id}/plan", new { planId = Other }, "SetSessionPlan", $$"""{"id":"{{Id}}","planId":"{{Other}}"}"""),
                      (HttpMethod.Put, $"/schedule/sessions/{Id}/cancel", new { reason = "r", following = true }, "CancelSession", $$"""{"id":"{{Id}}","reason":"r","following":true}"""),
                      (HttpMethod.Put, $"/schedule/sessions/{Id}/restore", null, "RestoreSession", $$"""{"id":"{{Id}}"}"""),
                      (HttpMethod.Put, $"/schedule/sessions/{Id}/answer", new { answer = "notGoing", comment = "c" }, "AnswerSession", $$"""{"id":"{{Id}}","answer":"notGoing","comment":"c","following":false}"""),
@@ -150,6 +151,18 @@ public class UserServiceContractTests
         // What a record holds goes by its own names: the service reads them in any case.
         var repeat = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(planned["repeat"]!.ToJsonString())!.ToDictionary(p => p.Key.ToLowerInvariant(), p => p.Value.ToString());
         Assert.Equal(("weekly", "2", "2026-06-01"), (repeat["kind"], repeat["every"], repeat["until"]));
+    }
+
+    [Fact]
+    public async Task A_plan_taken_off_a_session_is_sent_as_none()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("SetSessionPlan", "{}");
+        var answer = await host.Send(HttpMethod.Put, $"/schedule/sessions/{Id}/plan", new { planId = (string?)null });
+        Assert.True(answer.Status == 200, answer.Text);
+        var given = host.Given("SetSessionPlan")!;
+        Assert.Equal(Id, (string?)given["id"]);
+        Assert.False(given.ContainsKey("planId"));
     }
 
     [Fact]

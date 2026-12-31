@@ -16,4 +16,7 @@ public class UpdatePlanStepCommand : UserRequest<JsonElement?>
     public JsonElement GmNotes { get; set; }
     public JsonElement GmNotesFormat { get; set; }
     public JsonElement SceneCardId { get; set; }
+    public JsonElement ChapterId { get; set; }
+    public JsonElement ChapterHeading { get; set; }
+    public JsonElement ChapterHeadingIndex { get; set; }
 }

@@ -16,7 +16,8 @@ public class CreatePlanCommandHandler : IRequestHandler<CreatePlanCommand, ApiRe
         var call = new PlanCall(request.CampaignId, request.IdempotencyKey)
             .With("title", request.Title)
             .With("chapterId", request.ChapterId)
-            .With("materialChapterIds", request.MaterialChapterIds);
+            .With("materialChapterIds", request.MaterialChapterIds)
+            .With("stepsFromChapter", request.StepsFromChapter);
         return (await _campaign.CreatePlan(call, request.Token!)).ToApiResponse(r => (JsonElement?)r.GetProperty("plan"), "Error in CreatePlan");
     }
 }
