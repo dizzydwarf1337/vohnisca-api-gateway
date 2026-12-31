@@ -107,6 +107,7 @@ using Application.Commands.User.Session.SetSceneFreePlacement;
 using Application.Commands.User.Session.AssignNpcController;
 using Application.Commands.User.Session.ResolveGmChoice;
 using Application.Commands.User.Session.LoadMapLevel;
+using Application.Commands.User.Session.ReturnToScene;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.RevealSceneCells;
@@ -326,6 +327,14 @@ public class SessionController : BaseController
     [HttpPost]
     [Route("sessions/{id:guid}/scene/map-level")]
     public Task<IActionResult> LoadMapLevel(Guid id, LoadMapLevelCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/return")]
+    public Task<IActionResult> ReturnToScene(Guid id, ReturnToSceneCommand command)
     {
         command.SessionId = id;
         return HandleResponse(command);
