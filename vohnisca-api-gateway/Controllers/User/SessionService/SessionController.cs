@@ -108,6 +108,7 @@ using Application.Commands.User.Session.AssignNpcController;
 using Application.Commands.User.Session.ResolveGmChoice;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.ReturnToScene;
+using Application.Commands.User.Session.RemoveLeftScene;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.RevealSceneCells;
@@ -321,6 +322,11 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/scene/left-levels")]
     public Task<IActionResult> GetLeftLevels(Guid id)
         => HandleResponse(new GetLeftLevelsQuery { SessionId = id });
+
+    [HttpDelete]
+    [Route("sessions/{id:guid}/scene/left-levels/{sceneId:guid}")]
+    public Task<IActionResult> RemoveLeftScene(Guid id, Guid sceneId)
+        => HandleResponse(new RemoveLeftSceneCommand { SessionId = id, SceneId = sceneId });
 
     // The workshop's maps and NPCs: a map level as the scene, the scene into a map level, a
     // workshop NPC on the map.

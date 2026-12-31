@@ -19,7 +19,7 @@ public class SearchCampaignQueryHandler : IRequestHandler<SearchCampaignQuery, A
     public async Task<ApiResponse<JsonElement?>> Handle(SearchCampaignQuery request, CancellationToken cancellationToken)
     {
         var entryIds = await CatalogMatches.Find(_workshop, _logger, request.Locale, request.Q, request.Token!, cancellationToken);
-        var call = new PlanCall(request.CampaignId).With("query", request.Q).With("limit", request.Limit).With("entryIds", entryIds);
+        var call = new PlanCall(request.CampaignId).With("query", request.Q).With("limit", request.Limit).With("entryIds", entryIds).With("inTexts", request.InTexts);
         return (await _campaign.SearchCampaign(call, request.Token!)).ToApiResponse(r => (JsonElement?)r, "Error in SearchCampaign");
     }
 }

@@ -99,6 +99,7 @@ using Application.Queries.User.Session.GetLeftLevels;
 using Application.Commands.User.Session.SetScene;
 using Application.Commands.User.Session.LoadMapLevel;
 using Application.Commands.User.Session.ReturnToScene;
+using Application.Commands.User.Session.RemoveLeftScene;
 using Application.Commands.User.Session.SaveSceneToMap;
 using Application.Commands.User.Session.PlaceWorkshopNpc;
 using Application.Commands.User.Session.SetSceneFog;
@@ -225,6 +226,7 @@ public interface ISessionRpcClient
     Task<RpcResult<LeftLevelsData>> ListLeftLevels(GetLeftLevelsQuery request, string token);
     Task<RpcResult<SessionSceneData>> LoadMapLevel(LoadMapLevelCommand request, string token);
     Task<RpcResult<SessionSceneData>> ReturnToScene(ReturnToSceneCommand request, string token);
+    Task<RpcResult<LeftLevelsData>> RemoveLeftScene(RemoveLeftSceneCommand request, string token);
     Task<RpcResult<SessionSceneData>> SaveSceneToMap(SaveSceneToMapCommand request, string token);
     Task<RpcResult<SessionSceneData>> PlaceWorkshopNpc(PlaceWorkshopNpcCommand request, string token);
     Task<RpcResult<SessionSceneData>> SetSceneFog(SetSceneFogCommand request, string token);

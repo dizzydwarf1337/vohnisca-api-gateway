@@ -149,6 +149,19 @@ public class CatalogKeysTests
         Same(JsonDocument.Parse(result).RootElement, await host.Get(path), method);
     }
 
+    [Theory]
+    [InlineData("&inTexts=true", true)]
+    [InlineData("", null)]
+    public async Task The_campaign_is_searched_by_its_texts_when_asked(string asked, bool? sent)
+    {
+        await using var host = await GatewayHost.Start();
+        const string result = """{"cards":[{"id":"c","title":"Old Nan","excerpt":"…keeps the bell…"}],"chapters":[]}""";
+        host.Answer("SearchCampaign", result);
+        Same(JsonDocument.Parse(result).RootElement, await host.Get($"/campaigns/{Id}/search?q=bell{asked}"), "SearchCampaign");
+        var given = host.Given("SearchCampaign")!;
+        Assert.Equal((sent is not null, sent), (given.ContainsKey("inTexts"), (bool?)given["inTexts"]));
+    }
+
     // Everything sent is received, under its camelCase name; what the gateway adds is its records' other fields, empty.
     private static void Same(JsonElement sent, JsonElement got, string path)
     {
