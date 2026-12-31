@@ -56,6 +56,32 @@ public class TableDrawingContractTests
             picture.GetProperty("width").GetDouble(), picture.GetProperty("height").GetDouble()));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_scene_without_a_map_goes_with_the_campaigns_card_it_is_made_from(bool ofCampaign)
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("SetScene", """{"Scene":{"Name":"Road","CardId":"22222222-2222-4222-8222-222222222222"}}""");
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent("Road"), "name" }, { new StringContent("30"), "cols" }, { new StringContent("20"), "rows" }, { new StringContent("true"), "fog" },
+        };
+        if (ofCampaign)
+        {
+            form.Add(new StringContent(Picture.ToString()), "cardId");
+            form.Add(new StringContent("true"), "fresh");
+        }
+
+        using var answer = await host.Client.PutAsync($"/sessions/{Id}/scene", form);
+
+        var body = await answer.Content.ReadAsStringAsync();
+        Assert.True((int)answer.StatusCode == 200, body);
+        Assert.Equal(Picture, JsonDocument.Parse(body).RootElement.GetProperty("value").GetProperty("scene").GetProperty("cardId").GetGuid());
+        var given = host.Given("SetScene")!;
+        Assert.Equal(("Road", 30, ofCampaign ? Picture : null, ofCampaign), ((string?)given["name"], (int)given["cols"]!, (Guid?)given["cardId"], (bool)given["fresh"]!));
+    }
+
     [Fact]
     public async Task A_library_picture_goes_by_its_address()
     {

@@ -853,7 +853,9 @@ public record SceneData(
     // The GM's: tokens placed and moved by the GM anywhere (always false to the players).
     bool FreePlacement = false,
     // Pictures the GM laid on the table, the later over the earlier.
-    List<ScenePictureData>? Pictures = null);
+    List<ScenePictureData>? Pictures = null,
+    // The campaign's scene without a map it was made from (only the GM gets it).
+    Guid? CardId = null);
 
 // Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
 public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden);

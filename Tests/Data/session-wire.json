@@ -1619,6 +1619,7 @@
   "SceneView": {
     "areas": "SceneView.AreaView",
     "breakableWalls": "SceneView.WallPieceView",
+    "cardId": "",
     "carried": "",
     "cols": "",
     "doors": "SceneView.DoorView",
