@@ -54,6 +54,8 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     private static int ToHttpStatus<T>(RpcResult<T> refused) => refused.StatusCode switch
     {
         _ when IsNotFound(refused) => 404,
+        // The token has run out or is not one to believe. The site renews it on 401 and on nothing else.
+        -32000 => 401,
         -32001 => 409,
         -32002 => 403,
         -32009 => 409,
