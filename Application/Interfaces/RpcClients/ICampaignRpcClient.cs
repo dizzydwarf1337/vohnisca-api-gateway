@@ -21,6 +21,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<InvitationPreviewResponse>> PreviewInvitation(string key);
     Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token);
     Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token);
+    Task<RpcResult<CampaignCharacterResponse>> SetMasterMayPlay(Guid campaignId, Guid characterId, bool allowed, string token);
     Task<RpcResult<MembersResponse>> ListMembers(Guid campaignId, string token);
 
     Task<RpcResult<ChapterResponse>> CreateChapter(Guid campaignId, Guid? parentId, string title, string? content, string? contentFormat, string token);
@@ -230,7 +231,9 @@ public record CampaignCharacterData(string CampaignId, string CharacterId, strin
     // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
     // highest), and what gave the standing grant ("milestone" / "experience").
     int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null,
-    int Epoch = 0, Guid? SourceRequestId = null);
+    int Epoch = 0, Guid? SourceRequestId = null,
+    // Its player lets the GM put it on the table without them.
+    bool MasterMayPlay = false);
 // Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
 public record ExperienceAwardResponse(ExperienceAwardData Award);
 public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
