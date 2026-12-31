@@ -128,9 +128,9 @@
   воспроизводится и на старых маршрутах) — не считать их защитой.
 - Карта мира (`workspace/2026-12-31-map/05-contract.md` §8 в мета-репо): рисунок - `WorldMapController` (`/workshop/world-maps`,
   тела и ответы воркшопа как есть через `WorkshopBuilderRequest`), карточка кампании - `CampaignMapController`
-  (`/campaign-map-cards/{id}`, `/campaigns/{id}/{map-cards,map-places,map-objects}`, а также `/workshop/world-maps/{id}/{usage,pinned}` - это
+  (`/campaign-map-cards/{id}`, `/campaigns/{id}/{map-cards,map-places,map-objects,map-objects/resolve}`, а также `/workshop/world-maps/{id}/{usage,pinned}` - это
   campaign-service). Все чтения - GET (предпросмотр). Дельта - `changes?world=&layer=&visibleKey=` (без прошлого `visibleKey`
-  игрок получает `full: true` на каждом опросе). `rect` в запросе - `cx0,cy0,cx1,cy1`. Тайлы - multipart `payload`
+  игрок получает `full: true` на каждом опросе). `rect` в запросе - `cx0,cy0,cx1,cy1`, `refs` - `cardId:objectId,…` (нечитаемый - 422, не отбрасывается). Тайлы - multipart `payload`
   `{layerId, tiles:[{z,x,y}]}` + `files` в том же порядке, без пережатия (`WorldMapInput`). Новая карта с `newWorld`: сначала
   `CreateWorldMap`, паспорт для `CreateMapCard` - из ответа воркшопа (`CreateMapCardCommandHandler`).
 - Владельца персонажа проверяет гейтвей (`ICharacterRpcClient.GetCharacterById`) перед вызовами, где сервис

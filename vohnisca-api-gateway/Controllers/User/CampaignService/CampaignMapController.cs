@@ -55,6 +55,13 @@ public class CampaignMapController : CampaignPassController
     public Task<IActionResult> Objects(Guid campaignId, [FromQuery] string? query, [FromQuery] int? limit)
         => Send("SearchMapObjects", null, null, ("campaignId", campaignId), ("query", query), ("limit", limit));
 
+    // refs: "cardId:objectId,…". The RPC client keeps property names as written, hence camelCase here.
+    [HttpGet("/campaigns/{campaignId:guid}/map-objects/resolve")]
+    public Task<IActionResult> Resolve(Guid campaignId, [FromQuery] string? refs)
+        => WorldMapInput.TryRefs(refs, out var pairs)
+            ? Send("ResolveMapObjects", null, null, ("campaignId", campaignId), ("refs", pairs?.Select(r => new { cardId = r.CardId, objectId = r.ObjectId }).ToList()))
+            : Task.FromResult(Refused(Errors.MapObjectRefs));
+
     // Only to the world's author: in how many campaigns it is, and which of its objects a campaign has tied to something.
     [HttpGet("/workshop/world-maps/{worldId:guid}/usage")]
     public Task<IActionResult> Usage(Guid worldId) => Send("GetWorldMapUsage", null, null, ("worldId", worldId));

@@ -276,6 +276,21 @@ public class WorldMapRouteTests
         Assert.Empty(host.Asked);
     }
 
+    // Dropped, a bad ref would read as a place the reader may not see.
+    [Fact]
+    public async Task Mentioned_places_that_dont_read_are_refused_not_dropped()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnyAnswer = Done;
+
+        foreach (var refs in new[] { Card, $"{Card}:{Other}:{Card}", $"{Card}:{Other},", $"{Card}:mA", $"{Card}:{Other.Replace("-", "")}" })
+        {
+            var (status, _, body) = await host.Send(HttpMethod.Get, $"/campaigns/{Campaign}/map-objects/resolve?refs={Uri.EscapeDataString(refs)}");
+            Assert.Equal((422, "common.invalid-request"), (status, Code(body)));
+        }
+        Assert.Empty(host.Asked);
+    }
+
     [Fact]
     public async Task The_campaigns_routes_reach_their_methods()
     {
@@ -285,8 +300,9 @@ public class WorldMapRouteTests
         host.Answer("GetCampaignMapChanges", """{"full":false,"revision":{"world":5,"layer":3}}""");
         host.Answer("ApplyCampaignMapChanges", """{"revision":3,"applied":[{"index":0,"op":"state","objectId":"o"}],"conflicts":[]}""");
         host.Answer("MarkMapObjectsSeen", """{"isSuccess":true}""");
-        host.Answer("FindOnMap", $$"""[{"cardId":"{{Card}}","objectId":"{{Other}}","point":[1.5,2]}]""");
+        host.Answer("FindOnMap", $$"""[{"cardId":"{{Card}}","objectId":"{{Other}}","point":[1.5,2],"rumored":true}]""");
         host.Answer("SearchMapObjects", $$"""[{"cardId":"{{Card}}","cardTitle":"The North","objectId":"{{Other}}","name":"Старый замок","icon":"castle","point":[1.5,2]}]""");
+        host.Answer("ResolveMapObjects", $$"""[{"cardId":"{{Card}}","objectId":"{{Other}}","name":"Старый замок","icon":"castle","point":[1.5,2]}]""");
         host.Answer("GetWorldMapUsage", """{"mine":1,"others":2}""");
         host.Answer("GetWorldMapPinnedObjects", $$"""["{{Other}}"]""");
 
@@ -308,7 +324,7 @@ public class WorldMapRouteTests
         Assert.Equal((200, Other), (seen, (string?)host.Given("MarkMapObjectsSeen")!["objectIds"]![0]));
 
         var places = await host.Get($"/campaigns/{Campaign}/map-places?targetType=card&targetId={Other}");
-        Assert.Equal(Other, places[0].GetProperty("objectId").GetString());
+        Assert.Equal((Other, true), (places[0].GetProperty("objectId").GetString(), places[0].GetProperty("rumored").GetBoolean()));
         Assert.Equal((Campaign, "card", Other), ((string?)host.Given("FindOnMap")!["campaignId"], (string?)host.Given("FindOnMap")!["targetType"], (string?)host.Given("FindOnMap")!["targetId"]));
 
         var found = await host.Get($"/campaigns/{Campaign}/map-objects?query={Uri.EscapeDataString("замок")}&limit=5");
@@ -317,6 +333,13 @@ public class WorldMapRouteTests
         Assert.Equal((Campaign, "замок", 5), ((string?)search["campaignId"], (string?)search["query"], (int?)search["limit"]));
         await host.Get($"/campaigns/{Campaign}/map-objects?query=sea");
         Assert.False(host.Given("SearchMapObjects")!.ContainsKey("limit"));
+
+        var resolved = await host.Get($"/campaigns/{Campaign}/map-objects/resolve?refs={Card}:{Other},{Other.ToUpperInvariant()}:{Card}");
+        Assert.Equal("Старый замок", resolved[0].GetProperty("name").GetString());
+        var resolve = host.Given("ResolveMapObjects")!;
+        Assert.Equal(Campaign, (string?)resolve["campaignId"]);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse($$"""[{"cardId":"{{Card}}","objectId":"{{Other}}"},{"cardId":"{{Other}}","objectId":"{{Card}}"}]"""), resolve["refs"]),
+            resolve.ToJsonString());
 
         Assert.Equal(2, (await host.Get($"/workshop/world-maps/{World}/usage")).GetProperty("others").GetInt32());
         Assert.Equal(World, (string?)host.Given("GetWorldMapUsage")!["worldId"]);

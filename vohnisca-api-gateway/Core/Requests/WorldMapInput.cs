@@ -29,6 +29,25 @@ public static class WorldMapInput
         return true;
     }
 
+    public sealed record MapObjectRef(Guid CardId, Guid ObjectId);
+
+    // "cardId:objectId,…" — the places a text mentions. Refused rather than dropped when a pair doesn't read, as a rect is: dropped, the
+    // client couldn't tell a bad ref from a hidden place. How many — the campaign service's limit.
+    public static bool TryRefs(string? text, out List<MapObjectRef>? refs)
+    {
+        refs = null;
+        if (string.IsNullOrEmpty(text)) return true;
+        var list = new List<MapObjectRef>();
+        foreach (var pair in text.Split(','))
+        {
+            var ids = pair.Split(':');
+            if (ids.Length != 2 || !Guid.TryParseExact(ids[0].Trim(), "D", out var card) || !Guid.TryParseExact(ids[1].Trim(), "D", out var obj)) return false;
+            list.Add(new MapObjectRef(card, obj));
+        }
+        refs = list;
+        return true;
+    }
+
     public static JsonObject RectObject(int[] rect) => new() { ["cx0"] = rect[0], ["cy0"] = rect[1], ["cx1"] = rect[2], ["cy1"] = rect[3] };
 
     // The tiles of "payload" and "files", in the same order, as the workshop's AddWorldMapTiles takes them: the bytes as they came, in

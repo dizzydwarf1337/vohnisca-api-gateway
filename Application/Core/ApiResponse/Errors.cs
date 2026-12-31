@@ -60,6 +60,7 @@ public static class Errors
     public static readonly ApiError WorldMapTileCount = ApiError.Of("validation.out-of-range", "Send 1 to 16 tiles at a time, one file for each", new { Min = 1, Max = 16 });
     public static readonly ApiError MapRect = ApiError.Of("map.invalid-rect", "A rectangle of chunks is cx0, cy0, cx1, cy1.");
     public static readonly ApiError MapCardWorld = InvalidRequest.Saying("Choose a world or describe a new one");
+    public static readonly ApiError MapObjectRefs = InvalidRequest.Saying("Places are cardId:objectId pairs, comma-separated");
 
     public static readonly ApiError ImageListFailed = ApiError.Of("image.list-failed", "Could not list pictures.");
     public static readonly ApiError ImageSaveFailed = ApiError.Of("image.save-failed", "Could not save this picture.");
