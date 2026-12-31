@@ -16,7 +16,7 @@ public class TableDrawingContractTests
     private static readonly Guid Picture = Guid.Parse("22222222-2222-4222-8222-222222222222");
 
     private const string Scene = """
-        {"Scene":{"Name":"Cave","Pictures":[{"Id":"22222222-2222-4222-8222-222222222222","ImageUrl":"https://img/ship.webp","X":-3.5,"Y":0.25,"Width":4,"Height":2.75,"Hidden":true}]}}
+        {"Scene":{"Name":"Cave","Pictures":[{"Id":"22222222-2222-4222-8222-222222222222","ImageUrl":"https://img/ship.webp","X":-3.5,"Y":0.25,"Width":4,"Height":2.75,"Hidden":true,"Rotation":37.5,"Locked":true}]}}
         """;
 
     private static MultipartFormDataContent Place() => new()
@@ -55,6 +55,7 @@ public class TableDrawingContractTests
         Assert.Equal((Picture, "https://img/ship.webp", true), (picture.GetProperty("id").GetGuid(), picture.GetProperty("imageUrl").GetString(), picture.GetProperty("hidden").GetBoolean()));
         Assert.Equal((-3.5, 0.25, 4, 2.75), (picture.GetProperty("x").GetDouble(), picture.GetProperty("y").GetDouble(),
             picture.GetProperty("width").GetDouble(), picture.GetProperty("height").GetDouble()));
+        Assert.Equal((37.5, true), (picture.GetProperty("rotation").GetDouble(), picture.GetProperty("locked").GetBoolean()));
     }
 
     [Theory]
@@ -143,8 +144,27 @@ public class TableDrawingContractTests
 
         Assert.True(status == 200, text);
         var given = host.Given("UpdateScenePicture")!;
-        Assert.False(given.ContainsKey("y") || given.ContainsKey("width") || given.ContainsKey("height"));
+        Assert.DoesNotContain(given, p => p.Key is "y" or "width" or "height" or "rotation" or "locked" or "front");
         Assert.Equal((Id, Picture, -0.5, false), ((Guid)given["sessionId"]!, (Guid)given["pictureId"]!, (double)given["x"]!, (bool)given["hidden"]!));
+
+        await host.Send(HttpMethod.Put, $"/sessions/{Id}/scene/pictures/{Picture}", new { rotation = 45.5, locked = true, front = false });
+
+        given = host.Given("UpdateScenePicture")!;
+        Assert.Equal((45.5, true, false), ((double)given["rotation"]!, (bool)given["locked"]!, (bool)given["front"]!));
+    }
+
+    [Fact]
+    public async Task A_picture_is_copied_by_its_id()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("CopyScenePicture", Scene);
+
+        var (status, text, body) = await host.Send(HttpMethod.Post, $"/sessions/{Id}/scene/pictures/{Picture}/copy");
+
+        Assert.True(status == 200, text);
+        var given = host.Given("CopyScenePicture")!;
+        Assert.Equal((Id, Picture), ((Guid)given["sessionId"]!, (Guid)given["pictureId"]!));
+        Assert.Equal(Picture, Assert.Single(body.GetProperty("value").GetProperty("scene").GetProperty("pictures").EnumerateArray()).GetProperty("id").GetGuid());
     }
 
     [Fact]
@@ -201,6 +221,7 @@ public class TableDrawingContractTests
     [Theory]
     [InlineData("PUT", "/sessions/{0}/scene/pictures/{1}", "UpdateScenePicture", "picture.not-found", 404)]
     [InlineData("DELETE", "/sessions/{0}/scene/pictures/{1}", "RemoveScenePicture", "picture.not-found", 404)]
+    [InlineData("POST", "/sessions/{0}/scene/pictures/{1}/copy", "CopyScenePicture", "picture.too-many", 400)]
     [InlineData("DELETE", "/sessions/{0}/scene/left-levels/{1}", "RemoveLeftScene", "scene.on-table", 409)]
     [InlineData("POST", "/sessions/{0}/players-draw", "SetPlayersDraw", "session.gm-changes-settings", 403)]
     [InlineData("GET", "/sessions/{0}/drawing", "GetDrawing", "session.not-at-table", 403)]
