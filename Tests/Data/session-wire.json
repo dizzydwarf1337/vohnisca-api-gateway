@@ -1607,6 +1607,9 @@
     "operation": "",
     "step": ""
   },
+  "SceneManager.DrawingView": {
+    "strokes": "Stroke"
+  },
   "SceneSource": {
     "levelId": "",
     "levelName": "",
@@ -1623,6 +1626,7 @@
     "freePlacement": "",
     "imageUrl": "",
     "name": "",
+    "pictures": "SceneView.PictureView",
     "revealed": "",
     "rows": "",
     "source": "SceneSource",
@@ -1776,6 +1780,15 @@
     "rock": "",
     "rockCost": "",
     "straight": ""
+  },
+  "SceneView.PictureView": {
+    "height": "",
+    "hidden": "",
+    "id": "",
+    "imageUrl": "",
+    "width": "",
+    "x": "",
+    "y": ""
   },
   "SceneView.SectionView": {
     "col": "",
@@ -2009,6 +2022,7 @@
     "needs": "NeedsRule",
     "openedAt": "",
     "players": "SessionView.PlayerView",
+    "playersDraw": "",
     "readied": "",
     "requireSpellComponents": "",
     "restFocus": "RestFocus",
@@ -2245,6 +2259,14 @@
     "noConcentration": "",
     "noReactionSpell": "",
     "template": ""
+  },
+  "Stroke": {
+    "color": "",
+    "hidden": "",
+    "id": "",
+    "points": "",
+    "userId": "",
+    "width": ""
   },
   "TableRow": {
     "effects": "EffectSpec",

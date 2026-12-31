@@ -14,7 +14,7 @@ public class SessionWireTests
 {
     private static readonly Dictionary<string, Type> Session = new()
     {
-        ["SessionView"] = typeof(SessionData), ["SessionScene"] = typeof(SessionSceneData), ["SessionEncounter"] = typeof(SessionEncounterData),
+        ["SessionView"] = typeof(SessionData), ["SessionScene"] = typeof(SessionSceneData), ["SceneManager.DrawingView"] = typeof(DrawingData), ["SessionEncounter"] = typeof(SessionEncounterData),
         ["CombatManager.CombatResult"] = typeof(CombatResultData), ["DiceRoll"] = typeof(DiceRollData), ["DiceRolls"] = typeof(DiceRollsData),
         ["SpellInfo"] = typeof(SpellInfoData), ["ItemInfo"] = typeof(ItemInfoData), ["SessionManager.ConditionInfo"] = typeof(ConditionInfoData),
         ["SessionHistory.Dashboard"] = typeof(SessionDashboardData), ["CampaignSession"] = typeof(CampaignSessionData), ["SessionHistory.CampaignHistory"] = typeof(CampaignHistoryData),
