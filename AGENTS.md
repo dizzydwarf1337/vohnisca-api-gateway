@@ -19,7 +19,7 @@
 ## Verification
 - Сборка: `dotnet build vohnisca-api-gateway/vohnisca-api-gateway.sln`
 - Тесты: `dotnet test Tests/Tests.csproj` из корня репозитория. «Зелёно» = чистая сборка и тесты; CI
-  (`.github/workflows/ci.yml`) гоняет то и другое на каждый PR и пуш в `main`.
+  нет, прогонять то и другое самому перед мержем.
 - Меняя контракт с сервисом (DTO, `*RpcClient`), прогнать тесты и сборку того сервиса
   (`dotnet test` в character-service и workshop-service) и `npm test && npm run build` во фронте:
   их тесты ловят, что сломалось по ту сторону.
