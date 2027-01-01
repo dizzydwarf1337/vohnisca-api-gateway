@@ -10,6 +10,8 @@
 - Персонаж и кампания публикуются версией: `PUT .../{id}/published` с `true` кладёт в сообщество то, что есть сейчас, вместо прежнего;
   `publishedAt` у обоих, `publishedLevel` у персонажа, `GET characters/{id}?published=true` - версия из сообщества.
 - `isTaken` у персонажа, кампании и вещей мастерской: взятое у другого автора опубликовать нельзя.
+- Карты мира в сообществе: `kind=worldMap` в `GET community/content` и голосах, `counts.worldMap` у копии кампании; миры уходят вместе с
+  кампанией. `isTaken` у мира, `GET workshop/world-maps/{id}/overview` - из чего нарисовать его маленькой картинкой.
 - `GET community/{characters,campaigns}/{id}/copy` - что добавится в мастерскую того, кто возьмёт персонажа или кампанию.
 - `GET community/campaigns/{id}`: создателю `leftOut` - неопубликованное, которое в копию не попадёт, `isMine` отличает своё от чужого.
 - `PUT user/{id}/rating` и `ratings` в `GET user/{id}`, `GET user/get-me` - оценки человека как мастера и как игрока.

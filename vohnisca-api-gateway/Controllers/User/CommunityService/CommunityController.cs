@@ -25,7 +25,7 @@ public class CommunityController : CampaignPassController
     private static Dictionary<string, object> Given(params (string Name, object? Value)[] parameters)
         => parameters.Where(p => p.Value is not null).ToDictionary(p => p.Name, p => p.Value!);
 
-    // ---- maps, NPCs, items, spells, classes, subclasses, feats ----
+    // ---- maps, world maps, NPCs, items, spells, classes, subclasses, feats ----
 
     [HttpGet("content")]
     public Task<IActionResult> ListContent([FromQuery] string? kind, [FromQuery] string? search, [FromQuery] string? sort, [FromQuery] Guid? ownerId,

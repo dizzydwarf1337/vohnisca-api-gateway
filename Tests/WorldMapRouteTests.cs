@@ -199,6 +199,7 @@ public class WorldMapRouteTests
                      (HttpMethod.Get, "/workshop/world-maps?scope=mine&page=2", null, "ListWorldMaps"),
                      (HttpMethod.Post, "/workshop/world-maps", new { name = "Эрия", style = "atlas" }, "CreateWorldMap"),
                      (HttpMethod.Get, $"/workshop/world-maps/{World}", null, "GetWorldMap"),
+                     (HttpMethod.Get, $"/workshop/world-maps/{World}/overview", null, "GetWorldMapOverview"),
                      (HttpMethod.Delete, $"/workshop/world-maps/{World}", null, "DeleteWorldMap"),
                      (HttpMethod.Get, $"/workshop/world-maps/{World}/revision?editorSession=tab-1", null, "GetWorldMapRevision"),
                      (HttpMethod.Post, $"/workshop/world-maps/{World}/changes", new { id = Other, ops = new[] { new { op = "delete", objectId = Other, baseRevision = 3 } }, editorSession = "tab-1" }, "ApplyWorldMapChanges"),
@@ -216,6 +217,7 @@ public class WorldMapRouteTests
         var list = host.Given("ListWorldMaps")!;
         Assert.Equal(("mine", 2, 20, false), ((string?)list["scope"], (int)list["page"]!, (int)list["pageSize"]!, list.ContainsKey("search")));
         Assert.Equal(("Эрия", "atlas", false), ((string?)host.Given("CreateWorldMap")!["name"], (string?)host.Given("CreateWorldMap")!["style"], host.Given("CreateWorldMap")!.ContainsKey("cols")));
+        Assert.Equal(World, (string?)host.Given("GetWorldMapOverview")!["id"]);
         Assert.Equal("tab-1", (string?)host.Given("GetWorldMapRevision")!["editorSession"]);
         var changes = host.Given("ApplyWorldMapChanges")!;
         Assert.Equal((World, "delete", "tab-1"), ((string?)changes["id"], (string?)changes["ops"]![0]!["op"], (string?)changes["editorSession"]));
@@ -234,9 +236,12 @@ public class WorldMapRouteTests
         Assert.Equal(("Эрия", true, "terrain"), (map.GetProperty("map").GetProperty("name").GetString(), map.GetProperty("isMine").GetBoolean(),
             map.GetProperty("layers")[0].GetProperty("kind").GetString()));
 
-        host.Answer("GetWorldMap", """{"IsSuccess":false,"Data":null,"Error":"World map not found","StatusCode":0,"ErrorCode":"world-map.not-found","Args":null,"FieldErrors":null}""");
-        var (status, _, body) = await host.Send(HttpMethod.Get, $"/workshop/world-maps/{World}");
-        Assert.Equal((404, "world-map.not-found"), (status, Code(body)));
+        foreach (var (method, path) in new[] { ("GetWorldMap", ""), ("GetWorldMapOverview", "/overview") })
+        {
+            host.Answer(method, """{"IsSuccess":false,"Data":null,"Error":"World map not found","StatusCode":0,"ErrorCode":"world-map.not-found","Args":null,"FieldErrors":null}""");
+            var (status, _, body) = await host.Send(HttpMethod.Get, $"/workshop/world-maps/{World}{path}");
+            Assert.Equal((404, "world-map.not-found"), (status, Code(body)));
+        }
     }
 
     [Fact]

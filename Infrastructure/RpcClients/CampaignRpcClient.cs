@@ -89,6 +89,7 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     {
         ["copies"] = (things.Copies ?? []).Select(c => new { kind = c.Kind, from = c.From, to = c.To }).ToArray(),
         ["levels"] = (things.Levels ?? []).Select(l => new { from = l.From, to = l.To }).ToArray(),
+        ["worlds"] = (things.Worlds ?? []).Select(w => new { from = w.From, to = w.To, layers = w.Layers, objects = w.Objects }).ToArray(),
     }, more);
 
     public Task<RpcResult<CampaignResponse>> UpdateCampaign(Guid campaignId, string title, string? description, string token, string? status = null)

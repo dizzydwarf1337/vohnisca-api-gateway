@@ -205,8 +205,10 @@ public interface ICampaignRpcClient
 public record CampaignResponse(CampaignData Campaign);
 public record CampaignCopyEntry(string Kind, Guid From, Guid To);
 public record CampaignCopyLevel(Guid From, Guid To);
+// A world copied, among the copies too: what has become of its layers and objects, old to new.
+public record CampaignCopyWorld(Guid From, Guid To, Dictionary<Guid, Guid> Layers, Dictionary<Guid, Guid> Objects);
 // Shelf: whose the copies of a published version are, nobody's at all.
-public record CampaignThings(CampaignCopyEntry[]? Copies = null, CampaignCopyLevel[]? Levels = null, Guid? Shelf = null);
+public record CampaignThings(CampaignCopyEntry[]? Copies = null, CampaignCopyLevel[]? Levels = null, CampaignCopyWorld[]? Worlds = null, Guid? Shelf = null);
 public record CampaignsResponse(List<CampaignData> Campaigns);
 public record MembersResponse(List<MemberData> Members);
 public record ChapterResponse(ChapterData Chapter);
