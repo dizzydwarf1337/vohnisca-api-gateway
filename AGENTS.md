@@ -102,11 +102,13 @@
 - `CommunityController` (`/community`): опубликованное людьми, каждое в своём сервисе. `GET content?kind=` (мастерская, `ListCommunity`),
   `GET characters`, `GET campaigns[/{id}]` - у всех `search`, `sort=top|new|name`, `ownerId`, `page`, `pageSize`; голос `PUT .../{id}/vote`
   `{value}`; взять себе - `POST characters|campaigns/{id}/copy` (`Idempotency-Key`). Тела и ответы - слова сервисов, проходят как есть.
+- Что добавится в мастерскую взявшего, говорит `GET` того же адреса, ничего не делая: у персонажа - `PreviewCharacterCopy`,
+  `{added,left}` из `{kind,name}`, у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
 - Публикуют своими маршрутами: `PUT /characters/{id}/published`, `PUT /campaigns/{id}/published` `{isPublished}`, в мастерской - `visibility`.
 - `value` и `isPublished` в теле обязательны (`JsonRequired`, 400): пропущенные, они сняли бы голос или публикацию.
 - Имена авторов кампаний даёт user-service одним `GetPeople` на страницу (`CommunityCampaignsHandler`); удалённый автор - пустое имя.
-- `GET /community/campaigns/{id}` создателю, и до публикации, говорит ещё `privateSources` (его приватное, что уйдёт в копии) и `leftOut` (чужое
-  приватное, что в копии не попадёт), строки `{kind,id,name}`; остальным оба - `null`.
+- `GET /community/campaigns/{id}` создателю, и до публикации, говорит ещё `leftOut` - что не опубликовано и в копию не попадёт, своё и чужое,
+  строки `{kind,id,name,isMine}`; остальным - `null`.
 - Копия кампании (`CopyCampaignCommandHandler`): `GetCampaignSources` → `CopyForCampaign` мастерской → `CopyCampaign`, ключ один на все шаги.
   Повтор с тем же ключом доделывает ту же копию; с новым мастерская делает второй набор, а первый остаётся у взявшего - его никто не убирает.
   Поэтому `campaign.copy-incomplete` (кампании ещё не знают о правке в мастерской) отдаётся как 503: клиент держит ключ и повторяет.

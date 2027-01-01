@@ -45,6 +45,10 @@ public class CommunityController : CampaignPassController
     [HttpPut("characters/{id:guid}/vote")]
     public Task<IActionResult> VoteCharacter(Guid id, VoteBody body) => Character("VoteCharacter", false, ("characterId", id), ("value", body.Value));
 
+    // What would come into the taker's library with the hero: said to them before they take it.
+    [HttpGet("characters/{id:guid}/copy")]
+    public Task<IActionResult> PreviewCharacterCopy(Guid id) => Character("PreviewCharacterCopy", false, ("characterId", id));
+
     [HttpPost("characters/{id:guid}/copy")]
     public Task<IActionResult> CopyCharacter(Guid id) => Character("CopyCharacter", true, ("characterId", id));
 
@@ -63,6 +67,10 @@ public class CommunityController : CampaignPassController
 
     [HttpPut("campaigns/{id:guid}/vote")]
     public Task<IActionResult> VoteCampaign(Guid id, VoteBody body) => Send("VoteCampaign", null, null, ("campaignId", id), ("value", body.Value));
+
+    // The same of a campaign, in numbers alone. The workshop makes these copies and counts them itself.
+    [HttpGet("campaigns/{id:guid}/copy")]
+    public Task<IActionResult> PreviewCampaignCopy(Guid id) => Workshop("PreviewCampaignCopy", new { campaignId = id });
 
     [HttpPost("campaigns/{id:guid}/copy")]
     public Task<IActionResult> CopyCampaign(Guid id) => HandleResponse(new CopyCampaignCommand { CampaignId = id });
