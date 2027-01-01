@@ -54,6 +54,7 @@ public class UpdateSceneTokenCommand : UserRequest<SessionSceneData>
     // What its statblock leaves to the GM (SceneTokenData.Choices): the choice by its key, and the value picked.
     public Guid? Choice { get; set; }
     public int? ChoiceValue { get; set; }
-    // What a container is (SceneContainerData.Look).
+    // What a container is (SceneContainerData.Look), and how it is turned.
     public string? Look { get; set; }
+    public int? Rotation { get; set; }
 }

@@ -12,7 +12,7 @@ public class WaterContractTests
         {"Scene":{"Terrain":[{"Id":"22222222-2222-4222-8222-222222222222","Name":"Deep water","CatalogKey":"terrain.preset.deepWater","Deep":true}],
          "Tokens":[{"Id":"22222222-2222-4222-8222-222222222222","Name":"Ape 2","CatalogKey":"npc.ape","NameNumber":2,"Submerged":true,"AirSeconds":180,
            "Movement":{"IgnoresDifficultTerrain":false,"Swims":true}},
-          {"Id":"11111111-1111-4111-8111-111111111111","Name":"Box","Container":{"Opened":false,"Pile":false,"Look":"barrel"}}],
+          {"Id":"11111111-1111-4111-8111-111111111111","Name":"Box","Container":{"Opened":false,"Pile":false,"Look":"barrel","Rotation":90}}],
          "Doors":[{"Id":"22222222-2222-4222-8222-222222222222","Kind":"secret","Hidden":true}]}}
         """;
 
@@ -33,7 +33,8 @@ public class WaterContractTests
         var ape = scene.GetProperty("tokens")[0];
         Assert.Equal(("npc.ape", 2, true, 180, true), (ape.GetProperty("catalogKey").GetString(), ape.GetProperty("nameNumber").GetInt32(),
             ape.GetProperty("submerged").GetBoolean(), ape.GetProperty("airSeconds").GetInt32(), ape.GetProperty("movement").GetProperty("swims").GetBoolean()));
-        Assert.Equal("barrel", scene.GetProperty("tokens")[1].GetProperty("container").GetProperty("look").GetString());
+        var barrel = scene.GetProperty("tokens")[1].GetProperty("container");
+        Assert.Equal(("barrel", 90), (barrel.GetProperty("look").GetString(), barrel.GetProperty("rotation").GetInt32()));
         var door = scene.GetProperty("doors")[0];
         Assert.Equal(("secret", true), (door.GetProperty("kind").GetString(), door.GetProperty("hidden").GetBoolean()));
     }
@@ -50,7 +51,7 @@ public class WaterContractTests
         Assert.False(scene.GetProperty("terrain")[0].GetProperty("deep").GetBoolean());
         var box = scene.GetProperty("tokens")[0];
         Assert.Equal((false, JsonValueKind.Null), (box.GetProperty("submerged").GetBoolean(), box.GetProperty("airSeconds").ValueKind));
-        Assert.Equal(JsonValueKind.Null, box.GetProperty("container").GetProperty("look").ValueKind);
+        Assert.Equal((JsonValueKind.Null, 0), (box.GetProperty("container").GetProperty("look").ValueKind, box.GetProperty("container").GetProperty("rotation").GetInt32()));
         Assert.Equal((JsonValueKind.Null, false), (scene.GetProperty("doors")[0].GetProperty("kind").ValueKind, scene.GetProperty("doors")[0].GetProperty("hidden").GetBoolean()));
     }
 
@@ -67,6 +68,20 @@ public class WaterContractTests
 
         Assert.True(host.Given(rpc) is not null, $"{status} {text}");
         Assert.Equal(value, (string?)host.Given(rpc)![field]);
+    }
+
+    [Theory]
+    [InlineData("POST", "/sessions/{0}/scene/tokens", "AddSceneToken", 0)]
+    [InlineData("PUT", "/sessions/{0}/scene/tokens/{1}", "UpdateSceneToken", null)]
+    public async Task How_a_container_is_turned_goes_to_the_service(string method, string path, string rpc, int? unsaid)
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData(rpc, Scene);
+
+        await host.Send(new HttpMethod(method), string.Format(path, Id, Token), new { rotation = 135 });
+        Assert.Equal(135, (int?)host.Given(rpc)!["rotation"]);
+        await host.Send(new HttpMethod(method), string.Format(path, Id, Token), new { look = "urn" });
+        Assert.Equal(unsaid, (int?)host.Given(rpc)!["rotation"]);
     }
 
     [Fact]

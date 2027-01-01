@@ -929,8 +929,8 @@ public record SceneDoorData(Guid Id, int Col, int Row, bool Open, bool Broken, S
 public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null, string? CatalogKey = null, bool Guarded = false);
 
 public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0,
-    // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest).
-    string? Look = null, int? Threshold = null);
+    // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest). Rotation: in degrees, clockwise.
+    string? Look = null, int? Threshold = null, int Rotation = 0);
 
 // Contents: for the players once someone searched the body.
 public record TokenLootData(List<ContainedItemData>? Contents, bool Searched);
