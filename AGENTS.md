@@ -103,12 +103,14 @@
   `GET characters`, `GET campaigns[/{id}]` - у всех `search`, `sort=top|new|name`, `ownerId`, `page`, `pageSize`; голос `PUT .../{id}/vote`
   `{value}`; взять себе - `POST characters|campaigns/{id}/copy` (`Idempotency-Key`). Тела и ответы - слова сервисов, проходят как есть.
 - Что добавится в мастерскую взявшего, говорит `GET` того же адреса, ничего не делая: у персонажа - `PreviewCharacterCopy`,
-  `{added,left}` из `{kind,name}`, у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
+  `{added,left}` из `{kind,name}`, у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,worldMap,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
 - Публикуют своими маршрутами: `PUT /characters/{id}/published`, `PUT /campaigns/{id}/published` `{isPublished}`, в мастерской - `visibility`.
   Персонаж и кампания попадают в сообщество такими, какие они сейчас, и там не меняются; каждый `isPublished: true` - новая версия вместо прежней.
 - Версия кампании (`PublishCampaignCommandHandler`): `GetCampaignSources` с `toPublish` → `FreezeCampaign` мастерской → `PublishCampaign`, `version` одна на
   все шаги: campaign-service узнаёт её первым и велит мастерской убрать сделанное, если публикация оборвалась. Мастерскую зовёт только этот
   маршрут; нечего замораживать - её не спрашивают. `campaign.copy-incomplete` и здесь 503.
+- Что стало с рисунками карт мира, мастерская отвечает рядом с `copies` и `levels`: `worlds: [{from,to,layers,objects}]`, новые id слоёв и
+  объектов по старым. В `PublishCampaign` и `CopyCampaign` они уходят как есть: по ним campaign-service переносит свой слой над миром.
 - `GET /characters/{id}?published=true` - версия из сообщества и тому, кто видит самого персонажа. Хозяину на его листе: `publishedAt`, `publishedLevel`.
 - `isTaken` у персонажа, кампании и вещей мастерской - взято у другого автора: опубликовать нельзя, отказ - `community.taken-not-published`.
   Предмет или NPC карточки, которых мастерская уже не показывает (автор скрыл или удалил), пересоздаются с `isTaken: true`: чьё это, говорит `ownerId`
@@ -160,7 +162,7 @@
 - Карта мира (`workspace/2026-12-31-map/05-contract.md` §8 в мета-репо): рисунок - `WorldMapController` (`/workshop/world-maps`,
   тела и ответы воркшопа как есть через `WorkshopBuilderRequest`), карточка кампании - `CampaignMapController`
   (`/campaign-map-cards/{id}`, `/campaigns/{id}/{map-cards,map-places,map-objects,map-objects/resolve}`, а также `/workshop/world-maps/{id}/{usage,pinned}` - это
-  campaign-service). Все чтения - GET (предпросмотр). Дельта - `changes?world=&layer=&visibleKey=` (без прошлого `visibleKey`
+  campaign-service). Все чтения - GET (предпросмотр). `GET /workshop/world-maps/{id}/overview` - из чего нарисовать маленькую картинку мира: рельеф и подложка без имён и меток. Дельта - `changes?world=&layer=&visibleKey=` (без прошлого `visibleKey`
   игрок получает `full: true` на каждом опросе). `rect` в запросе - `cx0,cy0,cx1,cy1`, `refs` - `cardId:objectId,…` (нечитаемый - 422, не отбрасывается). Тайлы - multipart `payload`
   `{layerId, tiles:[{z,x,y}]}` + `files` в том же порядке, без пережатия (`WorldMapInput`). Новая карта с `newWorld`: сначала
   `CreateWorldMap`, паспорт для `CreateMapCard` - из ответа воркшопа (`CreateMapCardCommandHandler`).

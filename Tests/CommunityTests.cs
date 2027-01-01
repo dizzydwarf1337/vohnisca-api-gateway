@@ -9,7 +9,9 @@ public class CommunityTests
 {
     private const string Id = "11111111-1111-4111-8111-111111111111", Author = "22222222-2222-4222-8222-222222222222", Gone = "33333333-3333-4333-8333-333333333333",
         Npc = "44444444-4444-4444-8444-444444444444", Copy = "55555555-5555-4555-8555-555555555555", Map = "66666666-6666-4666-8666-666666666666",
-        MapCopy = "77777777-7777-4777-8777-777777777777", Level = "88888888-8888-4888-8888-888888888888", LevelCopy = "99999999-9999-4999-8999-999999999999";
+        MapCopy = "77777777-7777-4777-8777-777777777777", Level = "88888888-8888-4888-8888-888888888888", LevelCopy = "99999999-9999-4999-8999-999999999999",
+        World = "aaaaaaaa-1111-4111-8111-111111111111", WorldCopy = "bbbbbbbb-2222-4222-8222-222222222222", Layer = "cccccccc-3333-4333-8333-333333333333",
+        LayerCopy = "dddddddd-4444-4444-8444-444444444444", Place = "eeeeeeee-5555-4555-8555-555555555555", PlaceCopy = "ffffffff-6666-4666-8666-666666666666";
     private const string Rating = """{"up":3,"down":1,"score":2,"myVote":1}""";
     private const string Owner = $$"""{"id":"{{Author}}","userName":"Лира","profilePicturePath":"p.webp"}""";
 
@@ -25,6 +27,7 @@ public class CommunityTests
     // ---- the workshop's and the heroes' ----
 
     private const string Content = $$$"""{"kind":"npc","id":"{{{Id}}}","name":"Глеб","description":"d","imagePath":null,"owner":{{{Owner}}},"isMine":false,"publishedAt":"2026-12-30T10:00:00Z","rating":{{{Rating}}},"library":{"isMine":false,"inLibrary":true,"enabled":true},"facts":{"creatureType":"humanoid","challengeRating":0.25}}""";
+    private const string Drawn = $$$"""{"kind":"worldMap","id":"{{{World}}}","name":"Эрия","description":"d","imagePath":null,"owner":{{{Owner}}},"isMine":false,"publishedAt":"2026-12-30T10:00:00Z","rating":{{{Rating}}},"library":{"isMine":false,"inLibrary":false,"enabled":false},"facts":{"worldCols":1024,"worldRows":640,"milesPerCell":2.5,"units":"km","places":12}}""";
     private const string Hero = $$$"""{"id":"{{{Id}}}","name":"Лира","totalLevel":5,"race":{"name":"Elf","catalogKey":"race.elf"},"classes":[{"name":"Bard","catalogKey":"class.bard","level":5}],"avatarUrl":"a.webp","owner":{{{Owner}}},"isMine":false,"publishedAt":"2026-12-30T10:00:00Z","rating":{{{Rating}}}}""";
 
     public static TheoryData<string, string, string?, string, string, string> Passed => new()
@@ -32,6 +35,8 @@ public class CommunityTests
         { "GET", $"/community/content?kind=npc&search=глеб&sort=new&ownerId={Author}&page=2&pageSize=20", null, "ListCommunity",
             $$$"""{"kind":"npc","search":"глеб","sort":"new","ownerId":"{{{Author}}}","pagination":{"page":2,"pageSize":20}}""", Page(Content) },
         { "PUT", $"/community/content/npc/{Id}/vote", """{"value":-1}""", "VoteContent", $$"""{"kind":"npc","contentId":"{{Id}}","value":-1}""", $$"""{"rating":{{Rating}}}""" },
+        { "GET", "/community/content?kind=worldMap", null, "ListCommunity", """{"kind":"worldMap","search":null,"sort":null,"ownerId":null,"pagination":{"page":1,"pageSize":20}}""", Page(Drawn) },
+        { "PUT", $"/community/content/worldMap/{World}/vote", """{"value":1}""", "VoteContent", $$"""{"kind":"worldMap","contentId":"{{World}}","value":1}""", $$"""{"rating":{{Rating}}}""" },
         { "GET", $"/community/characters?search=лира&sort=name&ownerId={Author}&page=2&pageSize=20", null, "ListCommunityCharacters",
             $$$"""{"search":"лира","sort":"name","ownerId":"{{{Author}}}","pagination":{"page":2,"pageSize":20}}""", Page(Hero) },
         { "PUT", $"/community/characters/{Id}/vote", """{"value":0}""", "VoteCharacter", $$"""{"characterId":"{{Id}}","value":0}""", $$"""{"rating":{{Rating}}}""" },
@@ -39,7 +44,7 @@ public class CommunityTests
             """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z","publishedLevel":5}""" },
         { "GET", $"/community/characters/{Id}/copy", null, "PreviewCharacterCopy", $$"""{"characterId":"{{Id}}"}""",
             """{"added":[{"kind":"subclass","name":"Круг пепла"},{"kind":"spell","name":"Искра"}],"left":[{"kind":"spell","name":"Чужая искра"}]}""" },
-        { "GET", $"/community/campaigns/{Id}/copy", null, "PreviewCampaignCopy", $$"""{"campaignId":"{{Id}}"}""", """{"counts":{"npc":3,"map":1,"item":0,"spell":2,"class":1,"subclass":2,"feature":1}}""" },
+        { "GET", $"/community/campaigns/{Id}/copy", null, "PreviewCampaignCopy", $$"""{"campaignId":"{{Id}}"}""", """{"counts":{"npc":3,"map":1,"worldMap":1,"item":0,"spell":2,"class":1,"subclass":2,"feature":1}}""" },
     };
 
     [Theory, MemberData(nameof(Passed))]
@@ -136,6 +141,7 @@ public class CommunityTests
     [Theory]
     [InlineData("ListMaps", "/workshop/maps", true)]
     [InlineData("GetMapById", $"/workshop/maps/{Id}", false)]
+    [InlineData("ListWorldMaps", "/workshop/world-maps", true)]
     [InlineData("ListNpcs", "/workshop/npcs", true)]
     [InlineData("GetNpcById", $"/npcs/{Id}", false)]
     [InlineData("ListItems", "/workshop/items", true)]
@@ -280,7 +286,7 @@ public class CommunityTests
     {
         var host = await Taken(refs);
         host.AnswerData("FreezeCampaign", $$"""
-            {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"}],"Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}],"Shelf":"{{Gone}}"}
+            {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"}],"Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}],"Worlds":[{{Worlds}}],"Shelf":"{{Gone}}"}
             """);
         host.Answer("PublishCampaign", Frozen);
         return host;
@@ -303,7 +309,7 @@ public class CommunityTests
         Same($$"""{"campaignId":"{{Id}}","version":"{{version}}","refs":[{{Refs}}]}""", host.Given("FreezeCampaign"));
         Same($$"""
             {"campaignId":"{{Id}}","isPublished":true,"version":"{{version}}","shelf":"{{Gone}}","copies":[{"kind":"Npc","from":"{{Npc}}","to":"{{Copy}}"}],
-             "levels":[{"from":"{{Level}}","to":"{{LevelCopy}}"}]}
+             "levels":[{"from":"{{Level}}","to":"{{LevelCopy}}"}],"worlds":[{{Worlds}}]}
             """, host.Given("PublishCampaign"));
 
         await Publish(host);
@@ -317,7 +323,7 @@ public class CommunityTests
         Assert.Equal(200, (await Publish(host)).Status);
         Assert.DoesNotContain(host.Asked, a => a.Method == "FreezeCampaign");
         var given = host.Given("PublishCampaign")!;
-        Same($$"""{"campaignId":"{{Id}}","isPublished":true,"version":"{{given["version"]}}","copies":[],"levels":[]}""", given);
+        Same($$"""{"campaignId":"{{Id}}","isPublished":true,"version":"{{given["version"]}}","copies":[],"levels":[],"worlds":[]}""", given);
     }
 
     [Fact]
@@ -362,7 +368,8 @@ public class CommunityTests
         var host = await GatewayHost.Start();
         host.Answer("GetCampaignSources", $$"""{"refs":[{{refs}}]}""");
         host.AnswerData("CopyForCampaign", $$"""
-            {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"},{"Kind":"Map","From":"{{Map}}","To":"{{MapCopy}}"}],"Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}]}
+            {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"},{"Kind":"Map","From":"{{Map}}","To":"{{MapCopy}}"},{"Kind":"WorldMap","From":"{{World}}","To":"{{WorldCopy}}"}],
+             "Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}],"Worlds":[{{Worlds}}]}
             """);
         host.Answer("CopyCampaign", Mine);
         if (refs == "") return host;
@@ -376,7 +383,10 @@ public class CommunityTests
         return host;
     }
 
-    private const string Refs = $$"""{"kind":"Npc","id":"{{Npc}}"},{"kind":"Map","id":"{{Map}}"}""";
+    private const string Refs = $$"""{"kind":"Npc","id":"{{Npc}}"},{"kind":"Map","id":"{{Map}}"},{"kind":"WorldMap","id":"{{World}}"}""";
+
+    // One with a place on it, and one nothing stands on. Each id of the old is a name here, and stays as it was.
+    private const string Worlds = $$$"""{"from":"{{{World}}}","to":"{{{WorldCopy}}}","layers":{"{{{Layer}}}":"{{{LayerCopy}}}"},"objects":{"{{{Place}}}":"{{{PlaceCopy}}}"}},{"from":"{{{Map}}}","to":"{{{MapCopy}}}","layers":{},"objects":{}}""";
 
     private static Task<(int Status, string Text, JsonElement Body)> Take(GatewayHost host, string? key = Gone)
         => host.Send(HttpMethod.Post, $"/community/campaigns/{Id}/copy", null, key);
@@ -391,8 +401,8 @@ public class CommunityTests
         Assert.Equal(["CopyCampaign", "GetCampaignSources", "CopyForCampaign", "CopyCampaign"], host.Asked.Select(a => a.Method));
         Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","refs":[{{Refs}}]}""", host.Given("CopyForCampaign"));
         Same($$"""
-            {"campaignId":"{{Id}}","key":"{{Gone}}","copies":[{"kind":"Npc","from":"{{Npc}}","to":"{{Copy}}"},{"kind":"Map","from":"{{Map}}","to":"{{MapCopy}}"}],
-             "levels":[{"from":"{{Level}}","to":"{{LevelCopy}}"}]}
+            {"campaignId":"{{Id}}","key":"{{Gone}}","copies":[{"kind":"Npc","from":"{{Npc}}","to":"{{Copy}}"},{"kind":"Map","from":"{{Map}}","to":"{{MapCopy}}"},{"kind":"WorldMap","from":"{{World}}","to":"{{WorldCopy}}"}],
+             "levels":[{"from":"{{Level}}","to":"{{LevelCopy}}"}],"worlds":[{{Worlds}}]}
             """, host.Given("CopyCampaign"));
     }
 
@@ -404,7 +414,7 @@ public class CommunityTests
         Assert.Equal(["GetCampaignSources", "CopyCampaign"], host.Asked.Select(a => a.Method));
         Assert.Equal(200, (await Take(host)).Status);
         Assert.DoesNotContain(host.Asked, a => a.Method == "CopyForCampaign");
-        Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[]}""", host.Given("CopyCampaign"));
+        Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[],"worlds":[]}""", host.Given("CopyCampaign"));
     }
 
     [Fact]
@@ -430,7 +440,7 @@ public class CommunityTests
 
         await using var again = await Taken(Refs);
         var heard = again.Answers["CopyForCampaign"];
-        again.AnswerData("CopyForCampaign", """{"Copies":[],"Levels":[]}""");
+        again.AnswerData("CopyForCampaign", """{"Copies":[],"Levels":[],"Worlds":[]}""");
         var campaign = await Take(again);
         // Not a final word: a client drops its key on one, and the next press would make the workshop's copies anew.
         Assert.Equal((503, "campaign.copy-incomplete"), (campaign.Status, Code(campaign.Body)));
@@ -449,7 +459,7 @@ public class CommunityTests
         Assert.Equal(Copy, body.GetProperty("value").GetProperty("id").GetString());
         // Neither is it asked whether the source is there still, nor are copies made of a version published since.
         Assert.Equal(["CopyCampaign"], host.Asked.Select(a => a.Method));
-        Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[]}""", host.Given("CopyCampaign"));
+        Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[],"worlds":[]}""", host.Given("CopyCampaign"));
     }
 
     // Asked with nothing copied, the campaign service refuses in its own way; the taker is told why the campaign isn't theirs to take.

@@ -24,6 +24,10 @@ public class WorldMapController : BaseController
     [HttpGet("{id:guid}")]
     public Task<IActionResult> Get(Guid id) => World("GetWorldMap", null, ("id", id));
 
+    // What a small picture of the world is painted from.
+    [HttpGet("{id:guid}/overview")]
+    public Task<IActionResult> Overview(Guid id) => World("GetWorldMapOverview", null, ("id", id));
+
     [HttpDelete("{id:guid}")]
     public Task<IActionResult> Delete(Guid id) => World("DeleteWorldMap", null, ("id", id));
 

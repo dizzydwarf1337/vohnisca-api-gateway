@@ -23,7 +23,7 @@ public class WorkshopBuilderRequest : UserRequest<JsonElement?>
         "CreateNpcBestiary", "CreateNpcCharacter", "CopyNpc", "UpdateNpcAction", "UpdateNpcTrait",
         "GetNpcStatBlock", "SaveNpcStatBlock", "PreviewNpcStatBlock", "CrGuide", "DraftNpcByClass", "ListNpcParts", "RollRandomNpc", "SimilarNpc",
         "GetItemOptions", "RollLoot", "ListReadyShops", "GetReadyShop",
-        "CreateWorldMap", "ListWorldMaps", "GetWorldMap", "GetWorldMapChunks", "ApplyWorldMapChanges", "AddWorldMapTiles",
+        "CreateWorldMap", "ListWorldMaps", "GetWorldMap", "GetWorldMapOverview", "GetWorldMapChunks", "ApplyWorldMapChanges", "AddWorldMapTiles",
         "SetWorldMapVisibility", "CopyWorldMap", "DeleteWorldMap", "ListWorldMapVersions", "RestoreWorldMapVersion", "GetWorldMapRevision",
         "ListCommunity", "VoteContent", "PreviewCampaignCopy",
     ];
