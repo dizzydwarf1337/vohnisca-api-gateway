@@ -1655,6 +1655,8 @@
     "pictures": "SceneView.PictureView",
     "revealed": "",
     "rows": "",
+    "seenClearly": "",
+    "seenFaintly": "",
     "source": "SceneSource",
     "startCol": "",
     "startRow": "",
@@ -1738,6 +1740,7 @@
     "maxHp": "",
     "opened": "",
     "pile": "",
+    "rotation": "",
     "threshold": ""
   },
   "SceneView.DecorView": {
@@ -2255,6 +2258,7 @@
     "ofWeapons": "",
     "offered": "SpellSwapRow.Named",
     "pending": "CharacterView.RestDecision",
+    "pool": "",
     "sameLevel": "",
     "sourceId": ""
   },
