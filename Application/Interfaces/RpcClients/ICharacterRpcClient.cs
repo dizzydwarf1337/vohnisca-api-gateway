@@ -372,8 +372,10 @@ public record CreationChoiceRow(
     MessageData? LabelMessage = null, MessageData? HintMessage = null);
 
 // ---- What a rest away from a table lets the character change: a spell, or a weapon's mastery (OfWeapons) ----
+// Pool: two swaps of one can't name the same spell or weapon on one rest.
 public record RestSwapOption(Guid Id, string Name, int Level, string? CatalogKey = null);
-public record RestSwapRow(Guid SourceId, Guid Key, string Label, List<RestSwapOption> Now, List<RestSwapOption> Offered, bool SameLevel = false, bool OfWeapons = false);
+public record RestSwapRow(Guid SourceId, Guid Key, string Label, List<RestSwapOption> Now, List<RestSwapOption> Offered, bool SameLevel = false, bool OfWeapons = false,
+    string? Pool = null);
 
 // ---- Learnable spells (per spellcasting class; Max* of 0 = no limit) ----
 public record LearnableSpellRow(Guid Id, string Name, int Level, string School, string? ImagePath, string? CatalogKey = null);
