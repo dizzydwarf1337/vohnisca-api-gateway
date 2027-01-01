@@ -250,6 +250,7 @@ public class CommunityTests
         await using var host = await GatewayHost.Start();
         const string more = $$$""","contents":{"chapters":["Деревня"]},"canTake":true,"leftOut":[{"kind":"Npc","id":"{{{Npc}}}","name":"Глеб","isMine":true},{"kind":"Map","id":"{{{Map}}}","name":"Чужая карта","isMine":false}]""";
         host.Answer("GetCommunityCampaign", Campaign(Author, more));
+        host.AnswerData("ListUnpublishedOfCampaign", """{"items":[]}""");
         host.AnswerData("GetPeople", $"[{Owner}]");
         Same(Named(Author, "Лира", "p.webp", more), await host.Get($"/community/campaigns/{Id}"));
         Assert.Equal(Id, (string?)host.Given("GetCommunityCampaign")!["campaignId"]);
@@ -262,6 +263,33 @@ public class CommunityTests
         host.Refused["GetCommunityCampaign"] = """{"code":-32003,"message":"No","data":{"errorCode":"campaign.not-found"} }""";
         var refused = await host.Send(HttpMethod.Get, $"/community/campaigns/{Id}");
         Assert.Equal((404, "campaign.not-found"), (refused.Status, Code(refused.Body)));
+    }
+
+    // What the campaign service can't know of is the workshop's to tell: a class's spell list, the map of a world's region.
+    [Fact]
+    public async Task What_stays_out_of_a_copy_is_told_by_both_services()
+    {
+        await using var host = await GatewayHost.Start();
+        const string region = "0199aaaa-0000-7000-8000-000000000001";
+        string Left(params string[] rows) => $$$""","contents":{"chapters":[]},"canTake":false,"leftOut":[{{{string.Join(",", rows)}}}]""";
+        var guard = $$"""{"kind":"Npc","id":"{{Npc}}","name":"Глеб","isMine":true,"isTaken":false}""";
+        var elses = $$"""{"kind":"Map","id":"{{Map}}","name":"Чужая карта","isMine":false,"isTaken":false}""";
+        host.Answer("GetCommunityCampaign", Campaign(Author, Left(guard, elses)));
+        host.AnswerData("GetPeople", $"[{Owner}]");
+        host.AnswerData("ListUnpublishedOfCampaign", $$"""{"items":[{"kind":"Npc","id":"{{Npc}}","name":"Глеб","isTaken":false},{"kind":"WorldMap","id":"{{region}}","name":"Долина","isTaken":true}]}""");
+
+        Same(Named(Author, "Лира", "p.webp", Left(guard, elses, $$"""{"kind":"WorldMap","id":"{{region}}","name":"Долина","isMine":true,"isTaken":true}""")),
+            await host.Get($"/community/campaigns/{Id}"));
+        Same($$"""{"campaignId":"{{Id}}","named":["{{Npc}}"]}""", host.Given("ListUnpublishedOfCampaign"));
+
+        // A taken campaign is not published: the workshop has nothing to say.
+        host.Answer("ListUnpublishedOfCampaign", """{"IsSuccess":false,"Data":null,"Error":"No","StatusCode":409,"ErrorCode":"community.taken-not-published"}""");
+        Same(Named(Author, "Лира", "p.webp", Left(guard, elses)), await host.Get($"/community/campaigns/{Id}"));
+
+        // Never half of the list for the whole of it.
+        host.Answer("ListUnpublishedOfCampaign", """{"IsSuccess":false,"Data":null,"Error":"No","StatusCode":503,"ErrorCode":"common.service-unavailable"}""");
+        var refused = await host.Send(HttpMethod.Get, $"/community/campaigns/{Id}");
+        Assert.Equal((503, "common.service-unavailable"), (refused.Status, Code(refused.Body)));
     }
 
     [Fact]
