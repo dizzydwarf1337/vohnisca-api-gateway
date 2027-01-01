@@ -121,6 +121,9 @@ using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.CopyScenePicture;
+using Application.Commands.User.Session.AddSceneDecor;
+using Application.Commands.User.Session.UpdateSceneDecor;
+using Application.Commands.User.Session.RemoveSceneDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -535,7 +538,7 @@ public class SessionController : BaseController
         return HandleResponse(command);
     }
 
-    // ---- Pictures and lines on the table ----
+    // ---- Pictures, decor and lines on the table ----
 
     // Multipart: "file" or "imageId", x, y, width, height, hidden.
     [HttpPost]
@@ -577,6 +580,28 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}")]
     public Task<IActionResult> RemoveScenePicture(Guid id, Guid pictureId)
         => HandleResponse(new RemoveScenePictureCommand { SessionId = id, PictureId = pictureId });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/decor")]
+    public Task<IActionResult> AddSceneDecor(Guid id, AddSceneDecorCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
+
+    [HttpPut]
+    [Route("sessions/{id:guid}/scene/decor/{decorId:guid}")]
+    public Task<IActionResult> UpdateSceneDecor(Guid id, Guid decorId, UpdateSceneDecorCommand command)
+    {
+        command.SessionId = id;
+        command.DecorId = decorId;
+        return HandleResponse(command);
+    }
+
+    [HttpDelete]
+    [Route("sessions/{id:guid}/scene/decor/{decorId:guid}")]
+    public Task<IActionResult> RemoveSceneDecor(Guid id, Guid decorId)
+        => HandleResponse(new RemoveSceneDecorCommand { SessionId = id, DecorId = decorId });
 
     [HttpGet]
     [Route("sessions/{id:guid}/drawing")]

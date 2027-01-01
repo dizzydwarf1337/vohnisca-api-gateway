@@ -116,6 +116,9 @@ using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.CopyScenePicture;
+using Application.Commands.User.Session.AddSceneDecor;
+using Application.Commands.User.Session.UpdateSceneDecor;
+using Application.Commands.User.Session.RemoveSceneDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -248,6 +251,9 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionSceneData>> UpdateScenePicture(UpdateScenePictureCommand request, string token);
     Task<RpcResult<SessionSceneData>> CopyScenePicture(CopyScenePictureCommand request, string token);
     Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token);
+    Task<RpcResult<SessionSceneData>> AddSceneDecor(AddSceneDecorCommand request, string token);
+    Task<RpcResult<SessionSceneData>> UpdateSceneDecor(UpdateSceneDecorCommand request, string token);
+    Task<RpcResult<SessionSceneData>> RemoveSceneDecor(RemoveSceneDecorCommand request, string token);
     Task<RpcResult<CombatResultData>> TakeCombatAction(TakeCombatActionCommand request, string token);
     Task<RpcResult<SessionSceneData>> MoveSceneToken(MoveSceneTokenCommand request, string token);
     Task<RpcResult<SessionSceneData>> PlaceReturn(PlaceReturnCommand request, string token);
@@ -866,11 +872,17 @@ public record SceneData(
     // The campaign's scene without a map it was made from (only who may change the scene gets it).
     Guid? CardId = null,
     // Its own id, of a scene made at the table (only who may change the scene gets it).
-    Guid? OwnId = null);
+    Guid? OwnId = null,
+    // What decks it out: columns, torches, trees...
+    List<SceneDecorData>? Decor = null);
 
 // Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
 // Rotation: in degrees, clockwise about its middle; Locked: the GM's hand goes past it.
 public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, double Width, double Height, bool Hidden, double Rotation = 0, bool Locked = false);
+
+// Look: what it is, and by it whether it bars the way, covers and sheds light; Size: its longer side in squares; Col, Row: the first
+// square it takes, turned by Rotation (degrees, clockwise); Lit: it sheds light now; Hidden: the players don't get it.
+public record SceneDecorData(Guid Id, string Look, int Col, int Row, int Size, int Rotation, bool Lit, bool Hidden);
 
 // What is drawn on the table. Points: x, y, x, y... in squares, as decimals; Hidden: the players don't get it.
 public record DrawingData(List<StrokeData> Strokes);
