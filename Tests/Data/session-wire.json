@@ -585,6 +585,29 @@
     "kind": "",
     "value": ""
   },
+  "DecorCheck": {
+    "check": "",
+    "dc": "",
+    "failure": "DecorOutcome",
+    "success": "DecorOutcome"
+  },
+  "DecorHarm": {
+    "condition": "",
+    "damage": "",
+    "damageType": "",
+    "dc": "",
+    "halfOnSave": "",
+    "save": "",
+    "withinFeet": ""
+  },
+  "DecorOutcome": {
+    "harm": "DecorHarm",
+    "light": "",
+    "opens": "",
+    "secret": "",
+    "shows": "",
+    "text": ""
+  },
   "DiceRoll": {
     "at": "",
     "characterId": "",
@@ -1607,16 +1630,6 @@
     "operation": "",
     "step": ""
   },
-  "SceneDecor": {
-    "col": "",
-    "hidden": "",
-    "id": "",
-    "lit": "",
-    "look": "",
-    "rotation": "",
-    "row": "",
-    "size": ""
-  },
   "SceneManager.DrawingView": {
     "strokes": "Stroke"
   },
@@ -1632,7 +1645,7 @@
     "cardId": "",
     "carried": "",
     "cols": "",
-    "decor": "SceneDecor",
+    "decor": "SceneView.DecorView",
     "doors": "SceneView.DoorView",
     "fog": "",
     "freePlacement": "",
@@ -1709,6 +1722,7 @@
   },
   "SceneView.ContainedItemView": {
     "catalogKey": "",
+    "guarded": "",
     "instanceId": "",
     "itemId": "",
     "name": "",
@@ -1725,6 +1739,22 @@
     "opened": "",
     "pile": "",
     "threshold": ""
+  },
+  "SceneView.DecorView": {
+    "check": "DecorCheck",
+    "col": "",
+    "contents": "SceneView.ContainedItemView",
+    "hidden": "",
+    "id": "",
+    "lit": "",
+    "look": "",
+    "rotation": "",
+    "row": "",
+    "searched": "",
+    "settled": "",
+    "size": "",
+    "text": "",
+    "tried": ""
   },
   "SceneView.DefensesView": {
     "conditionImmunities": "",
