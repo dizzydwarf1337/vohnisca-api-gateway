@@ -7,6 +7,9 @@
 ### Added
 - Сообщество: `GET community/{content,characters,campaigns}`, голоса `PUT community/.../{id}/vote`, `POST community/{characters,campaigns}/{id}/copy`,
   `PUT characters/{id}/published`, `PUT campaigns/{id}/published`; `isPublished` и `rating` у листа персонажа, `isPublished` у кампании.
+- Персонаж и кампания публикуются версией: `PUT .../{id}/published` с `true` кладёт в сообщество то, что есть сейчас, вместо прежнего;
+  `publishedAt` у обоих, `publishedLevel` у персонажа, `GET characters/{id}?published=true` - версия из сообщества.
+- `isTaken` у персонажа, кампании и вещей мастерской: взятое у другого автора опубликовать нельзя.
 - `GET community/{characters,campaigns}/{id}/copy` - что добавится в мастерскую того, кто возьмёт персонажа или кампанию.
 - `GET community/campaigns/{id}`: создателю `leftOut` - неопубликованное, которое в копию не попадёт, `isMine` отличает своё от чужого.
 - `PUT user/{id}/rating` и `ratings` в `GET user/{id}`, `GET user/get-me` - оценки человека как мастера и как игрока.

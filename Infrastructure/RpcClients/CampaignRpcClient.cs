@@ -78,14 +78,18 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     public Task<RpcResult<CampaignResponse>> GetCampaign(Guid campaignId, string token)
         => Send<CampaignResponse>("GetCampaign", new() { { "campaignId", campaignId } }, token);
 
+    public Task<RpcResult<CampaignResponse>> CopyCampaign(Guid campaignId, string key, CampaignThings things, string token)
+        => Send<CampaignResponse>("CopyCampaign", With(things, ("campaignId", campaignId), ("key", key)), token);
+
+    public Task<RpcResult<JsonElement>> PublishCampaign(Guid campaignId, Guid version, CampaignThings things, string token)
+        => Send<JsonElement>("PublishCampaign", With(things, ("campaignId", campaignId), ("isPublished", true), ("version", version), ("shelf", things.Shelf)), token);
+
     // The names of the pairs are Laravel's, camelCase; a record would go by its own.
-    public Task<RpcResult<CampaignResponse>> CopyCampaign(Guid campaignId, string key, CampaignCopyEntry[] copies, CampaignCopyLevel[] levels, string token)
-        => Send<CampaignResponse>("CopyCampaign", new()
-        {
-            ["campaignId"] = campaignId, ["key"] = key,
-            ["copies"] = copies.Select(c => new { kind = c.Kind, from = c.From, to = c.To }).ToArray(),
-            ["levels"] = levels.Select(l => new { from = l.From, to = l.To }).ToArray(),
-        }, token);
+    private static Dictionary<string, object> With(CampaignThings things, params (string Name, object? Value)[] more) => Named(new()
+    {
+        ["copies"] = (things.Copies ?? []).Select(c => new { kind = c.Kind, from = c.From, to = c.To }).ToArray(),
+        ["levels"] = (things.Levels ?? []).Select(l => new { from = l.From, to = l.To }).ToArray(),
+    }, more);
 
     public Task<RpcResult<CampaignResponse>> UpdateCampaign(Guid campaignId, string title, string? description, string token, string? status = null)
     {

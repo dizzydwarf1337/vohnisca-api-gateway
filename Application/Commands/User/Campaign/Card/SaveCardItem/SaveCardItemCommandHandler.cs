@@ -60,6 +60,7 @@ public class SaveCardItemCommandHandler(ICampaignRpcClient campaign, IWorkshopRp
         // The two forms are one, but for what only a new item or only an old one has.
         var form = JsonSerializer.SerializeToElement(request.Item).Deserialize<CreateWorkshopItemCommand>()!;
         form.FromItemId = seen?.Id;
+        form.IsTaken = seen is null && source.OwnerId is { } author && author != request.UserId;
         var made = await workshop.CreateItem(form, token);
         if (!made.IsSuccess) return ApiResponse<SavedCardItem>.From(made);
         var copyId = made.Data!.Id;

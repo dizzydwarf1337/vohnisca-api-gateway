@@ -11,7 +11,7 @@ public class GetCharacterByIdQueryHandler : IRequestHandler<GetCharacterByIdQuer
 
     public async Task<ApiResponse<CharacterSheetData>> Handle(GetCharacterByIdQuery request, CancellationToken cancellationToken)
     {
-        var result = await _client.GetCharacterById(request.Id, request.Token!);
+        var result = await _client.GetCharacterById(request.Id, request.Token!, request.Published);
         return result.ToApiResponse(x => x, "Error getting character");
     }
 }

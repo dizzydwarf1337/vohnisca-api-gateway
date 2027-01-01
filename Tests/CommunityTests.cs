@@ -36,7 +36,7 @@ public class CommunityTests
             $$$"""{"search":"лира","sort":"name","ownerId":"{{{Author}}}","pagination":{"page":2,"pageSize":20}}""", Page(Hero) },
         { "PUT", $"/community/characters/{Id}/vote", """{"value":0}""", "VoteCharacter", $$"""{"characterId":"{{Id}}","value":0}""", $$"""{"rating":{{Rating}}}""" },
         { "PUT", $"/characters/{Id}/published", """{"isPublished":true}""", "PublishCharacter", $$"""{"characterId":"{{Id}}","isPublished":true}""",
-            """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z"}""" },
+            """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z","publishedLevel":5}""" },
         { "GET", $"/community/characters/{Id}/copy", null, "PreviewCharacterCopy", $$"""{"characterId":"{{Id}}"}""",
             """{"added":[{"kind":"subclass","name":"Круг пепла"},{"kind":"spell","name":"Искра"}],"left":[{"kind":"spell","name":"Чужая искра"}]}""" },
         { "GET", $"/community/campaigns/{Id}/copy", null, "PreviewCampaignCopy", $$"""{"campaignId":"{{Id}}"}""", """{"counts":{"npc":3,"map":1,"item":0,"spell":2,"class":1,"subclass":2,"feature":1}}""" },
@@ -114,6 +114,47 @@ public class CommunityTests
         Same(Rating, sheet.GetProperty("rating"));
         host.AnswerData("GetCharacterById", $$"""{"Id":"{{Id}}","Name":"Лира","Access":"owner","IsPublished":false,"Rating":null}""");
         Assert.Equal(JsonValueKind.Null, (await host.Get($"/characters/{Id}")).GetProperty("rating").ValueKind);
+    }
+
+    [Fact]
+    public async Task A_heros_published_version_is_asked_for_by_name_and_its_owner_is_told_of_it()
+    {
+        await using var host = await GatewayHost.Start();
+        host.AnswerData("GetCharacterById", $$"""{"Id":"{{Id}}","Name":"Лира","TotalLevel":7,"IsPublished":true,"IsTaken":false,"PublishedAt":"2026-12-30T10:00:00Z","PublishedLevel":5}""");
+        var sheet = await host.Get($"/characters/{Id}");
+        Same($$"""{"id":"{{Id}}"}""", host.Given("GetCharacterById"));
+        Assert.Equal((new DateTimeOffset(2026, 12, 30, 10, 0, 0, TimeSpan.Zero), 5), (sheet.GetProperty("publishedAt").GetDateTimeOffset(), sheet.GetProperty("publishedLevel").GetInt32()));
+
+        host.AnswerData("GetCharacterById", $$"""{"Id":"{{Id}}","Name":"Лира","IsTaken":true,"PublishedAt":null,"PublishedLevel":null}""");
+        var taken = await host.Get($"/characters/{Id}?published=true");
+        Same($$"""{"id":"{{Id}}","published":true}""", host.Given("GetCharacterById"));
+        Assert.True(taken.GetProperty("isTaken").GetBoolean());
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null), (taken.GetProperty("publishedAt").ValueKind, taken.GetProperty("publishedLevel").ValueKind));
+    }
+
+    // The button that publishes a thing is not offered for these.
+    [Theory]
+    [InlineData("ListMaps", "/workshop/maps", true)]
+    [InlineData("GetMapById", $"/workshop/maps/{Id}", false)]
+    [InlineData("ListNpcs", "/workshop/npcs", true)]
+    [InlineData("GetNpcById", $"/npcs/{Id}", false)]
+    [InlineData("ListItems", "/workshop/items", true)]
+    [InlineData("GetItemById", $"/workshop/items/{Id}", false)]
+    [InlineData("ListSpells", "/spells", true)]
+    [InlineData("GetSpellById", $"/spells/{Id}", false)]
+    [InlineData("ListClasses", "/workshop/classes", true)]
+    [InlineData("ListSubclasses", "/workshop/subclasses", true)]
+    [InlineData("ListFeats", "/workshop/feats", true)]
+    public async Task What_was_taken_from_another_author_says_so(string method, string path, bool isList)
+    {
+        await using var host = await GatewayHost.Start();
+        foreach (var isTaken in new[] { true, false })
+        {
+            var thing = $$"""{"Id":"{{Id}}","Name":"Глеб","IsTaken":{{(isTaken ? "true" : "false")}}}""";
+            host.AnswerData(method, isList ? $$"""{"Items":[{{thing}}],"Total":1,"Page":1,"PageSize":20,"HasNextPage":false,"PagesCount":1}""" : thing);
+            var said = await host.Get(path);
+            Assert.Equal(isTaken, (isList ? said.GetProperty("items")[0] : said).GetProperty("isTaken").GetBoolean());
+        }
     }
 
     // Left out, a vote would be a vote taken back, and "published" a thing taken away.
@@ -231,10 +272,91 @@ public class CommunityTests
         Same($$"""{"campaignId":"{{Id}}","value":0}""", host.Given("VoteCampaign"));
     }
 
+    // ---- a campaign published ----
+
+    private const string Frozen = """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00.000000Z"}""";
+
+    private static async Task<GatewayHost> Publishing(string refs)
+    {
+        var host = await Taken(refs);
+        host.AnswerData("FreezeCampaign", $$"""
+            {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"}],"Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}],"Shelf":"{{Gone}}"}
+            """);
+        host.Answer("PublishCampaign", Frozen);
+        return host;
+    }
+
+    private static Task<(int Status, string Text, JsonElement Body)> Publish(GatewayHost host) => host.Send(HttpMethod.Put, $"/campaigns/{Id}/published", new { isPublished = true });
+
+    [Fact]
+    public async Task What_a_campaign_stands_on_is_frozen_first_and_then_the_campaign_under_the_same_version()
+    {
+        await using var host = await Publishing(Refs);
+        var (status, text, body) = await Publish(host);
+        Assert.True(status == 200, text);
+        Same(Frozen, body.GetProperty("value"));
+        Assert.Equal(["GetCampaignSources", "FreezeCampaign", "PublishCampaign"], host.Asked.Select(a => a.Method));
+        // The first to hear of the version is who has it cleared away if the rest never comes.
+        var version = (string?)host.Given("GetCampaignSources")!["version"];
+        Assert.True(Guid.TryParse(version, out _));
+        Same($$"""{"campaignId":"{{Id}}","toPublish":true,"version":"{{version}}"}""", host.Given("GetCampaignSources"));
+        Same($$"""{"campaignId":"{{Id}}","version":"{{version}}","refs":[{{Refs}}]}""", host.Given("FreezeCampaign"));
+        Same($$"""
+            {"campaignId":"{{Id}}","isPublished":true,"version":"{{version}}","shelf":"{{Gone}}","copies":[{"kind":"Npc","from":"{{Npc}}","to":"{{Copy}}"}],
+             "levels":[{"from":"{{Level}}","to":"{{LevelCopy}}"}]}
+            """, host.Given("PublishCampaign"));
+
+        await Publish(host);
+        Assert.NotEqual(version, (string?)host.Given("PublishCampaign")!["version"]);
+    }
+
+    [Fact]
+    public async Task A_campaign_of_the_catalogs_things_alone_is_published_without_the_workshop()
+    {
+        await using var host = await Publishing("");
+        Assert.Equal(200, (await Publish(host)).Status);
+        Assert.DoesNotContain(host.Asked, a => a.Method == "FreezeCampaign");
+        var given = host.Given("PublishCampaign")!;
+        Same($$"""{"campaignId":"{{Id}}","isPublished":true,"version":"{{given["version"]}}","copies":[],"levels":[]}""", given);
+    }
+
+    [Fact]
+    public async Task A_refused_step_of_publishing_is_the_answer_and_nothing_is_done_after_it()
+    {
+        await using var host = await Publishing(Refs);
+        host.Refused["PublishCampaign"] = """{"code":-32009,"message":"No","data":{"errorCode":"campaign.copy-incomplete"} }""";
+        var campaign = await Publish(host);
+        Assert.Equal((503, "campaign.copy-incomplete"), (campaign.Status, Code(campaign.Body)));
+
+        host.Asked.Clear();
+        host.Answer("FreezeCampaign", """{"IsSuccess":false,"Data":null,"Error":"Too many","StatusCode":409,"ErrorCode":"library.full"}""");
+        var workshop = await Publish(host);
+        Assert.Equal((409, "library.full"), (workshop.Status, Code(workshop.Body)));
+        Assert.Equal(["GetCampaignSources", "FreezeCampaign"], host.Asked.Select(a => a.Method));
+
+        host.Asked.Clear();
+        host.Refused["GetCampaignSources"] = """{"code":-32009,"message":"No","data":{"errorCode":"community.taken-not-published"} }""";
+        var taken = await Publish(host);
+        Assert.Equal((409, "community.taken-not-published"), (taken.Status, Code(taken.Body)));
+        Assert.Equal(["GetCampaignSources"], host.Asked.Select(a => a.Method));
+    }
+
+    [Fact]
+    public async Task A_campaigns_creator_is_told_when_it_was_published_and_whether_it_was_taken()
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("GetCampaign", Mine.Replace("\"isPublished\":false", "\"isPublished\":true,\"publishedAt\":\"2026-12-30T10:00:00Z\",\"isTaken\":true"));
+        var own = await host.Get($"/campaigns/{Copy}");
+        Assert.Equal(("2026-12-30T10:00:00Z", true), (own.GetProperty("publishedAt").GetString(), own.GetProperty("isTaken").GetBoolean()));
+    }
+
     // ---- a campaign taken ----
 
     private const string Mine = $$"""{"campaign":{"id":"{{Copy}}","title":"Паром","description":null,"createdBy":"{{Author}}","status":"active","createdAt":"2026-12-31T10:00:00Z","updatedAt":"2026-12-31T10:00:00Z","isPublished":false} }""";
 
+    private const string Incomplete = """{"code":-32009,"message":"No","data":{"errorCode":"campaign.copy-incomplete"} }""";
+
+    // Nobody has taken it yet: the campaign service makes the campaign only once the workshop has made the copies.
     private static async Task<GatewayHost> Taken(string refs)
     {
         var host = await GatewayHost.Start();
@@ -243,6 +365,14 @@ public class CommunityTests
             {"Copies":[{"Kind":"Npc","From":"{{Npc}}","To":"{{Copy}}"},{"Kind":"Map","From":"{{Map}}","To":"{{MapCopy}}"}],"Levels":[{"From":"{{Level}}","To":"{{LevelCopy}}"}]}
             """);
         host.Answer("CopyCampaign", Mine);
+        if (refs == "") return host;
+        host.Refused["CopyCampaign"] = Incomplete;
+        var copies = host.Answers["CopyForCampaign"];
+        host.Answers["CopyForCampaign"] = ct =>
+        {
+            host.Refused.TryRemove("CopyCampaign", out _);
+            return copies(ct);
+        };
         return host;
     }
 
@@ -258,7 +388,7 @@ public class CommunityTests
         var (status, text, body) = await Take(host);
         Assert.True(status == 200, text);
         Assert.Equal((Copy, false), (body.GetProperty("value").GetProperty("id").GetString(), body.GetProperty("value").GetProperty("isPublished").GetBoolean()));
-        Assert.Equal(["GetCampaignSources", "CopyForCampaign", "CopyCampaign"], host.Asked.Select(a => a.Method));
+        Assert.Equal(["CopyCampaign", "GetCampaignSources", "CopyForCampaign", "CopyCampaign"], host.Asked.Select(a => a.Method));
         Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","refs":[{{Refs}}]}""", host.Given("CopyForCampaign"));
         Same($$"""
             {"campaignId":"{{Id}}","key":"{{Gone}}","copies":[{"kind":"Npc","from":"{{Npc}}","to":"{{Copy}}"},{"kind":"Map","from":"{{Map}}","to":"{{MapCopy}}"}],
@@ -270,6 +400,8 @@ public class CommunityTests
     public async Task A_campaign_of_the_catalogs_things_alone_asks_nothing_of_the_workshop()
     {
         await using var host = await Taken("");
+        Assert.Equal(200, (await Take(host, null)).Status);
+        Assert.Equal(["GetCampaignSources", "CopyCampaign"], host.Asked.Select(a => a.Method));
         Assert.Equal(200, (await Take(host)).Status);
         Assert.DoesNotContain(host.Asked, a => a.Method == "CopyForCampaign");
         Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[]}""", host.Given("CopyCampaign"));
@@ -294,51 +426,54 @@ public class CommunityTests
         host.Answer("CopyForCampaign", """{"IsSuccess":false,"Data":null,"Error":"Too many","StatusCode":409,"ErrorCode":"library.full"}""");
         var workshop = await Take(host);
         Assert.Equal((409, "library.full"), (workshop.Status, Code(workshop.Body)));
-        Assert.DoesNotContain(host.Asked, a => a.Method == "CopyCampaign");
+        Assert.Equal("CopyForCampaign", host.Asked.Last().Method);
 
         await using var again = await Taken(Refs);
-        again.Refused["CopyCampaign"] = """{"code":-32009,"message":"No","data":{"errorCode":"campaign.copy-incomplete"} }""";
+        var heard = again.Answers["CopyForCampaign"];
+        again.AnswerData("CopyForCampaign", """{"Copies":[],"Levels":[]}""");
         var campaign = await Take(again);
         // Not a final word: a client drops its key on one, and the next press would make the workshop's copies anew.
         Assert.Equal((503, "campaign.copy-incomplete"), (campaign.Status, Code(campaign.Body)));
-        again.Refused.Clear();
+        again.Answers["CopyForCampaign"] = heard;
         Assert.Equal(200, (await Take(again)).Status);
         Assert.Equal([Gone, Gone], again.Asked.Where(a => a.Method == "CopyForCampaign").Select(a => (string?)a.Params["key"]));
     }
 
     [Fact]
-    public async Task A_press_sent_again_has_its_campaign_though_the_source_is_no_longer_to_be_taken()
+    public async Task A_press_sent_again_has_its_campaign_whatever_became_of_the_source()
     {
         await using var host = await Taken(Refs);
-        host.Refused["GetCampaignSources"] = """{"code":-32003,"message":"No","data":{"errorCode":"community.not-published"} }""";
+        host.Refused.Clear();
         var (status, text, body) = await Take(host);
         Assert.True(status == 200, text);
         Assert.Equal(Copy, body.GetProperty("value").GetProperty("id").GetString());
-        Assert.Equal(["GetCampaignSources", "CopyCampaign"], host.Asked.Select(a => a.Method));
+        // Neither is it asked whether the source is there still, nor are copies made of a version published since.
+        Assert.Equal(["CopyCampaign"], host.Asked.Select(a => a.Method));
         Same($$"""{"campaignId":"{{Id}}","key":"{{Gone}}","copies":[],"levels":[]}""", host.Given("CopyCampaign"));
     }
 
     // Asked with nothing copied, the campaign service refuses in its own way; the taker is told why the campaign isn't theirs to take.
     [Theory]
-    [InlineData(Gone, new[] { "GetCampaignSources", "CopyCampaign" })]
+    [InlineData(Gone, new[] { "CopyCampaign", "GetCampaignSources" })]
     [InlineData(null, new[] { "GetCampaignSources" })]
     public async Task A_campaign_not_to_be_taken_and_not_taken_yet_is_refused_as_it_was(string? key, string[] asked)
     {
         await using var host = await Taken(Refs);
         host.Refused["GetCampaignSources"] = """{"code":-32002,"message":"No","data":{"errorCode":"campaign.members-cannot-take"} }""";
-        host.Refused["CopyCampaign"] = """{"code":-32009,"message":"No","data":{"errorCode":"campaign.copy-incomplete"} }""";
         var members = await Take(host, key);
         Assert.Equal((403, "campaign.members-cannot-take"), (members.Status, Code(members.Body)));
         Assert.Equal(asked, host.Asked.Select(a => a.Method));
     }
 
     // Not a refusal: the client keeps its key and repeats the whole of it.
-    [Fact]
-    public async Task A_campaign_service_that_failed_is_not_asked_for_a_finished_copy()
+    [Theory]
+    [InlineData("CopyCampaign", new[] { "CopyCampaign" })]
+    [InlineData("GetCampaignSources", new[] { "CopyCampaign", "GetCampaignSources" })]
+    public async Task Nothing_is_done_after_a_step_that_failed(string step, string[] asked)
     {
         await using var host = await Taken(Refs);
-        host.Refused["GetCampaignSources"] = """{"code":-32603,"message":"Internal error"}""";
+        host.Refused[step] = """{"code":-32603,"message":"Internal error"}""";
         Assert.Equal(500, (await Take(host)).Status);
-        Assert.Equal(["GetCampaignSources"], host.Asked.Select(a => a.Method));
+        Assert.Equal(asked, host.Asked.Select(a => a.Method));
     }
 }
