@@ -37,6 +37,9 @@ public class CommunityTests
         { "PUT", $"/community/characters/{Id}/vote", """{"value":0}""", "VoteCharacter", $$"""{"characterId":"{{Id}}","value":0}""", $$"""{"rating":{{Rating}}}""" },
         { "PUT", $"/characters/{Id}/published", """{"isPublished":true}""", "PublishCharacter", $$"""{"characterId":"{{Id}}","isPublished":true}""",
             """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z"}""" },
+        { "GET", $"/community/characters/{Id}/copy", null, "PreviewCharacterCopy", $$"""{"characterId":"{{Id}}"}""",
+            """{"added":[{"kind":"subclass","name":"Круг пепла"},{"kind":"spell","name":"Искра"}],"left":[{"kind":"spell","name":"Чужая искра"}]}""" },
+        { "GET", $"/community/campaigns/{Id}/copy", null, "PreviewCampaignCopy", $$"""{"campaignId":"{{Id}}"}""", """{"counts":{"npc":3,"map":1,"item":0,"spell":2,"class":1,"subclass":2,"feature":1}}""" },
     };
 
     [Theory, MemberData(nameof(Passed))]
@@ -84,6 +87,21 @@ public class CommunityTests
         await host.Send(HttpMethod.Post, $"/community/characters/{Id}/copy");
         Assert.True(Guid.TryParse((string?)host.Given("CopyCharacter")!["key"], out _));
         Assert.NotEqual(Npc, (string?)host.Given("CopyCharacter")!["key"]);
+    }
+
+    // 503 is no final word: the client keeps the key of its press and repeats the same copy.
+    [Theory]
+    [InlineData("GET", "/community/characters", "PreviewCharacterCopy", 503, "common.service-unavailable")]
+    [InlineData("POST", "/community/characters", "CopyCharacter", 503, "common.service-unavailable")]
+    [InlineData("GET", "/community/characters", "PreviewCharacterCopy", 404, "community.not-published")]
+    [InlineData("GET", "/community/campaigns", "PreviewCampaignCopy", 503, "common.service-unavailable")]
+    [InlineData("GET", "/community/campaigns", "PreviewCampaignCopy", 403, "campaign.members-cannot-take")]
+    public async Task What_a_copy_brings_and_the_copy_are_refused_as_the_service_refuses(string verb, string path, string method, int status, string code)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer(method, $$"""{"IsSuccess":false,"Data":null,"Error":"No","StatusCode":{{status}},"ErrorCode":"{{code}}"}""");
+        var refused = await host.Send(new HttpMethod(verb), $"{path}/{Id}/copy", null, Npc);
+        Assert.Equal((status, code), (refused.Status, Code(refused.Body)));
     }
 
     [Fact]
@@ -183,14 +201,14 @@ public class CommunityTests
     public async Task A_campaigns_page_is_the_services_with_its_author_named()
     {
         await using var host = await GatewayHost.Start();
-        const string more = $$$""","contents":{"chapters":["Деревня"]},"canTake":true,"privateSources":[{"kind":"Npc","id":"{{{Npc}}}","name":"Глеб"}],"leftOut":[{"kind":"Map","id":"{{{Map}}}","name":"Чужая карта"}]""";
+        const string more = $$$""","contents":{"chapters":["Деревня"]},"canTake":true,"leftOut":[{"kind":"Npc","id":"{{{Npc}}}","name":"Глеб","isMine":true},{"kind":"Map","id":"{{{Map}}}","name":"Чужая карта","isMine":false}]""";
         host.Answer("GetCommunityCampaign", Campaign(Author, more));
         host.AnswerData("GetPeople", $"[{Owner}]");
         Same(Named(Author, "Лира", "p.webp", more), await host.Get($"/community/campaigns/{Id}"));
         Assert.Equal(Id, (string?)host.Given("GetCommunityCampaign")!["campaignId"]);
 
-        // Not its creator: what goes along and what stays behind is not told.
-        const string closed = ""","contents":null,"canTake":false,"privateSources":null,"leftOut":null""";
+        // Not its creator: what stays behind is not told.
+        const string closed = ""","contents":null,"canTake":false,"leftOut":null""";
         host.Answer("GetCommunityCampaign", Campaign(Author, closed));
         Same(Named(Author, "Лира", "p.webp", closed), await host.Get($"/community/campaigns/{Id}"));
 
