@@ -49,6 +49,9 @@ public static class HistoryKinds
     public const string PollOpened = "poll-opened";
     public const string CheckRolled = "check-rolled";
     public const string MasterEntry = "master-entry";
+    public const string MapLandOpened = "map-land-opened";
+    public const string MapMarkerOpened = "map-marker-opened";
+    public const string PartyArrived = "party-arrived";
 
     public static readonly string[] All =
     [
@@ -61,6 +64,7 @@ public static class HistoryKinds
         ChapterOpened, QuestOpened, QuestDone, QuestFailed, QuestDeclined,
         NpcDied, NpcRevived, GameScheduled, GameMoved, GameCancelled,
         MemberJoined, NpcTalked, ThreadStarted, PollOpened, CheckRolled, MasterEntry,
+        MapLandOpened, MapMarkerOpened, PartyArrived,
     ];
 
     public static bool IsKnown(string? kind) => kind is null || All.Contains(kind);
