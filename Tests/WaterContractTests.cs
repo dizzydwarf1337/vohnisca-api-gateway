@@ -13,7 +13,8 @@ public class WaterContractTests
          "Tokens":[{"Id":"22222222-2222-4222-8222-222222222222","Name":"Ape 2","CatalogKey":"npc.ape","NameNumber":2,"Submerged":true,"AirSeconds":180,
            "Movement":{"IgnoresDifficultTerrain":false,"Swims":true}},
           {"Id":"11111111-1111-4111-8111-111111111111","Name":"Box","Container":{"Opened":false,"Pile":false,"Look":"barrel","Rotation":90}}],
-         "Doors":[{"Id":"22222222-2222-4222-8222-222222222222","Kind":"secret","Hidden":true}]}}
+         "Doors":[{"Id":"22222222-2222-4222-8222-222222222222","Kind":"secret","Hidden":true}],
+         "SeenFaintly":[3,4],"SeenClearly":[1]}}
         """;
 
     [Fact]
@@ -37,6 +38,7 @@ public class WaterContractTests
         Assert.Equal(("barrel", 90), (barrel.GetProperty("look").GetString(), barrel.GetProperty("rotation").GetInt32()));
         var door = scene.GetProperty("doors")[0];
         Assert.Equal(("secret", true), (door.GetProperty("kind").GetString(), door.GetProperty("hidden").GetBoolean()));
+        Assert.Equal(("[3,4]", "[1]"), (scene.GetProperty("seenFaintly").GetRawText(), scene.GetProperty("seenClearly").GetRawText()));
     }
 
     // A service of before sends none of it: nothing is under the water, and a container is a chest.

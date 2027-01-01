@@ -881,7 +881,11 @@ public record SceneData(
     // Its own id, of a scene made at the table (only who may change the scene gets it).
     Guid? OwnId = null,
     // What decks it out: columns, torches, trees...
-    List<SceneDecorData>? Decor = null);
+    List<SceneDecorData>? Decor = null,
+    // A player's, in a scene that isn't lit by itself: the squares their characters make out with no light there, as in Dim Light and
+    // without colours (Darkvision, Blindsight), and as by day (Truesight, Devil's Sight).
+    List<int>? SeenFaintly = null,
+    List<int>? SeenClearly = null);
 
 // Its place and size in squares, as decimals (it may lie beyond the map's edge); Hidden: the players don't get it.
 // Rotation: in degrees, clockwise about its middle; Locked: the GM's hand goes past it.
