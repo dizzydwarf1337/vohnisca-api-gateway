@@ -12,6 +12,14 @@ public class SetPlayerParticipationCommand : UserRequest<bool>
     public bool IsPlayer { get; init; }
 }
 
+// Whether the master may put the player's character on the table without them: the campaign service lets only its player say so.
+public class SetMasterMayPlayCommand : UserRequest<CampaignCharacterData>
+{
+    public Guid CampaignId { get; init; }
+    public Guid CharacterId { get; init; }
+    public bool Allowed { get; init; }
+}
+
 public class JoinCampaignCommand : UserRequest<CharacterCampaignMembership>
 {
     public Guid CampaignId { get; init; }
@@ -22,11 +30,16 @@ public class JoinCampaignCommand : UserRequest<CharacterCampaignMembership>
 
 public class PlayerParticipationHandlers(ICampaignRpcClient campaigns, ICharacterRpcClient characters) :
     IRequestHandler<SetPlayerParticipationCommand, ApiResponse<bool>>,
+    IRequestHandler<SetMasterMayPlayCommand, ApiResponse<CampaignCharacterData>>,
     IRequestHandler<JoinCampaignCommand, ApiResponse<CharacterCampaignMembership>>
 {
     public async Task<ApiResponse<bool>> Handle(SetPlayerParticipationCommand request, CancellationToken ct)
         => (await campaigns.SetPlayerParticipation(request.CampaignId, request.IsPlayer, request.Token))
             .ToApiResponse(_ => true, "Could not update player participation");
+
+    public async Task<ApiResponse<CampaignCharacterData>> Handle(SetMasterMayPlayCommand request, CancellationToken ct)
+        => (await campaigns.SetMasterMayPlay(request.CampaignId, request.CharacterId, request.Allowed, request.Token))
+            .ToApiResponse(x => x.Character, "Could not update whether the master may play the character");
 
     public async Task<ApiResponse<CharacterCampaignMembership>> Handle(JoinCampaignCommand request, CancellationToken ct)
     {

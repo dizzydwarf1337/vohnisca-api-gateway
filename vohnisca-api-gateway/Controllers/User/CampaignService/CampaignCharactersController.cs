@@ -53,6 +53,7 @@ public class CampaignCharactersController : BaseController
     public Task<IActionResult> GrantLevelUp(Guid id, Guid characterId) => Act(id, characterId, CampaignCharacterAction.GrantLevelUp);
 
     public record Participation(bool? IsPlayer);
+    public record MasterMayPlay(bool? Allowed);
     public record MembershipOperation(Guid OperationId, int? ExpectedEpoch, Guid? SourceRequestId = null);
 
     [HttpPut("{id:guid}/player-participation")]
@@ -60,6 +61,12 @@ public class CampaignCharactersController : BaseController
         => id == Guid.Empty || body?.IsPlayer is not bool enabled
             ? BadRequest()
             : await HandleResponse(new SetPlayerParticipationCommand { CampaignId = id, IsPlayer = enabled });
+
+    [HttpPut("{id:guid}/characters/{characterId:guid}/master-may-play")]
+    public async Task<IActionResult> LetMasterPlay(Guid id, Guid characterId, [FromBody] MasterMayPlay body)
+        => id == Guid.Empty || characterId == Guid.Empty || body?.Allowed is not bool allowed
+            ? BadRequest()
+            : await HandleResponse(new SetMasterMayPlayCommand { CampaignId = id, CharacterId = characterId, Allowed = allowed });
 
     [HttpPost("{id:guid}/characters/{characterId:guid}/join-request")]
     public async Task<IActionResult> Join(Guid id, Guid characterId, [FromBody] MembershipOperation body)

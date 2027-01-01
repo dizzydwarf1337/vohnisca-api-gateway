@@ -25,6 +25,7 @@ public class WorkshopBuilderRequest : UserRequest<JsonElement?>
         "GetItemOptions", "RollLoot", "ListReadyShops", "GetReadyShop",
         "CreateWorldMap", "ListWorldMaps", "GetWorldMap", "GetWorldMapChunks", "ApplyWorldMapChanges", "AddWorldMapTiles",
         "SetWorldMapVisibility", "CopyWorldMap", "DeleteWorldMap", "ListWorldMapVersions", "RestoreWorldMapVersion", "GetWorldMapRevision",
+        "ListCommunity", "VoteContent", "PreviewCampaignCopy",
     ];
 }
 

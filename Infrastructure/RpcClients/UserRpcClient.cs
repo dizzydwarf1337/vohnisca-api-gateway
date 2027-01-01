@@ -1,3 +1,4 @@
+using Application.Commands.User.User.RateUser;
 using Application.Commands.User.User.Schedule;
 using Application.Core.Requests;
 using Application.Core.Responses;
@@ -81,6 +82,12 @@ public class UserRpcClient : DotnetRpcClient, IUserRpcClient
 
     public Task<RpcResult<UserStats>> GetUserStats(GetUserStats request, string token)
         => SendData<UserStats>("GetUserStats", request, token);
+
+    public Task<RpcResult<RatedUser>> RateUser(RateUser request, string token)
+        => SendData<RatedUser>("RateUser", new { UserId = request.Id, request.Role, request.Value }, token);
+
+    public Task<RpcResult<OwnerRef[]>> GetPeople(IReadOnlyCollection<Guid> ids, string token)
+        => SendData<OwnerRef[]>("GetPeople", new { Ids = ids }, token);
 
     public Task<RpcResult<BlockedUser[]>> GetBlockedUsers(GetBlockedUsers request, string token)
         => SendData<BlockedUser[]>("GetBlockedUsers", null, token);

@@ -5,6 +5,11 @@
 
 ## [Unreleased]
 ### Added
+- Сообщество: `GET community/{content,characters,campaigns}`, голоса `PUT community/.../{id}/vote`, `POST community/{characters,campaigns}/{id}/copy`,
+  `PUT characters/{id}/published`, `PUT campaigns/{id}/published`; `isPublished` и `rating` у листа персонажа, `isPublished` у кампании.
+- `GET community/{characters,campaigns}/{id}/copy` - что добавится в мастерскую того, кто возьмёт персонажа или кампанию.
+- `GET community/campaigns/{id}`: создателю `leftOut` - неопубликованное, которое в копию не попадёт, `isMine` отличает своё от чужого.
+- `PUT user/{id}/rating` и `ratings` в `GET user/{id}`, `GET user/get-me` - оценки человека как мастера и как игрока.
 - `DELETE workshop/images/{id}` и `PUT workshop/images/{id}/name` - удалить и переименовать своё изображение.
 - `?locale=ru` у `GET workshop/images` - русские подписи (`label`, `labels`) и поиск по-русски.
 - `GET schedule/games?from=&to=` - игры всех кампаний человека для общего расписания.
@@ -89,6 +94,7 @@
   (языки, чувства, дыхание под водой, постоянные особенности), у выбора стороны стены — `side`.
 
 ### Changed
+- Отказ campaign-service в токене приходит как 401, а не 500: сайт обновляет истёкший токен только по 401.
 - `?locale=ru` переводит описание переименованной карточки (`refData.description`), мастерская не ответила - остаётся английское.
 - Каталог правил (`races`, `classes`, `backgrounds`, `features`, `items`, `spells` — списки и
   карточки) читается из workshop service; маршруты и ответы прежние. `spells/{id}/info` и

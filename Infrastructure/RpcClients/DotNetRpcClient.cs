@@ -1,7 +1,9 @@
 using System.Reflection;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Application.Core.Mediatr.Requests.UserRequest;
 using Application.Interfaces.RpcClients;
+using Newtonsoft.Json.Linq;
 
 namespace Infrastructure.RpcClients;
 
@@ -37,6 +39,25 @@ public abstract class DotnetRpcClient : BaseRpcClient
             return RpcResult<T>.Failure(result.Error, ToHttpStatus(result));
         return RpcResult<T>.Success(result.Data.Data);
     }
+
+    // The same with the answer as it came: PascalCase of the service, camelCase of the browser.
+    protected async Task<RpcResult<JsonElement>> SendWhole(string method, Dictionary<string, object> parameters, string token)
+    {
+        var result = await SendRpcRequest<RpcDataResponse<JToken>>(method, parameters, token: token);
+        if (!result.IsSuccess || result.Data is null)
+            return RpcResult<JsonElement>.Failure(result.Error, ToHttpStatus(result));
+        var data = Camel(result.Data.Data ?? JValue.CreateNull());
+        using var document = JsonDocument.Parse(data.ToString(Newtonsoft.Json.Formatting.None));
+        return RpcResult<JsonElement>.Success(document.RootElement.Clone());
+    }
+
+    private static JToken Camel(JToken token) => token switch
+    {
+        JObject o => new JObject(o.Properties().Select(p =>
+            new JProperty(p.Name.Length > 0 ? char.ToLowerInvariant(p.Name[0]) + p.Name[1..] : p.Name, Camel(p.Value)))),
+        JArray a => new JArray(a.Select(Camel)),
+        _ => token,
+    };
 
     // The services report domain errors with the LanguageExt error code, which is 0 for a
     // plain Error.New("..."), and transport errors with JSON-RPC codes (negative). Neither

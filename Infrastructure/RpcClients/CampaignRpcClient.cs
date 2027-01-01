@@ -54,6 +54,8 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     private static int ToHttpStatus<T>(RpcResult<T> refused) => refused.StatusCode switch
     {
         _ when IsNotFound(refused) => 404,
+        // The token has run out or is not one to believe. The site renews it on 401 and on nothing else.
+        -32000 => 401,
         -32001 => 409,
         -32002 => 403,
         -32009 => 409,
@@ -75,6 +77,15 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     public Task<RpcResult<CampaignResponse>> GetCampaign(Guid campaignId, string token)
         => Send<CampaignResponse>("GetCampaign", new() { { "campaignId", campaignId } }, token);
+
+    // The names of the pairs are Laravel's, camelCase; a record would go by its own.
+    public Task<RpcResult<CampaignResponse>> CopyCampaign(Guid campaignId, string key, CampaignCopyEntry[] copies, CampaignCopyLevel[] levels, string token)
+        => Send<CampaignResponse>("CopyCampaign", new()
+        {
+            ["campaignId"] = campaignId, ["key"] = key,
+            ["copies"] = copies.Select(c => new { kind = c.Kind, from = c.From, to = c.To }).ToArray(),
+            ["levels"] = levels.Select(l => new { from = l.From, to = l.To }).ToArray(),
+        }, token);
 
     public Task<RpcResult<CampaignResponse>> UpdateCampaign(Guid campaignId, string title, string? description, string token, string? status = null)
     {
@@ -570,6 +581,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
 
     public Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token)
         => Send<DefaultRpcResponse>("SetPlayerParticipation", new() { ["campaignId"] = campaignId, ["isPlayer"] = isPlayer }, token);
+
+    public Task<RpcResult<CampaignCharacterResponse>> SetMasterMayPlay(Guid campaignId, Guid characterId, bool allowed, string token)
+        => Send<CampaignCharacterResponse>("SetMasterMayPlay", new() { ["campaignId"] = campaignId, ["characterId"] = characterId, ["allowed"] = allowed }, token);
 
     public Task<RpcResult<CampaignCharacterResponse>> CampaignCharacterAction(string method, Guid campaignId, Guid characterId, string token,
         Guid? operationId, int? expectedEpoch, Guid? sourceRequestId)

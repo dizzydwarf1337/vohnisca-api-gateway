@@ -120,6 +120,7 @@ using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
+using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -128,6 +129,7 @@ using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
 using Application.Commands.User.Session.RemoveSessionPlayer;
+using Application.Commands.User.Session.PlaceHero;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -198,6 +200,15 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/players/{characterId:guid}")]
     public Task<IActionResult> RemoveSessionPlayer(Guid id, Guid characterId)
         => HandleResponse(new RemoveSessionPlayerCommand { SessionId = id, CharacterId = characterId });
+
+    // Taken off again as any other: DELETE sessions/{id}/players/{characterId}.
+    [HttpPost]
+    [Route("sessions/{id:guid}/heroes")]
+    public Task<IActionResult> PlaceHero(Guid id, PlaceHeroCommand command)
+    {
+        command.SessionId = id;
+        return HandleResponse(command);
+    }
 
     [HttpPost]
     [Route("sessions/{id:guid}/ready")]
@@ -556,6 +567,11 @@ public class SessionController : BaseController
         command.PictureId = pictureId;
         return HandleResponse(command);
     }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}/copy")]
+    public Task<IActionResult> CopyScenePicture(Guid id, Guid pictureId)
+        => HandleResponse(new CopyScenePictureCommand { SessionId = id, PictureId = pictureId });
 
     [HttpDelete]
     [Route("sessions/{id:guid}/scene/pictures/{pictureId:guid}")]

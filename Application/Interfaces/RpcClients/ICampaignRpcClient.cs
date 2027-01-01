@@ -11,6 +11,8 @@ public interface ICampaignRpcClient
 {
     Task<RpcResult<CampaignResponse>> CreateCampaign(string title, string? description, string token, string? stashTitle = null);
     Task<RpcResult<CampaignResponse>> GetCampaign(Guid campaignId, string token);
+    // copies, levels: the new ids of what the source's cards stand on (the workshop's CopyForCampaign).
+    Task<RpcResult<CampaignResponse>> CopyCampaign(Guid campaignId, string key, CampaignCopyEntry[] copies, CampaignCopyLevel[] levels, string token);
     Task<RpcResult<CampaignResponse>> UpdateCampaign(Guid campaignId, string title, string? description, string token, string? status = null);
     Task<RpcResult<DefaultRpcResponse>> DeleteCampaign(Guid campaignId, string token);
     Task<RpcResult<PaginationResponse<CampaignData>>> ListMyCampaigns(PaginationSpecification pagination, SortingSpecification sorting, IFilterSpecification filters, string token);
@@ -21,6 +23,7 @@ public interface ICampaignRpcClient
     Task<RpcResult<InvitationPreviewResponse>> PreviewInvitation(string key);
     Task<RpcResult<DefaultRpcResponse>> RequirePlayerParticipation(Guid campaignId, string token);
     Task<RpcResult<DefaultRpcResponse>> SetPlayerParticipation(Guid campaignId, bool isPlayer, string token);
+    Task<RpcResult<CampaignCharacterResponse>> SetMasterMayPlay(Guid campaignId, Guid characterId, bool allowed, string token);
     Task<RpcResult<MembersResponse>> ListMembers(Guid campaignId, string token);
 
     Task<RpcResult<ChapterResponse>> CreateChapter(Guid campaignId, Guid? parentId, string title, string? content, string? contentFormat, string token);
@@ -199,6 +202,8 @@ public interface ICampaignRpcClient
 }
 
 public record CampaignResponse(CampaignData Campaign);
+public record CampaignCopyEntry(string Kind, Guid From, Guid To);
+public record CampaignCopyLevel(Guid From, Guid To);
 public record CampaignsResponse(List<CampaignData> Campaigns);
 public record MembersResponse(List<MemberData> Members);
 public record ChapterResponse(ChapterData Chapter);
@@ -230,7 +235,9 @@ public record CampaignCharacterData(string CampaignId, string CharacterId, strin
     // P-06: its experience as character-service last told it, what its current level needs and its next (null at the
     // highest), and what gave the standing grant ("milestone" / "experience").
     int Experience = 0, int? NextLevelExperience = null, string? GrantSource = null, int? LevelExperience = null,
-    int Epoch = 0, Guid? SourceRequestId = null);
+    int Epoch = 0, Guid? SourceRequestId = null,
+    // Its player lets the GM put it on the table without them.
+    bool MasterMayPlay = false);
 // Kind "award" / "correction" / "baseline"; a target's Status pending / applied / refused, Change what it really moved.
 public record ExperienceAwardResponse(ExperienceAwardData Award);
 public record ExperienceAwardsResponse(List<ExperienceAwardData> Awards);
@@ -266,7 +273,9 @@ public record CampaignData(
     // What the campaign's next session opens with (I-12, F-02).
     SessionSettingsData? SessionSettings = null,
     // Whoever asks to join is let in at once.
-    bool AutoAdmit = false);
+    bool AutoAdmit = false,
+    // Shown to the community; null to whoever is not its creator.
+    bool? IsPublished = null);
 
 public record SessionSettingsData(bool CarryingAffectsMovement = true, bool RequireSpellComponents = false,
     bool HeroicOnFailure = false, bool ManySlotsATurn = false);

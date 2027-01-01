@@ -1788,6 +1788,8 @@
     "hidden": "",
     "id": "",
     "imageUrl": "",
+    "locked": "",
+    "rotation": "",
     "width": "",
     "x": "",
     "y": ""
@@ -2122,6 +2124,7 @@
     "fearOf": "",
     "member": "SessionView.MemberView",
     "needs": "SessionView.NeedsView",
+    "placedByGm": "",
     "ready": "",
     "spareInspiration": "",
     "userId": "",

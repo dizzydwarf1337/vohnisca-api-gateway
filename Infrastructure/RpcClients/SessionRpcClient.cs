@@ -115,6 +115,7 @@ using Application.Commands.User.Session.RemoveSceneArea;
 using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
+using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -123,6 +124,7 @@ using Application.Commands.User.Session.EndSession;
 using Application.Commands.User.Session.JoinSession;
 using Application.Commands.User.Session.LeaveSession;
 using Application.Commands.User.Session.RemoveSessionPlayer;
+using Application.Commands.User.Session.PlaceHero;
 using Application.Commands.User.Session.OpenSession;
 using Application.Commands.User.Session.SetSessionReady;
 using Application.Commands.User.Session.StartSession;
@@ -173,6 +175,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionData>> RemoveSessionPlayer(RemoveSessionPlayerCommand request, string token)
         => SendData<SessionData>("RemoveSessionPlayer", request, token);
+
+    public Task<RpcResult<SessionData>> PlaceHero(PlaceHeroCommand request, string token)
+        => SendData<SessionData>("PlaceHero", request, token);
 
     public Task<RpcResult<SessionData>> SetSessionReady(SetSessionReadyCommand request, string token)
         => SendData<SessionData>("SetSessionReady", request, token);
@@ -294,6 +299,9 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> UpdateScenePicture(UpdateScenePictureCommand request, string token)
         => SendData<SessionSceneData>("UpdateScenePicture", request, token);
+
+    public Task<RpcResult<SessionSceneData>> CopyScenePicture(CopyScenePictureCommand request, string token)
+        => SendData<SessionSceneData>("CopyScenePicture", request, token);
 
     public Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token)
         => SendData<SessionSceneData>("RemoveScenePicture", request, token);

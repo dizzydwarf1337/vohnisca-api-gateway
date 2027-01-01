@@ -19,7 +19,7 @@
 ## Verification
 - Сборка: `dotnet build vohnisca-api-gateway/vohnisca-api-gateway.sln`
 - Тесты: `dotnet test Tests/Tests.csproj` из корня репозитория. «Зелёно» = чистая сборка и тесты; CI
-  (`.github/workflows/ci.yml`) гоняет то и другое на каждый PR и пуш в `main`.
+  нет, прогонять то и другое самому перед мержем.
 - Меняя контракт с сервисом (DTO, `*RpcClient`), прогнать тесты и сборку того сервиса
   (`dotnet test` в character-service и workshop-service) и `npm test && npm run build` во фронте:
   их тесты ловят, что сломалось по ту сторону.
@@ -80,6 +80,8 @@
   не меняется), `PUT|DELETE /user/{id}/block`. Там же то, что хранит auth: `PUT /user/password` (в ответе новые токены),
   `PUT /user/email` (адрес сменится по ссылке из письма), `POST /user/delete`; все три спрашивают пароль. Неверный пароль - 403:
   401 клиент понимает как просроченный токен. Слишком много неверных паролей или писем - 429. `?locale=` у `POST /public/auth/sign-up` и `PUT /user/email` - язык письма.
+- `PUT /user/{id}/rating` `{role: "gm"|"player", value: 1|-1|0}` - оценить человека, с которым играл; `ratings` приходят в `GET /user/{id}` и
+  `/user/get-me` (роль закрытого профиля - `null`).
 - `NotificationsController`: `GET /notifications?page=&pageSize=`, `PUT /notifications/{id}/read`, `PUT /notifications/read-all`;
   виды и письма: `GET|PUT /notifications/settings`, `POST /notifications/unsubscribe` (по ключу из письма, без входа).
 - `ChatsController`: `GET /chats`, `PUT /chats/with/{userId}` (открыть чат, повтор безопасен), `GET /chats/{id}/messages?before=&take=`,
@@ -95,12 +97,32 @@
   `Idempotency-Key` её не удваивает.
 - `CalendarController`: `GET /public/calendar/{key}.ics` — подписка для Google/Apple/Outlook, без токена, ответ не в конверте.
 
+## Сообщество
+
+- `CommunityController` (`/community`): опубликованное людьми, каждое в своём сервисе. `GET content?kind=` (мастерская, `ListCommunity`),
+  `GET characters`, `GET campaigns[/{id}]` - у всех `search`, `sort=top|new|name`, `ownerId`, `page`, `pageSize`; голос `PUT .../{id}/vote`
+  `{value}`; взять себе - `POST characters|campaigns/{id}/copy` (`Idempotency-Key`). Тела и ответы - слова сервисов, проходят как есть.
+- Что добавится в мастерскую взявшего, говорит `GET` того же адреса, ничего не делая: у персонажа - `PreviewCharacterCopy`,
+  `{added,left}` из `{kind,name}`, у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
+- Публикуют своими маршрутами: `PUT /characters/{id}/published`, `PUT /campaigns/{id}/published` `{isPublished}`, в мастерской - `visibility`.
+- `value` и `isPublished` в теле обязательны (`JsonRequired`, 400): пропущенные, они сняли бы голос или публикацию.
+- Имена авторов кампаний даёт user-service одним `GetPeople` на страницу (`CommunityCampaignsHandler`); удалённый автор - пустое имя.
+- `GET /community/campaigns/{id}` создателю, и до публикации, говорит ещё `leftOut` - что не опубликовано и в копию не попадёт, своё и чужое,
+  строки `{kind,id,name,isMine}`; остальным - `null`.
+- Копия кампании (`CopyCampaignCommandHandler`): `GetCampaignSources` → `CopyForCampaign` мастерской → `CopyCampaign`, ключ один на все шаги.
+  Повтор с тем же ключом доделывает ту же копию; с новым мастерская делает второй набор, а первый остаётся у взявшего - его никто не убирает.
+  Поэтому `campaign.copy-incomplete` (кампании ещё не знают о правке в мастерской) отдаётся как 503: клиент держит ключ и повторяет.
+  Отказ `GetCampaignSources` на запрос с `Idempotency-Key` - ещё не ответ: сначала один `CopyCampaign` с пустыми списками, готовая копия отдаётся,
+  даже если исходную кампанию уже сняли с публикации; нет её - исходный отказ.
+
 ## Кампании: карточки и виды
 
 - Карточки: `CampaignCardController` — `GET /campaigns/{id}/cards?kind=&chapterId=` (без `paged` список приходит целиком; нет параметра — вся кампания,
   `chapterId=` — только кампанийные, с id — одна глава), `GET|PUT /campaign-cards/{id}`, видимость, доступ,
   `PUT /campaign-cards/{id}/chapter`, `POST /campaign-item-cards/{id}/{move,give,pickable,pick}`,
   `POST /campaigns/{id}/{npc,item,scene,shop}-cards`.
+- Герой отсутствующего игрока: `PUT /campaigns/{id}/characters/{characterId}/master-may-play` `{ allowed }` - игрок разрешает мастеру вести его без себя
+  (чей герой, решает campaign-service); `POST /sessions/{id}/heroes` `{ characterId }` - мастер ставит его на стол, снимает как всех.
 - История: `GET /campaigns/{id}/history`. Общаки: `StashController` (`/campaigns/{id}/stashes`, `/stashes/{id}`,
   заявки, казна). Магазины: `ShopController`. Сцены: `SceneController`. Форум: `DiscussionController`
   (`/campaigns/{id}/threads`, `/chapters/{id}/threads`, `/threads/{id}`, `/posts/{id}`, pin/lock/hide/read).
