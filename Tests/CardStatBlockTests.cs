@@ -136,6 +136,16 @@ public class CardStatBlockTests
         Assert.Equal(taken, (bool)host.Given("SaveNpcStatBlock")!["isTaken"]!);
     }
 
+    // The class an NPC was made of may be in no list any more: the form still calls it by its name.
+    [Fact]
+    public async Task The_classes_of_a_creature_come_with_its_stat_block()
+    {
+        await using var host = await Host(Npc, 1);
+        host.AnswerData("GetNpcStatBlock", View(Npc, true, 4).Replace("\"Revision\"", $$""" "Classes":[{"Id":"{{Copy}}","Name":"Warden"}],"Revision" """));
+        var shown = (await host.Get($"/campaign-cards/{Card}/stat-block")).GetProperty("classes")[0];
+        Assert.Equal((Copy, "Warden"), (shown.GetProperty("id").GetString(), shown.GetProperty("name").GetString()));
+    }
+
     // The picture of a monster belongs to its own copies: a creature made anew can't have it, and must still be saved.
     [Fact]
     public async Task A_picture_that_can_t_be_taken_is_left_out()

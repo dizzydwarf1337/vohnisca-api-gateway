@@ -30,7 +30,9 @@
 - Стол: `exhaustion` у токена и в `PUT sessions/{id}/scene/tokens/{tokenId}` - уровни истощения НПС; `spares` у участника боя и
   действие `spare` - атаки не убивают; `proficiencies` у персонажа - чем он владеет, `choice` у `help` - с чем помогает.
 - НПС как персонаж: `POST npcs/drafts/character` собирает стат-блок по выборам создания и уровням,
-  `POST npcs/drafts/character/level-options` - выборы следующего уровня.
+  `POST npcs/drafts/character/level-options` - выборы следующего уровня. Оба принимают `npcId` и `cardId`: сохранённый NPC растёт и на
+  классе, подклассе и черте, которые их автор скрыл или удалил, а что это за записи, шлюз спрашивает у воркшопа. Имена таких классов
+  приходят в `classes` стат-блока.
 - Стол: `loot` у токена НПС - что на нём лежит; `containers/{tokenId}/open`, `take` и `contents` принимают и НПС.
 - Стол: `keepImage` в `PUT sessions/{id}/scene` оставляет прежний фон, без него новая сцена без картинки - пустая; `newAttack` в
   `PUT sessions/{id}/scene/tokens/{tokenId}` добавляет НПС атаку; `viewer.watches` - видит ли человек игру.

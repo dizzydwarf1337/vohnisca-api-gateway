@@ -6,7 +6,7 @@ using Application.Interfaces.RpcClients;
 namespace Application.Commands.User.Campaign.Card.SaveCardStatBlock;
 
 // The workshop's answer about a creature: the document a form edits, and what is counted of it.
-public sealed record NpcView(Guid? NpcId, bool IsMine, string? CatalogKey, JsonElement StatBlock, JsonElement Computed, long? Revision)
+public sealed record NpcView(Guid? NpcId, bool IsMine, string? CatalogKey, JsonElement StatBlock, JsonElement Computed, long? Revision, JsonElement? Classes = null)
 {
     public string Name => StatBlock.GetProperty("name").GetString() ?? "";
 

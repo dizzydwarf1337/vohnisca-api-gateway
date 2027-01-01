@@ -108,6 +108,9 @@ public interface IWorkshopRpcClient
     Task<RpcResult<WorkshopNpcDetail>> GetWorkshopNpc(GetWorkshopNpcQuery request, string token);
     Task<RpcResult<WorkshopNpcDraft>> RollNpcDraft(RollNpcDraftQuery request, string token);
 
+    // The ids an NPC stands on already: the character service builds its next level with them. Of no NPC (a new one), none.
+    Task<RpcResult<List<Guid>>> NpcMadeOf(Guid? npcId, Guid? cardId, string token);
+
     // The class builder (WorkshopBuilderRequest): JSON in, JSON out.
     Task<RpcResult<System.Text.Json.JsonElement>> Builder(string method, System.Text.Json.JsonElement request, string token);
 }

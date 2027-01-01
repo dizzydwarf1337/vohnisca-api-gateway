@@ -169,7 +169,8 @@ public class NpcController : BaseController
     [HttpPost("drafts/class")]
     public Task<IActionResult> DraftByClass([FromBody] JsonObject body) => StatBlock("DraftNpcByClass", body);
 
-    // { draft }: an NPC made as a character: what a new character is made of (POST /characters) and levels: [{ classId, choices }].
+    // { draft, npcId?, cardId? }: an NPC made as a character: what a new character is made of (POST /characters) and levels: [{ classId, choices }].
+    // npcId: the NPC it is another level of, which keeps the class it has, hidden or deleted by its author since.
     [HttpPost("drafts/character")]
     public Task<IActionResult> DraftSheet([FromBody] DraftNpcSheetQuery query)
     {
@@ -177,7 +178,7 @@ public class NpcController : BaseController
         return HandleResponse(query);
     }
 
-    // { draft, classId, choices }: what its next level asks.
+    // { draft, classId, choices, npcId?, cardId? }: what its next level asks.
     [HttpPost("drafts/character/level-options")]
     public Task<IActionResult> DraftSheetLevel([FromBody] GetNpcSheetLevelOptionsQuery query) => HandleResponse(query);
 

@@ -88,6 +88,36 @@ public class NpcStatBlockContractTests
         Assert.Equal("class:feat", (string?)JsonNode.Parse(await answer.Content.ReadAsStringAsync())!["value"]![0]!["key"]);
     }
 
+    // What an NPC stands on is the workshop's word: a page names the NPC, and nothing of its own gets through.
+    [Theory]
+    [InlineData("/npcs/drafts/character", "GetNpcSheet")]
+    [InlineData("/npcs/drafts/character/level-options", "GetNpcSheetLevelOptions")]
+    public async Task A_level_of_an_npc_is_built_on_what_the_workshop_says_it_is_made_of(string path, string method)
+    {
+        await using var host = await GatewayHost.Start();
+        var (card, warden, forged) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        host.AnswerData("GetNpcSheet", """{"StatBlock":{"Name":"Мира"}}""");
+        host.AnswerData("SettleNpcDraft", """{"StatBlock":{"Name":"Мира"},"Computed":{}}""");
+        host.AnswerData("GetNpcSheetLevelOptions", "[]");
+        host.AnswerData("GetNpcMadeOf", $"""["{warden}"]""");
+        string Body(string of) => $$"""{"draft":{"levels":[]},"classId":"{{warden}}","choices":{},"madeOf":["{{forged}}"]{{of}}}""";
+
+        using (var answer = await Send(host, HttpMethod.Post, path, Body("")))
+            Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+        Assert.Null(host.Given("GetNpcMadeOf"));
+        Same("[]", host.Given(method)!["madeOf"]);
+
+        using (var answer = await Send(host, HttpMethod.Post, path, Body($$""","npcId":"{{Id}}","cardId":"{{card}}" """)))
+            Assert.True(answer.IsSuccessStatusCode, await answer.Content.ReadAsStringAsync());
+        Assert.Equal((Id, card.ToString()), ((string?)host.Given("GetNpcMadeOf")!["npcId"], (string?)host.Given("GetNpcMadeOf")!["cardId"]));
+        Same($"""["{warden}"]""", host.Given(method)!["madeOf"]);
+        if (method == "GetNpcSheet") Assert.Equal((Id, card.ToString()), ((string?)host.Given("SettleNpcDraft")!["npcId"], (string?)host.Given("SettleNpcDraft")!["cardId"]));
+
+        host.Refused["GetNpcMadeOf"] = """{"code":400,"message":"NPC not found","data":{"errorCode":"npc.not-found"}}""";
+        using (var answer = await Send(host, HttpMethod.Post, path, Body($$""","npcId":"{{Id}}" """)))
+            Assert.Contains("npc.not-found", await answer.Content.ReadAsStringAsync());
+    }
+
     [Fact]
     public async Task An_npc_without_a_rating_is_in_the_list()
     {

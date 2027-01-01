@@ -270,6 +270,9 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
     private static object Paged(int page, int pageSize)
         => new { Pagination = new { Page = page, PageSize = pageSize } };
 
+    public async Task<RpcResult<List<Guid>>> NpcMadeOf(Guid? npcId, Guid? cardId, string token)
+        => npcId is null ? RpcResult<List<Guid>>.Success([]) : await SendData<List<Guid>>("GetNpcMadeOf", new { NpcId = npcId, CardId = cardId }, token);
+
     // --- Class builder: the JSON passes through (the RPC client writes Newtonsoft tokens) ---
 
     public Task<RpcResult<System.Text.Json.JsonElement>> Builder(string method, System.Text.Json.JsonElement request, string token)

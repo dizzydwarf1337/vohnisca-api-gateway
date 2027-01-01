@@ -15,9 +15,10 @@ public class GetCardStatBlockQuery : UserRequest<CardStatBlock>
 }
 
 // StatBlock null: a draft, or a creature nobody has any more. Cards: how many cards have it. Simplified: the workshop doesn't show the
-// creature, and this is what the campaign keeps of it, which has no automation to copy.
+// creature, and this is what the campaign keeps of it, which has no automation to copy. Classes: the users' classes it has levels of, by name.
 public record CardStatBlock(
-    Guid CardId, Guid? NpcId, bool IsMine, string? CatalogKey, JsonElement? StatBlock, JsonElement? Computed, long? Revision, int Cards, bool Simplified);
+    Guid CardId, Guid? NpcId, bool IsMine, string? CatalogKey, JsonElement? StatBlock, JsonElement? Computed, long? Revision, int Cards, bool Simplified,
+    JsonElement? Classes = null);
 
 public class GetCardStatBlockQueryHandler(ICampaignRpcClient campaign, IWorkshopRpcClient workshop)
     : IRequestHandler<GetCardStatBlockQuery, ApiResponse<CardStatBlock>>
@@ -31,7 +32,7 @@ public class GetCardStatBlockQueryHandler(ICampaignRpcClient campaign, IWorkshop
 
         var view = await workshop.Npc(npcId, request.Locale, request.Token!, request.CardId);
         if (view.Data is { } npc)
-            return Is(new(request.CardId, npcId, npc.IsMine, npc.CatalogKey, npc.StatBlock, npc.Computed, npc.Revision, source.Cards, false));
+            return Is(new(request.CardId, npcId, npc.IsMine, npc.CatalogKey, npc.StatBlock, npc.Computed, npc.Revision, source.Cards, false, npc.Classes));
         if (!view.Is("npc.not-found")) return ApiResponse<CardStatBlock>.From(view);
 
         var (kept, computed) = source.StatBlock is { } block ? await Counted(block, request) : (null, null);
