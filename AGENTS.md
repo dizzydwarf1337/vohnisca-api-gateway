@@ -103,7 +103,7 @@
   `GET characters`, `GET campaigns[/{id}]` - у всех `search`, `sort=top|new|name`, `ownerId`, `page`, `pageSize`; голос `PUT .../{id}/vote`
   `{value}`; взять себе - `POST characters|campaigns/{id}/copy` (`Idempotency-Key`). Тела и ответы - слова сервисов, проходят как есть.
 - Что добавится в мастерскую взявшего, говорит `GET` того же адреса, ничего не делая: у персонажа - `PreviewCharacterCopy`,
-  `{added,left}` из `{kind,name}`, у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,worldMap,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
+  `{added,left}` из `{kind,name}` (хозяину - что будет на версии, опубликуй он её сейчас; `left` приходит и ответом на публикацию), у кампании - `PreviewCampaignCopy` мастерской, `{counts:{npc,map,worldMap,item,spell,class,subclass,feature}}`: имена выдали бы секреты мастера.
 - Публикуют своими маршрутами: `PUT /characters/{id}/published`, `PUT /campaigns/{id}/published` `{isPublished}`, в мастерской - `visibility`.
   Персонаж и кампания попадают в сообщество такими, какие они сейчас, и там не меняются; каждый `isPublished: true` - новая версия вместо прежней.
 - Версия кампании (`PublishCampaignCommandHandler`): `GetCampaignSources` с `toPublish` → `FreezeCampaign` мастерской → `PublishCampaign`, `version` одна на

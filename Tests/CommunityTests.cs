@@ -41,7 +41,7 @@ public class CommunityTests
             $$$"""{"search":"лира","sort":"name","ownerId":"{{{Author}}}","pagination":{"page":2,"pageSize":20}}""", Page(Hero) },
         { "PUT", $"/community/characters/{Id}/vote", """{"value":0}""", "VoteCharacter", $$"""{"characterId":"{{Id}}","value":0}""", $$"""{"rating":{{Rating}}}""" },
         { "PUT", $"/characters/{Id}/published", """{"isPublished":true}""", "PublishCharacter", $$"""{"characterId":"{{Id}}","isPublished":true}""",
-            """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z","publishedLevel":5}""" },
+            """{"isPublished":true,"publishedAt":"2026-12-30T10:00:00Z","publishedLevel":5,"left":[{"kind":"spell","name":"Чужая искра"}]}""" },
         { "GET", $"/community/characters/{Id}/copy", null, "PreviewCharacterCopy", $$"""{"characterId":"{{Id}}"}""",
             """{"added":[{"kind":"subclass","name":"Круг пепла"},{"kind":"spell","name":"Искра"}],"left":[{"kind":"spell","name":"Чужая искра"}]}""" },
         { "GET", $"/community/campaigns/{Id}/copy", null, "PreviewCampaignCopy", $$"""{"campaignId":"{{Id}}"}""", """{"counts":{"npc":3,"map":1,"worldMap":1,"item":0,"spell":2,"class":1,"subclass":2,"feature":1}}""" },
