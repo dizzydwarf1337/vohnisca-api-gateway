@@ -50,7 +50,8 @@ public interface ICharacterRpcClient
     Task<RpcResult<CharacterCampaignMembership>> RequestCharacterCampaignMembership(Guid characterId, Guid campaignId,
         Guid operationId, int expectedEpoch, string token);
     Task<RpcResult<bool>> RestCharacter(RestCharacterCommand request, Guid operationId, string token);
-    Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token);
+    // published: the version the community has, whoever asks; null: the hero itself to whoever may see it.
+    Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token, bool? published = null);
     Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token);
     Task<RpcResult<PaginationResponse<CharacterListRow>>> ListCharacters(int page, int pageSize, string? search, string token);
     Task<RpcResult<List<SharedCharacterRow>>> GetSharedCharactersList(string token);
@@ -314,7 +315,11 @@ public record CharacterSheetData(
     int? UndoableLevel = null,
     // Shown to the community; its votes (null: it isn't).
     bool IsPublished = false,
-    RatingData? Rating = null)
+    RatingData? Rating = null,
+    // Taken from another author, so never to be published; when its version in the community was made, and of what level (null: it isn't there).
+    bool IsTaken = false,
+    DateTimeOffset? PublishedAt = null,
+    int? PublishedLevel = null)
 {
     public bool IsMemberOf(string campaignId) =>
         Guid.TryParse(campaignId, out var id) && id != Guid.Empty &&
@@ -524,7 +529,9 @@ public record ItemListRow(
     // The viewer's own.
     List<string>? Labels = null,
     // Not an item but a family of its forms (Grouped): open it by FamilyKey; it can't be taken.
-    ItemFamilyRef? Family = null);
+    ItemFamilyRef? Family = null,
+    // A copy of another author's: never to be published.
+    bool IsTaken = false);
 public record ItemFamilyRef(
     string Key, string Name, string CatalogKey, int Count, int Matched, List<string> Rarities, int MinValueInCopper, int MaxValueInCopper);
 // Total: the rows of all the pages. Corrected: nothing has the name asked for, these are the closest.
@@ -581,7 +588,8 @@ public record ItemDetail(
     // Pints of drinking water it holds.
     int? WaterPints = null,
     // The light it sheds while lit.
-    ItemLightData? Light = null);
+    ItemLightData? Light = null,
+    bool IsTaken = false);
 public record ItemLightData(int BrightFeet, int DimFeet);
 public record ItemNamedRef(Guid Id, string Name, string? CatalogKey = null);
 public record ItemWeaponData(
@@ -605,7 +613,8 @@ public record SpellListRow(
     LibraryStateRef? Library = null,
     string? CatalogKey = null,
     // What another spell's rules name it by.
-    Guid? Identity = null);
+    Guid? Identity = null,
+    bool IsTaken = false);
 public record SpellClassRef(Guid Id, string Name, string? CatalogKey = null, bool IsEditable = false);
 public record SpellDetail(
     Guid Id,
@@ -633,7 +642,8 @@ public record SpellDetail(
     System.Text.Json.JsonElement? Teleport = null,
     // The classes whose lists it is on, of those the viewer sees.
     List<SpellClassRef>? Classes = null,
-    Guid? Identity = null);
+    Guid? Identity = null,
+    bool IsTaken = false);
 
 // What a level would give: each number before and after; features gained (with what they
 // do); spellcasting and class resources that change. Error: it couldn't be tried.

@@ -41,7 +41,7 @@ public class CampaignMembershipTests
             Assert.True(participates);
             if (method!.Name == "GetCharacterById")
             {
-                Assert.Equal(new object[] { join.CharacterId, "actor" }, args);
+                Assert.Equal(new object?[] { join.CharacterId, "actor", null }, args);
                 var sheet = JsonConvert.DeserializeObject<CharacterSheetData>(JsonConvert.SerializeObject(new { access }))!;
                 return Task.FromResult(RpcResult<CharacterSheetData>.Success(sheet));
             }

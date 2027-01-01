@@ -126,12 +126,12 @@ public record NpcActionAdded(Guid ActionId);
 
 public record NpcTraitAdded(Guid TraitId);
 
-// A map with its levels (Visibility by name; IsMine: the viewer's own).
+// A map with its levels (Visibility by name; IsMine: the viewer's own; IsTaken: a copy of another author's, never to be published).
 // Where the viewer stands with a spell, item, NPC or map: theirs, in their library, on or off.
 public record LibraryStateRef(bool IsMine, bool InLibrary, bool Enabled);
 
 public record WorkshopMapRow(Guid Id, string Name, string Description, string Visibility, OwnerRef? Owner, bool IsMine, List<WorkshopMapLevel> Levels,
-    LibraryStateRef? Library = null, List<string>? Labels = null);
+    LibraryStateRef? Library = null, List<string>? Labels = null, bool IsTaken = false);
 
 public record WorkshopMapLevel(Guid Id, string Name, int Order, int Cols, int Rows, string ImageUrl, DateTime SavedAt);
 
@@ -142,7 +142,8 @@ public record WorkshopNpcRow(Guid Id, string Name, string CreatureType, double? 
     LibraryStateRef? Library = null,
     string? CatalogKey = null, List<string>? Labels = null,
     // What a spell's rules name it by.
-    Guid? Identity = null);
+    Guid? Identity = null,
+    bool IsTaken = false);
 
 public record WorkshopNpcTrait(Guid Id, string Name, string Description, string? CatalogKey = null);
 
@@ -159,7 +160,7 @@ public record WorkshopNpcDetail(
     List<string> Languages, List<WorkshopNpcTrait> Traits, List<WorkshopNpcAction> Actions, OwnerRef? Owner,
     string Visibility, string? ImagePath, string? Role = null, string? HpFormula = null, bool RollHpOnSpawn = false,
     Guid? RaceId = null, Guid? ClassId = null, int? Level = null, Guid? SubclassId = null, bool? IsOwner = null,
-    string? CatalogKey = null, Guid? Identity = null);
+    string? CatalogKey = null, Guid? Identity = null, bool IsTaken = false);
 
 // A rolled NPC draft (RollNpcDraft): the two halves of the constructor filled at random and what
 // neither half holds. Nothing is saved — the form sends back what the master leaves in it.

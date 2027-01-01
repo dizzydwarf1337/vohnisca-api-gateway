@@ -21,10 +21,10 @@ public class CampaignItemTests
          "GrantedSpells":[],"AbilityScoreBonuses":{},"ArmorClassBonus":0,"IsMine":{{(mine ? "true" : "false")}},"CatalogKey":{{Quoted(key)}},"Revision":{{revision}}}
         """;
 
-    private static async Task<GatewayHost> Host(string? item, int cards, bool mine, bool applied = false)
+    private static async Task<GatewayHost> Host(string? item, int cards, bool mine, bool applied = false, string? author = null)
     {
         var host = await GatewayHost.Start();
-        host.Answer("GetItemCardSource", $$"""{"source":{"campaignId":"{{Owner}}","itemId":{{Quoted(item)}},"ownerId":null,"revision":4,"cards":{{cards}},"applied":{{(applied ? "true" : "false")}}} }""");
+        host.Answer("GetItemCardSource", $$"""{"source":{"campaignId":"{{Owner}}","itemId":{{Quoted(item)}},"ownerId":{{Quoted(author)}},"revision":4,"cards":{{cards}},"applied":{{(applied ? "true" : "false")}}} }""");
         host.Answer("GetCampaignCard", CardOf(item));
         host.Answers["GetItemById"] = _ => Task.FromResult($$"""{"IsSuccess":true,"Data":{{(
             (string?)host.Given("GetItemById")!["id"] == Copy || (string?)host.Given("GetItemById")!["Id"] == Copy ? View(Copy, true, 9) : View(Item, mine, 4, mine ? null : "item.blade"))}},"Error":null,"StatusCode":200}""");
@@ -69,6 +69,25 @@ public class CampaignItemTests
         var link = host.Given("LinkItemCardSource")!;
         Assert.Equal((Item, Copy, 9), ((string?)link["fromItemId"], (string?)link["itemId"], (int)link["revision"]!));
         Assert.Equal(0, Times(host, "DeleteItem"));
+    }
+
+    // One its author has hidden since can't be named as what the copy is of: by its author's id it is still known to be taken, and never to
+    // be published.
+    [Theory]
+    [InlineData(Owner, true)]
+    [InlineData(Key, false)]
+    [InlineData(null, false)]
+    public async Task An_item_made_anew_of_another_author_s_says_so(string? author, bool taken)
+    {
+        await using var host = await Host(Item, 1, mine: false, author: author);
+        host.UserId = Key;
+        var copied = host.Answers["GetItemById"];
+        host.Answers["GetItemById"] = ct => Times(host, "CreateItem") > 0 ? copied(ct)
+            : Task.FromResult("""{"IsSuccess":false,"Data":null,"Error":"Item not found","StatusCode":404,"ErrorCode":"item.not-found"}""");
+        Assert.Equal(200, (await Save(host)).Status);
+        var made = host.Given("CreateItem")!;
+        Assert.Null((string?)made["fromItemId"]);
+        Assert.Equal(taken, (bool)made["isTaken"]!);
     }
 
     [Fact]

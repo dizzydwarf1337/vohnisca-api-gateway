@@ -18,6 +18,8 @@ public class CreateWorkshopItemCommand : UserRequest<CreatedContent>
     public string Visibility { get; set; } = "Private";
     // A copy of this item, with the form over it.
     public Guid? FromItemId { get; set; }
+    // Another author's item that the workshop no longer shows: FromItemId can't name it, and it is never to be published all the same.
+    public bool IsTaken { get; set; }
     // "weapon", "armor", "shield" or "gear", and the plain one of the rules a weapon or armor is made of; its numbers where they
     // aren't the base's, and whoever may attune to it. All of it the workshop's to check (GET items/options says what it takes).
     public string? ItemType { get; set; }

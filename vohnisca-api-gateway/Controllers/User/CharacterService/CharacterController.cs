@@ -78,11 +78,12 @@ public class CharacterController : BaseController
     public Task<IActionResult> DeleteDraft(Guid id)
         => HandleResponse(new DeleteCharacterDraftCommand { DraftId = id });
 
+    // published=true: the version the community has, also to those who may see the hero itself.
     [HttpGet("{id:guid}")]
-    public Task<IActionResult> GetCharacter(Guid id)
+    public Task<IActionResult> GetCharacter(Guid id, [FromQuery] bool? published = null)
         => id == Guid.Empty
             ? Task.FromResult<IActionResult>(BadRequest())
-            : HandleResponse(new GetCharacterByIdQuery { Id = id });
+            : HandleResponse(new GetCharacterByIdQuery { Id = id, Published = published });
 
     [HttpPost("{id:guid}/rest")]
     public Task<IActionResult> RestCharacter(Guid id, RestCharacterCommand command)

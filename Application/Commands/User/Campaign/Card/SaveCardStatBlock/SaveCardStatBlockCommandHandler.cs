@@ -59,7 +59,9 @@ public class SaveCardStatBlockCommandHandler(
     private async Task<ApiResponse<SavedCardStatBlock>> Copied(SaveCardStatBlockCommand request, NpcCardSourceData source, NpcView? seen, string key)
     {
         var token = request.Token!;
-        var made = await workshop.Npc("SaveNpcStatBlock", new { fromNpcId = seen?.NpcId, cardId = request.CardId, statBlock = request.StatBlock, locale = request.Locale }, token);
+        // Another author's that the workshop has no more: fromNpcId can't name it, and it is never to be published all the same.
+        var isTaken = seen is null && source.OwnerId is { } author && author != request.UserId;
+        var made = await workshop.Npc("SaveNpcStatBlock", new { fromNpcId = seen?.NpcId, isTaken, cardId = request.CardId, statBlock = request.StatBlock, locale = request.Locale }, token);
         if (made.Data is not { } copy) return ApiResponse<SavedCardStatBlock>.From(made);
 
         var (copyId, revision) = (copy.NpcId!.Value, copy.Revision ?? 0);

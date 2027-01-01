@@ -178,8 +178,8 @@ public class CharacterRpcClient : DotnetRpcClient, ICharacterRpcClient
     public Task<RpcResult<System.Text.Json.JsonElement>> Community(string method, Dictionary<string, object> parameters, string token)
         => SendWhole(method, parameters, token);
 
-    public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token)
-        => SendData<CharacterSheetData>("GetCharacterById", new { Id = id }, token);
+    public Task<RpcResult<CharacterSheetData>> GetCharacterById(Guid id, string token, bool? published = null)
+        => SendData<CharacterSheetData>("GetCharacterById", new { Id = id, Published = published }, token);
 
     public Task<RpcResult<CharacterProgressionData>> GetCharacterProgression(Guid id, string token)
         => SendData<CharacterProgressionData>("GetCharacterProgression", new { Id = id }, token);

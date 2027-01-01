@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Application.Commands.User.Campaign.Campaign.PublishCampaign;
 using Application.Commands.User.Campaign.Chapter.RollChapterCheck;
 using Microsoft.AspNetCore.Mvc;
 
@@ -23,10 +24,11 @@ public class CampaignPageController : CampaignPassController
     [HttpPost("/campaigns/ready")]
     public Task<IActionResult> CreateReady() => Send("CreateReadyCampaign", "campaign", null, ("locale", Locale));
 
-    // Shown to the community or taken back from it: its creator's alone to say.
+    // Shown to the community as it is now, each time anew, or taken back from it: its creator's alone to say.
     [HttpPut("published")]
-    public Task<IActionResult> SetPublished(Guid campaignId, PublishedBody body)
-        => Send("PublishCampaign", null, null, ("campaignId", campaignId), ("isPublished", body.IsPublished));
+    public Task<IActionResult> SetPublished(Guid campaignId, PublishedBody body) => body.IsPublished
+        ? HandleResponse(new PublishCampaignCommand { CampaignId = campaignId })
+        : Send("PublishCampaign", null, null, ("campaignId", campaignId), ("isPublished", false));
 
     // ---- a player's home ----
 

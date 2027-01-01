@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Net;
+using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Builder;
@@ -35,6 +36,8 @@ public sealed class GatewayHost : IAsyncDisposable
     public IServiceProvider Services { get; private set; } = null!;
     // What a method without an answer of its own says; null: that there is no such method.
     public string? AnyAnswer;
+    // Whose token it is; null: not said.
+    public string? UserId;
 
     // down: the service whose address nobody listens on.
     public static async Task<GatewayHost> Start(string? down = null)
@@ -65,6 +68,11 @@ public sealed class GatewayHost : IAsyncDisposable
         var gateway = host.Build(builder, new Journal(host.Log));
         gateway.UseClientAddress();
         gateway.UseAnswerCompression();
+        gateway.Use((context, next) =>
+        {
+            if (host.UserId is { } id) context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", id)]));
+            return next(context);
+        });
         gateway.MapControllers();
         await gateway.StartAsync();
         host.Services = gateway.Services;

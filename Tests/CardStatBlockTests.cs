@@ -21,11 +21,11 @@ public class CardStatBlockTests
          "StatBlock":{"Name":"Волк","MaxHitPoints":null,"ArmorClass":null},"Computed":{"Missing":{{missing}}},"Revision":{{revision}}}
         """;
 
-    private static async Task<GatewayHost> Host(string? npc, int cards, bool applied = false)
+    private static async Task<GatewayHost> Host(string? npc, int cards, bool applied = false, string? author = null)
     {
         var host = await GatewayHost.Start();
         host.Answer("GetNpcCardSource", $$"""
-            {"source":{"cardId":"{{Card}}","campaignId":"{{Owner}}","title":"Глеб","isRenamed":true,"npcId":{{Quoted(npc)}},"ownerId":null,"revision":4,"cards":{{cards}},
+            {"source":{"cardId":"{{Card}}","campaignId":"{{Owner}}","title":"Глеб","isRenamed":true,"npcId":{{Quoted(npc)}},"ownerId":{{Quoted(author)}},"revision":4,"cards":{{cards}},
              "applied":{{(applied ? "true" : "false")}},"statBlock":{"name":"Волк"} } }
             """);
         host.Answer("GetCampaignCard", CardOf(npc));
@@ -118,6 +118,22 @@ public class CardStatBlockTests
         var shown = await host.Get($"/campaign-cards/{Card}/stat-block");
         Assert.Equal((true, false, 4), (shown.GetProperty("simplified").GetBoolean(), shown.GetProperty("isMine").GetBoolean(), shown.GetProperty("revision").GetInt32()));
         Assert.Equal(2, shown.GetProperty("computed").GetProperty("proficiencyBonus").GetInt32());
+    }
+
+    // By its author's id alone is it still known to be taken, and never to be published.
+    [Theory]
+    [InlineData(Owner, true)]
+    [InlineData(Copy, false)]
+    [InlineData(null, false)]
+    public async Task A_creature_made_anew_of_another_author_s_says_so(string? author, bool taken)
+    {
+        await using var host = await Host(Npc, 1, author: author);
+        host.UserId = Copy;
+        host.Refused["GetNpcStatBlock"] = """{"code":400,"message":"NPC not found","data":{"errorCode":"npc.not-found"}}""";
+        host.AnswerData("SaveNpcStatBlock", View(Copy, true, 1));
+        host.Answer("LinkNpcCardSource", CardOf(Copy));
+        Assert.Equal(200, (await Save(host)).Status);
+        Assert.Equal(taken, (bool)host.Given("SaveNpcStatBlock")!["isTaken"]!);
     }
 
     // The picture of a monster belongs to its own copies: a creature made anew can't have it, and must still be saved.
