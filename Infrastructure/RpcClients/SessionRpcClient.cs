@@ -116,6 +116,9 @@ using Application.Commands.User.Session.AddScenePicture;
 using Application.Commands.User.Session.UpdateScenePicture;
 using Application.Commands.User.Session.RemoveScenePicture;
 using Application.Commands.User.Session.CopyScenePicture;
+using Application.Commands.User.Session.AddSceneDecor;
+using Application.Commands.User.Session.UpdateSceneDecor;
+using Application.Commands.User.Session.RemoveSceneDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -305,6 +308,15 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionSceneData>> RemoveScenePicture(RemoveScenePictureCommand request, string token)
         => SendData<SessionSceneData>("RemoveScenePicture", request, token);
+
+    public Task<RpcResult<SessionSceneData>> AddSceneDecor(AddSceneDecorCommand request, string token)
+        => SendData<SessionSceneData>("AddSceneDecor", request, token);
+
+    public Task<RpcResult<SessionSceneData>> UpdateSceneDecor(UpdateSceneDecorCommand request, string token)
+        => SendData<SessionSceneData>("UpdateSceneDecor", request, token);
+
+    public Task<RpcResult<SessionSceneData>> RemoveSceneDecor(RemoveSceneDecorCommand request, string token)
+        => SendData<SessionSceneData>("RemoveSceneDecor", request, token);
 
     public Task<RpcResult<SessionData>> SetLongRest(SetLongRestCommand request, string token)
         => SendData<SessionData>("SetLongRest", request, token);

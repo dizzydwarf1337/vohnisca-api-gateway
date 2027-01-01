@@ -1607,6 +1607,16 @@
     "operation": "",
     "step": ""
   },
+  "SceneDecor": {
+    "col": "",
+    "hidden": "",
+    "id": "",
+    "lit": "",
+    "look": "",
+    "rotation": "",
+    "row": "",
+    "size": ""
+  },
   "SceneManager.DrawingView": {
     "strokes": "Stroke"
   },
@@ -1622,6 +1632,7 @@
     "cardId": "",
     "carried": "",
     "cols": "",
+    "decor": "SceneDecor",
     "doors": "SceneView.DoorView",
     "fog": "",
     "freePlacement": "",
