@@ -119,6 +119,9 @@ using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.AddSceneDecor;
 using Application.Commands.User.Session.UpdateSceneDecor;
 using Application.Commands.User.Session.RemoveSceneDecor;
+using Application.Commands.User.Session.SearchDecor;
+using Application.Commands.User.Session.SettleDecor;
+using Application.Commands.User.Session.LightDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -193,6 +196,9 @@ public interface ISessionRpcClient
     Task<RpcResult<SessionData>> OpenContainer(OpenContainerCommand request, string token);
     Task<RpcResult<SessionData>> TakeFromContainer(TakeFromContainerCommand request, string token);
     Task<RpcResult<SessionData>> PutIntoContainer(PutIntoContainerCommand request, string token);
+    Task<RpcResult<CombatResultData>> SearchDecor(SearchDecorCommand request, string token);
+    Task<RpcResult<CombatResultData>> SettleDecor(SettleDecorCommand request, string token);
+    Task<RpcResult<SessionData>> LightDecor(LightDecorCommand request, string token);
     Task<RpcResult<CombatResultData>> UnlockLock(UnlockLockCommand request, string token);
     Task<RpcResult<CombatResultData>> UseItem(UseItemCommand request, string token);
     Task<RpcResult<CombatResultData>> ThrowItem(ThrowItemCommand request, string token);
@@ -882,7 +888,21 @@ public record ScenePictureData(Guid Id, string ImageUrl, double X, double Y, dou
 
 // Look: what it is, and by it whether it bars the way, covers and sheds light; Size: its longer side in squares; Col, Row: the first
 // square it takes, turned by Rotation (degrees, clockwise); Lit: it sheds light now; Hidden: the players don't get it.
-public record SceneDecorData(Guid Id, string Look, int Col, int Row, int Size, int Rotation, bool Lit, bool Hidden);
+// Text: the GM's own words of it (null: the look's); Contents: what lies in it, for players once someone searched it and while they see it.
+// Tried: the characters whose search failed. Only the GM gets Check, and Settled: it was passed.
+public record SceneDecorData(Guid Id, string Look, int Col, int Row, int Size, int Rotation, bool Lit, bool Hidden,
+    string? Text = null, bool Searched = false, List<ContainedItemData>? Contents = null, DecorCheckData? Check = null, bool Settled = false, List<Guid>? Tried = null);
+
+// What searching a decoration takes ("skill:Investigation", "ability:Strength", "tool:ThievesTools", as a check is rolled), and what comes of it.
+public record DecorCheckData(string Check, int Dc, DecorOutcomeData? Success = null, DecorOutcomeData? Failure = null);
+
+// Text: told to the table, Secret: to whoever rolled and the GM. Shows: what is hidden on the map and is seen from then on; Opens: doors;
+// Light: the decoration itself lights or goes out (null: as it is).
+public record DecorOutcomeData(string? Text = null, bool Secret = false, DecorHarmData? Harm = null, List<Guid>? Shows = null, List<Guid>? Opens = null, bool? Light = null);
+
+// As a zone's (ZoneEffectData). WithinFeet: 5, 10, 15 or 20, everyone so near to it; null: whoever rolled.
+public record DecorHarmData(
+    string? Save = null, int? Dc = null, string? Damage = null, string? DamageType = null, bool HalfOnSave = false, string? Condition = null, int? WithinFeet = null);
 
 // What is drawn on the table. Points: x, y, x, y... in squares, as decimals; Hidden: the players don't get it.
 public record DrawingData(List<StrokeData> Strokes);
@@ -904,7 +924,8 @@ public record SceneDoorData(Guid Id, int Col, int Row, bool Open, bool Broken, S
     string? Kind = null, bool Hidden = false, int? Threshold = null);
 
 // A container (a chest, a pile): what's in it (for players once someone opened it).
-public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null, string? CatalogKey = null);
+// Guarded: in a decoration, found only by its check; till then the GM alone gets it.
+public record ContainedItemData(Guid ItemId, string Name, int Quantity, Guid? InstanceId = null, string? CatalogKey = null, bool Guarded = false);
 
 public record SceneContainerData(List<ContainedItemData>? Contents, bool Opened, bool Pile, SceneLockData? Lock, bool Broken = false, int? Ac = null, int Hp = 0, int MaxHp = 0,
     // "chest" | "barrel" | "crate" | "sack" | "urn" | "coffin" | "wardrobe" | "safe" (null: a chest).
@@ -916,7 +937,7 @@ public record TokenLootData(List<ContainedItemData>? Contents, bool Searched);
 // What the GM sets on a lock, and in a container (or on an NPC).
 public record LockSettingsData(bool Locked, int Dc, int? BreakDc, Guid? KeyItemId);
 
-public record ContentRowData(Guid ItemId, int Quantity);
+public record ContentRowData(Guid ItemId, int Quantity, bool Guarded = false);
 
 // Terrain the GM painted or something spilled: squares as [col, row]; Hidden: a trap (the
 // GM only); FromItem: spilled (Caltrops, Ball Bearings).

@@ -124,6 +124,9 @@ using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.AddSceneDecor;
 using Application.Commands.User.Session.UpdateSceneDecor;
 using Application.Commands.User.Session.RemoveSceneDecor;
+using Application.Commands.User.Session.SearchDecor;
+using Application.Commands.User.Session.SettleDecor;
+using Application.Commands.User.Session.LightDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -602,6 +605,15 @@ public class SessionController : BaseController
     [Route("sessions/{id:guid}/scene/decor/{decorId:guid}")]
     public Task<IActionResult> RemoveSceneDecor(Guid id, Guid decorId)
         => HandleResponse(new RemoveSceneDecorCommand { SessionId = id, DecorId = decorId });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/scene/decor/{decorId:guid}/settle")]
+    public Task<IActionResult> SettleDecor(Guid id, Guid decorId, SettleDecorCommand command)
+    {
+        command.SessionId = id;
+        command.DecorId = decorId;
+        return HandleResponse(command);
+    }
 
     [HttpGet]
     [Route("sessions/{id:guid}/drawing")]
@@ -1254,6 +1266,21 @@ public class SessionController : BaseController
         command.SessionId = id;
         command.CharacterId = characterId;
         command.TokenId = tokenId;
+        return HandleResponse(command);
+    }
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/decor/{decorId:guid}/search")]
+    public Task<IActionResult> SearchDecor(Guid id, Guid characterId, Guid decorId)
+        => HandleResponse(new SearchDecorCommand { SessionId = id, CharacterId = characterId, DecorId = decorId });
+
+    [HttpPost]
+    [Route("sessions/{id:guid}/characters/{characterId:guid}/decor/{decorId:guid}/light")]
+    public Task<IActionResult> LightDecor(Guid id, Guid characterId, Guid decorId, LightDecorCommand command)
+    {
+        command.SessionId = id;
+        command.CharacterId = characterId;
+        command.DecorId = decorId;
         return HandleResponse(command);
     }
 

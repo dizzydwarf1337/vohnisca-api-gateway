@@ -3,7 +3,8 @@ using Application.Interfaces.RpcClients;
 
 namespace Application.Commands.User.Session.AddSceneDecor;
 
-// The GM decks out the map: a column, a torch, a tree... by its look. Size: its longer side in squares (null: the look's own).
+// The GM decks out the map: a column, a torch, a tree... by its look. Size: its longer side in squares (null: the look's own);
+// Lit: null - what sheds light is.
 public class AddSceneDecorCommand : UserRequest<SessionSceneData>
 {
     public Guid SessionId { get; set; }
@@ -13,4 +14,5 @@ public class AddSceneDecorCommand : UserRequest<SessionSceneData>
     public int? Size { get; set; }
     public int Rotation { get; set; }
     public bool Hidden { get; set; }
+    public bool? Lit { get; set; }
 }

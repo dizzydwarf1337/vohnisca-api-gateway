@@ -119,6 +119,9 @@ using Application.Commands.User.Session.CopyScenePicture;
 using Application.Commands.User.Session.AddSceneDecor;
 using Application.Commands.User.Session.UpdateSceneDecor;
 using Application.Commands.User.Session.RemoveSceneDecor;
+using Application.Commands.User.Session.SearchDecor;
+using Application.Commands.User.Session.SettleDecor;
+using Application.Commands.User.Session.LightDecor;
 using Application.Commands.User.Session.TakeCombatAction;
 using Application.Commands.User.Session.MoveSceneToken;
 using Application.Commands.User.Session.PlaceReturn;
@@ -392,6 +395,15 @@ public class SessionRpcClient : DotnetRpcClient, ISessionRpcClient
 
     public Task<RpcResult<SessionData>> PutIntoContainer(PutIntoContainerCommand request, string token)
         => SendData<SessionData>("PutIntoContainer", request, token);
+
+    public Task<RpcResult<CombatResultData>> SearchDecor(SearchDecorCommand request, string token)
+        => SendData<CombatResultData>("SearchDecor", request, token);
+
+    public Task<RpcResult<CombatResultData>> SettleDecor(SettleDecorCommand request, string token)
+        => SendData<CombatResultData>("SettleDecor", request, token);
+
+    public Task<RpcResult<SessionData>> LightDecor(LightDecorCommand request, string token)
+        => SendData<SessionData>("LightDecor", request, token);
 
     public Task<RpcResult<CombatResultData>> UnlockLock(UnlockLockCommand request, string token)
         => SendData<CombatResultData>("UnlockLock", request, token);
