@@ -558,8 +558,9 @@ public record RestChoiceData(Guid SourceId, string SourceName, CastChoiceData Ch
     string? SourceCatalogKey = null);
 
 // One of Now let go for one of Offered: Pending, picked in this rest (EntityId for Replaces), is taken as the rest ends.
+// Pool: two swaps of one can't name the same spell or weapon on one rest.
 public record SpellSwapData(Guid SourceId, Guid Key, string Label, List<SwappedSpellData> Now, List<SwappedSpellData> Offered,
-    RestDecisionData? Pending = null, bool SameLevel = false, bool OfWeapons = false);
+    RestDecisionData? Pending = null, bool SameLevel = false, bool OfWeapons = false, string? Pool = null);
 public record SwappedSpellData(Guid Id, string Name, int Level, string? CatalogKey = null);
 
 // Exactly one of the two: OptionId for an Option choice, Value for the others; known-forms: EntityId, and Replaces.
