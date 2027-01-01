@@ -15,6 +15,7 @@
 - `GET community/{characters,campaigns}/{id}/copy` - что добавится в мастерскую того, кто возьмёт персонажа или кампанию.
 - `GET community/campaigns/{id}`: создателю `leftOut` - неопубликованное, которое в копию не попадёт, `isMine` отличает своё от чужого. Заклинания из
   списков классов и карты регионов в нём тоже есть.
+- Стол: `seenFaintly` и `seenClearly` у сцены - что персонажи игрока видят без света: как в тусклом свете и как днём.
 - Стол: `rotation` у сундука и в `sessions/{id}/scene/tokens`, `scene/tokens/{tokenId}` - как он повёрнут, в градусах.
 - `PUT user/{id}/rating` и `ratings` в `GET user/{id}`, `GET user/get-me` - оценки человека как мастера и как игрока.
 - `DELETE workshop/images/{id}` и `PUT workshop/images/{id}/name` - удалить и переименовать своё изображение.
