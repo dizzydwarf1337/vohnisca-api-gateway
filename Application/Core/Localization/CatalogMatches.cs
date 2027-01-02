@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Application.Core.Localization;
 
-// The catalog's entries whose Russian name fits a search: a campaign keeps its cards under their English titles, and finds
+// The catalog's entries whose name in the asked language fits a search: a campaign keeps its cards under their English titles, and finds
 // them by these ids. Only for the campaign service, which matches them with the cards not renamed; never for the client.
 public static class CatalogMatches
 {
@@ -16,7 +16,7 @@ public static class CatalogMatches
     // None when there is nothing to ask, nothing found, or the workshop didn't answer: the search goes on by the titles.
     public static async Task<List<Guid>?> Find(IWorkshopRpcClient workshop, ILogger logger, string? locale, string? search, string token, CancellationToken ct)
     {
-        if (locale != SupportedLocale.Ru || string.IsNullOrWhiteSpace(search)) return null;
+        if (locale is null or SupportedLocale.En || string.IsNullOrWhiteSpace(search)) return null;
 
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(ct);
         patience.CancelAfter(Patience);

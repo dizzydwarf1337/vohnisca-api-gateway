@@ -25,12 +25,12 @@ internal static partial class CardDescriptions
     }
 
     // A description the workshop has no answer for, or not in time, stays in English.
-    public static async Task Translate(List<(JObject Of, string Key)> described, IWorkshopRpcClient workshop, ILogger logger, string token)
+    public static async Task Translate(List<(JObject Of, string Key)> described, string locale, IWorkshopRpcClient workshop, ILogger logger, string token)
     {
         using var patience = new CancellationTokenSource(CatalogMatches.Patience);
         foreach (var keys in described.Select(d => d.Key).Distinct().Chunk(MostKeys))
         {
-            var found = await workshop.GetCatalogTexts(SupportedLocale.Ru, [.. keys], token, patience.Token);
+            var found = await workshop.GetCatalogTexts(locale, [.. keys], token, patience.Token);
             if (!found.IsSuccess || found.Data?.Texts is not { } texts)
             {
                 logger.LogWarning("The workshop didn't translate the cards' descriptions, they stay in English: {Error}", found.Error);

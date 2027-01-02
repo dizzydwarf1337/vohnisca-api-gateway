@@ -12,5 +12,7 @@ public class ListWorkshopMapsQuery : UserRequest<PaginationResponse<WorkshopMapR
     // "all" by default (what the viewer can see); also "mine", "system", "global" — the workshop decides.
     public string? Scope { get; set; }
     public string? Search { get; set; }
+    // The viewer's language: of a ready map, the workshop lists the copy in it.
+    public string? Locale { get; set; }
     public string[]? Labels { get; set; }
 }

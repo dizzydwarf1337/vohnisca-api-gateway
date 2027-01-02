@@ -21,6 +21,7 @@ public class CatalogLanguageTests
         { "GET", $"/sessions/{Id}/tokens/{Id}/actions/{Id}/templates?key={Id}&search=волк", "ListActionTemplates" },
         { "POST", $"/npcs/{Id}/copy?", "CopyNpc" }, { "GET", "/workshop/catalog/names?", "GetCatalogNames" },
         { "GET", "/workshop/catalog/texts?keys=spell.fireball", "GetCatalogTexts" }, { "GET", "/workshop/images?search=меч", "ListImages" },
+        { "GET", "/workshop/maps?search=меч", "ListMaps" }, { "GET", "/maps?search=меч", "ListMaps" }, { "GET", "/workshop/world-maps?search=меч", "ListWorldMaps" },
     };
 
     [Theory]
@@ -36,7 +37,8 @@ public class CatalogLanguageTests
         });
         foreach (var (query, sent) in new[]
                  {
-                     ("&locale=ru", "ru"), ("&locale=en", "en"), ("", null), ("&locale=", null), ("&locale=de", null), ("&locale=RU", null),
+                     ("&locale=ru", "ru"), ("&locale=en", "en"), ("&locale=es", "es"), ("&locale=fr", "fr"), ("&locale=de", "de"), ("&locale=pl", "pl"),
+                     ("", null), ("&locale=", null), ("&locale=it", null), ("&locale=RU", null),
                      ("&locale=ru&locale=ru", (string?)null),
                  })
         {
@@ -155,9 +157,21 @@ public class CatalogLanguageTests
     }
 
     [Theory]
+    [InlineData(Cards + "&search=schwert&locale=de", false, "de")]
+    [InlineData(Studio + "&q=miecz&locale=pl", true, "pl")]
+    [InlineData(Cards + "&search=epee&locale=fr", false, "fr")]
+    public async Task A_card_is_looked_for_by_its_name_in_any_language_but_english(string path, bool studio, string locale)
+    {
+        await using var host = await Campaign($"""["{Id}"]""");
+        await host.Get(path);
+        Assert.Equal(locale, (string?)host.Given("MatchCatalogNames")!["locale"]);
+        Assert.Equal([Id], Sent(host, studio)!.AsArray().Select(i => (string?)i));
+    }
+
+    [Theory]
     [InlineData(Cards + "&search=меч", false)]
     [InlineData(Cards + "&search=меч&locale=en", false)]
-    [InlineData(Cards + "&search=меч&locale=de", false)]
+    [InlineData(Cards + "&search=меч&locale=it", false)]
     [InlineData(Cards + "&locale=ru", false)]
     [InlineData(Cards + "&locale=ru&search=%20", false)]
     [InlineData(Cards + "&search=меч&entryIds=" + Id + "&filters.entryIds=" + Id, false)]

@@ -32,7 +32,7 @@ public class CardDescriptionTests
 
     public static readonly TheoryData<string?, string> Readers = new()
     {
-        { null, "answers" }, { "en", "answers" }, { "ru", "answers" }, { "ru", "refuses" }, { "ru", "is down" },
+        { null, "answers" }, { "en", "answers" }, { "it", "answers" }, { "ru", "answers" }, { "pl", "answers" }, { "ru", "refuses" }, { "ru", "is down" },
     };
 
     // Every method there is, so that one added later is looked at too.
@@ -62,7 +62,7 @@ public class CardDescriptionTests
             Assert.False(text.Contains("descriptionKey", StringComparison.OrdinalIgnoreCase) || text.Contains("zqblade"), $"{method.Name} tells the entry: {text}");
             if (!text.Contains("\"rarity\"")) continue;
             withCards++;
-            Assert.Contains((locale, workshop) == ("ru", "answers") ? Russian : Humming, text);
+            Assert.Contains(locale is "ru" or "pl" && workshop == "answers" ? Russian : Humming, text);
         }
         // Otherwise the cards were lost on the way to the types, and nothing above was checked.
         Assert.True(withCards > 70, $"only {withCards} answers had a card");
@@ -136,6 +136,23 @@ public class CardDescriptionTests
         await using var _ = host;
 
         Assert.Equal(["Гудит по ночам.\n\nОн холодный.", "It hums at night.\nThe master wrote this.", "It holds things."], told);
+    }
+
+    // The workshop is asked in the reader's language, whichever it is but English; a language it doesn't know is English.
+    [Theory]
+    [InlineData("pl", "pl")]
+    [InlineData("de", "de")]
+    [InlineData("it", null)]
+    [InlineData("en", null)]
+    public async Task A_description_is_asked_for_in_the_readers_language(string locale, string? asked)
+    {
+        await using var host = await GatewayHost.Start();
+        host.Answer("ListItemCards", $$"""{"items":[{{Card()}}]}""");
+        host.AnswerData("GetCatalogTexts", Texts);
+
+        await host.Get($"/campaigns/{Id}/item-cards?locale={locale}");
+
+        Assert.Equal(asked, (string?)host.Given("GetCatalogTexts")?["locale"]);
     }
 
     // The workshop takes fifty keys at a time.

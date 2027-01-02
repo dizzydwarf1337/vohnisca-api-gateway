@@ -228,6 +228,7 @@ public class WorkshopRpcClient : DotnetRpcClient, IWorkshopRpcClient
             Mine = request.Mine,
             Scope = request.Scope,
             Search = request.Search,
+            Locale = request.Locale,
             Labels = request.Labels,
         }, token);
 

@@ -7,7 +7,7 @@ using MediatR;
 namespace Application.Queries.User.Workshop;
 
 public sealed record ImageGrid(int Columns, int Rows, int FeetPerCell);
-// Label and Labels: the name of a shared picture and the tags of the collection in the asked language, Russian only.
+// Label and Labels: the name of a shared picture and the tags of the collection in the asked language, when the workshop has words for it.
 public sealed record ImageRow(Guid Id, string Name, string Kind, string[] Tags, bool Available, ImageGrid? Grid = null, string? Label = null);
 public sealed record ImagePage(ImageRow[] Items, int Total, int Page, string[] Tags, string[] Races, string[] Classes, Dictionary<string, string>? Labels = null);
 public sealed record ImageContent(byte[]? Data, string? MimeType, string? Url);

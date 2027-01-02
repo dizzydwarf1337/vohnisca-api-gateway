@@ -27,8 +27,9 @@ public class CampaignRpcClient : LaravelRpcClient, ICampaignRpcClient
     protected override async Task Received(Newtonsoft.Json.Linq.JToken result, string? token)
     {
         var described = CardDescriptions.TakeKeys(result);
-        if (described.Count > 0 && token is not null && _http.HttpContext?.Request.Query["locale"] is [SupportedLocale.Ru])
-            await CardDescriptions.Translate(described, _workshop, Logger, token);
+        if (described.Count > 0 && token is not null && _http.HttpContext?.Request.Query["locale"] is [var asked]
+            && SupportedLocale.Of(asked) is { } locale and not SupportedLocale.En)
+            await CardDescriptions.Translate(described, locale, _workshop, Logger, token);
     }
 
     // Stage 10.5: a browser's read in a preview goes on with whom it is read as; the campaign service decides

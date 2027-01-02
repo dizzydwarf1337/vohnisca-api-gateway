@@ -208,7 +208,7 @@ public class UserServiceContractTests
         // The query says it, as everywhere: a language in the body is none.
         var person = new { email = "a@b.c", password = "secret-2", passwordConfirmation = "secret-2", name = "Лира", newEmail = "a@b.c", locale = "en" };
 
-        foreach (var (query, sent) in new[] { ("?locale=ru", "ru"), ("?locale=en", "en"), ("", null), ("?locale=de", (string?)null) })
+        foreach (var (query, sent) in new[] { ("?locale=ru", "ru"), ("?locale=en", "en"), ("?locale=pl", "pl"), ("", null), ("?locale=it", (string?)null) })
             foreach (var (verb, path, method) in new[] { (HttpMethod.Post, "/public/auth/sign-up", "SignUp"), (HttpMethod.Put, "/user/email", "ChangeEmail") })
             {
                 var (status, text, _) = await host.Send(verb, path + query, person);

@@ -50,6 +50,7 @@ public class MapController : BaseController
             Mine = mine,
             Scope = scope,
             Search = search,
+            Locale = Locale,
             Labels = labels,
         });
 

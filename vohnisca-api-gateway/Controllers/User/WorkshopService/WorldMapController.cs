@@ -16,7 +16,7 @@ public class WorldMapController : BaseController
 {
     [HttpGet("")]
     public Task<IActionResult> List([FromQuery] string? scope, [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 20)
-        => World("ListWorldMaps", null, ("scope", scope), ("search", search), ("page", page), ("pageSize", pageSize));
+        => World("ListWorldMaps", null, ("scope", scope), ("search", search), ("locale", Locale), ("page", page), ("pageSize", pageSize));
 
     [HttpPost("")]
     public Task<IActionResult> Create([FromBody] JsonObject body) => World("CreateWorldMap", body);

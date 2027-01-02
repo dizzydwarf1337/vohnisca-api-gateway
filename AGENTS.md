@@ -61,17 +61,18 @@
   Character service — персонажи и `/info` (как заклинание у персонажа); его копия каталога
   обновляется из воркшопа сама (RabbitMQ). Сервисы между собой говорят только через RabbitMQ —
   gateway в эти связи не вмешивается.
-- **Язык каталога** — параметр `?locale=ru|en` (`BaseController.Locale`; любое другое значение — как без него):
+- **Язык каталога** — параметр `?locale=` из `SupportedLocale` (`en ru es fr de pl`; `BaseController.Locale`, любое другое
+  значение — как без него):
   словарь `GET /workshop/catalog/names`, описания `GET /workshop/catalog/texts?keys=…&keys=…` (до 50 `catalogKey`), поиск и копии каталога, поиск карточек кампании. Названия сервисы отдают
   по-английски с ключом рядом (`catalogKey`), переводит клиент. Id совпадений (`CatalogMatches`) уходят только в сервис
   кампаний: клиенту их не отдавать и источник переименованной карточки (`refId: null`) не восстанавливать.
   Описание такой карточки приходит с ключом текста (`refData.descriptionKey`) только для gateway: `CampaignRpcClient.Received` вынимает
-  его из каждого ответа campaign-service, а при `?locale=ru` подставляет перевод (`CardDescriptions`). Наружу ключ не отдавать.
+  его из каждого ответа campaign-service, а при любом `?locale=`, кроме en, подставляет перевод (`CardDescriptions`). Наружу ключ не отдавать.
 - **Адрес клиента** - `ICurrentUserService.Address`: его берут из `X-Forwarded-For`, который дописали наши прокси (`UseClientAddress`,
   свои сети - `OwnNetworks`), а сервису auth дают параметром `clientIp` методов `Login` и `SignUp`. Виден только внутренний адрес - `null`.
 - Форматирование: `dotnet format whitespace vohnisca-api-gateway/vohnisca-api-gateway.sln`.
 - Известный долг: авторизация `AdminRequest`/`SuperadminRequest` в `AuthorizationBehavior` не полна.
-- Библиотека изображений (`ImagesController`, `/workshop/images`): `?locale=` у списка - русские подписи (`label` у картинки, `labels` по
+- Библиотека изображений (`ImagesController`, `/workshop/images`): `?locale=` у списка - подписи на языке (`label` у картинки, `labels` по
   тегам) и поиск; `PUT {id}/tags`, `PUT {id}/name` `{name}`, `DELETE {id}` - своё изображение, всё остальное мастерская зовёт ненайденным.
 
 ## Пользователь
